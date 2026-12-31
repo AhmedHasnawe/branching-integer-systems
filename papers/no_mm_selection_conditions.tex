@@ -1,0 +1,473 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\title{Which Systems Are No-MM?\\
+The Generating Relations for Every Divisor $h$ and the Relations They Imply}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026 (version 2)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A branching system $(a,b,h)$ sends $n$ to $n/h$ when $h\mid n$ and to $an+b$ otherwise. It is \emph{No-MM}
+when two multiplication steps can never follow each other, that is, when $an+b$ is divisible by $h$ for every $n$
+not divisible by $h$. We prove that the No-MM condition has exactly two solutions: either $h=2$ and
+$a\equiv b\pmod 2$, or $h$ divides both $a$ and $b$. The second branch exists for \emph{every} divisor $h\ge 2$, so
+there are infinitely many No-MM systems for each user-chosen $h$. We then prove the exact reduction rule valid for
+every $h$: a common factor $p$ of $a$ and $b$ with $\gcd(p,h)=1$ scales all cycles,
+$\mathrm{Cycles}(a,b,h)=p\cdot\mathrm{Cycles}(a,b/p,h)$, while a common factor that shares a prime with $h$ cannot
+be removed. This gives the \emph{pure No-MM class} for every $h$:
+\[
+\text{No-MM},\qquad\text{and every prime dividing both } a \text{ and } b \text{ divides } h .
+\]
+For $h=2$ with $a,b$ odd it reads $\gcd(a,b)=1$. For this binary family we derive, with proofs, the invariant
+relations injected into every analysis of the archive: $\bar C$ odd and prime to $a$, $\gcd(D,2a)=1$,
+$\gcd(\beta,2a)=1$, necklace invariance of $\beta$, ``cycle on $w$ $\iff\beta(w)\mid b$'', and $\gcd(x,a)=1$ for
+every cycle element. The corresponding relations for $h\ge 3$ are left open. All statements were also checked by
+exhaustive and random computation with no exception.
+\end{abstract}
+
+\noindent\textbf{Keywords:} generalized Collatz maps; $an+b$; No-MM; reduction; shared relations; selection of systems.
+
+\noindent\textbf{Status convention.} Every statement is labelled \textsc{Proved} (with proof here),
+\textsc{Computed} (exhaustive within a stated range) or \textsc{Open}.
+
+\noindent\textbf{Correction (version 2).} Version 1 of this article added the relation $\gcd(a,b)=1$ to the
+definition of a pure system and, with it, excluded every system with $h\ge 3$ as a ``disguised'' system. That was
+wrong as a definition: by Theorem~\ref{thm:branches} every No-MM system with $h\ge 3$ has $h\mid\gcd(a,b)$, so the
+relation $\gcd(a,b)=1$ silently removed all divisors except $h=2$. The theorems of version 1 remain true; what
+changes is the definition of purity (Section~\ref{sec:pure}), which now keeps every $h$.
+
+\section{Why a selection article}
+The earlier articles of this archive (the escaping word of $3n+1$, the method on $5n+1$, the prediction for
+$13n+1$, the systems $7n+45$ and $7n+61$, the sterility sieve) all study systems of the form $an+b$ with odd $a,b$
+and division by $2$. Until now this choice was a convention. The method of \emph{shared-relations injection}
+requires that every equation state the relations between the variables of the system, and the first of these
+relations are the ones that decide which systems exist at all. This article derives them. It is the reference for
+choosing any system to be tested or analysed in the programme.
+
+\section{Setting}
+\begin{definition}
+Let $a,b$ be integers and $h\ge 2$. The \emph{branching system} $(a,b,h)$ is
+\[
+S(n)=\begin{cases} \dfrac{n}{h}, & h\mid n,\\[2mm] an+b, & h\nmid n.\end{cases}
+\]
+A step of the first kind is a division (D), of the second kind a multiplication (M).
+The system is \emph{No-MM} if an M step is always followed by a D step:
+\[
+h \;\big|\; an+b\qquad\text{for every integer } n \text{ with } h\nmid n. \tag{NoMM}
+\]
+\end{definition}
+Since $an+b \bmod h$ depends only on $n \bmod h$, (NoMM) is a condition on the residues $n\equiv 1,\dots,h-1\pmod h$.
+
+\section{The No-MM condition has exactly two branches}
+
+\begin{theorem}[\textsc{Proved}]\label{thm:branches}
+The system $(a,b,h)$ is No-MM if and only if one of the following holds:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $h=2$ and $a\equiv b \pmod 2$;
+\item $h\mid a$ and $h\mid b$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Sufficiency.} In case (ii), $an+b\equiv 0\pmod h$ for every $n$. In case (i), $n$ odd gives
+$an+b\equiv a+b\equiv 0\pmod 2$.
+
+\emph{Necessity.} Assume (NoMM). The value $n=1$ is not divisible by $h$, so
+\[
+h\mid a+b. \tag{1}
+\]
+If $h=2$, (1) is exactly $a\equiv b\pmod 2$, which is (i). If $h\ge 3$, the value $n=2$ is also not divisible by
+$h$, so
+\[
+h\mid 2a+b. \tag{2}
+\]
+Subtracting (1) from (2) gives $h\mid a$, and then (1) gives $h\mid b$, which is (ii).
+\end{proof}
+
+\begin{remark}
+The proof uses only $n=1$ and $n=2$, so it holds for every $h\ge 2$, prime or composite, with no factorisation.
+(An argument through a prime factor $p$ of $h$ needs care, because the condition runs over $n\not\equiv 0\pmod h$,
+which includes values $n\equiv 0\pmod p$ when $h$ is composite; the argument above avoids this.)
+For a prime $h$ there is a second, more structural proof: if $\gcd(a,h)=1$, the map $n\mapsto an+b$ permutes the
+residues modulo $h$, so the $h-1$ non-zero residues go to $h-1$ \emph{distinct} residues, and they can all be $0$
+only if $h-1=1$.
+\end{remark}
+
+\begin{corollary}[\textsc{Proved}: the binary primitive family]\label{cor:pure}
+For any integers $a,b$ and $h\ge 2$,
+\[
+(a,b,h)\ \text{No-MM and}\ \gcd(a,b)=1
+\quad\Longleftrightarrow\quad
+h=2,\quad a\equiv b\equiv 1 \pmod 2,\quad \gcd(a,b)=1 .
+\]
+\end{corollary}
+\begin{proof}
+Branch (ii) gives $h\mid\gcd(a,b)$, impossible when $\gcd(a,b)=1$. Branch (i) gives $h=2$ and $a\equiv b\pmod 2$;
+they cannot both be even because $\gcd(a,b)=1$, so both are odd. The converse is case (i) of the theorem.
+\end{proof}
+
+\begin{corollary}[\textsc{Proved}]\label{cor:ah}
+If $(a,b,h)$ is No-MM and $\gcd(a,h)=1$, then $h=2$ and $a,b$ are both odd.
+\end{corollary}
+\begin{proof}
+$\gcd(a,h)=1$ excludes branch (ii) (it would need $h\mid a$). Branch (i) gives $h=2$; then $\gcd(a,2)=1$ makes $a$
+odd, and $a\equiv b$ makes $b$ odd.
+\end{proof}
+
+\begin{remark}[what these two corollaries do and do not say]
+Corollaries~\ref{cor:pure} and~\ref{cor:ah} describe the binary family only. The relations $\gcd(a,b)=1$ and
+$\gcd(a,h)=1$ are \emph{incompatible} with $h\ge 3$ under No-MM, so neither may be used as a general definition of
+the systems of the programme: doing so would throw away the whole branch (ii) for every $h\ge3$.
+\end{remark}
+
+\begin{remark}[how the relations relate inside $h=2$]
+Under (NoMM), the relation $\gcd(a,b)=1$ implies $\gcd(a,h)=1$, but not conversely: $3n+9$ has $\gcd(3,2)=1$ and
+$\gcd(3,9)=3$. So the relation $\gcd(a,h)=1$ alone already forces $h=2$ and odd $a,b$, and $\gcd(a,b)=1$ is the
+extra relation that makes the system primitive. The parity condition is necessary and sufficient inside $h=2$:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+$a$, $b$ & $an+b$ for odd $n$ & behaviour\\
+\midrule
+odd, odd & even & No-MM\\
+even, odd & odd & MM chains\\
+odd, even & odd & MM chains\\
+even, even & even & No-MM, but branch (ii): reduce by $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{remark}
+
+\section{Branch (ii): No-MM systems for every divisor $h$}
+
+Branch (ii) is non-empty for every $h\ge 2$: every pair $a=hA$, $b=hB$ gives a No-MM system. So for each divisor
+$h$ chosen by the user there are infinitely many No-MM systems, as the earlier work of the programme assumed.
+Examples from the research bundle:
+\[
+(a,b,h)=(15,3,3):\quad 7\mapsto 4\mapsto 7,\qquad 15\cdot 7+3=108=3^{3}\cdot 4,\quad 15\cdot 4+3=63=3^{2}\cdot 7;
+\]
+\[
+(a,b,h)=(6,30,6):\quad 2\mapsto 7\mapsto 2,\qquad 6\cdot 2+30=42=6\cdot 7,\quad 6\cdot 7+30=72=6^{2}\cdot 2;
+\]
+and $(14,35,7)$, where $14n+35$ is a multiple of $7$ for every admissible $n$.
+
+\begin{lemma}[\textsc{Proved}: structure of branch (ii)]\label{lem:branch2}
+Let $h\mid a$, $h\mid b$ and write $a=hA$, $b=hB$. For $h\nmid n$ the M step and the first (forced) D step combine
+into
+\[
+\frac{an+b}{h}=An+B,
+\]
+and a word with $t$ multiplications and $k$ divisions has denominator
+\[
+D=h^{k}-a^{t}=h^{t}\left(h^{\,k-t}-A^{t}\right).
+\]
+After the forced division further divisions occur exactly when $h\mid An+B$; the number of divisions after each M is
+therefore $\ge 1$, and the system stays No-MM.
+\end{lemma}
+
+So branch (ii) is a legitimate No-MM family for every $h$, with its own arithmetic. Because $h\mid a$, the binary
+relations of Section~\ref{sec:rel} (for example $\gcd(D,2a)=1$ and the rotation proof of $\beta$) do not transfer to
+it unchanged; the research bundle already warns of this, and its relations are the subject of Problem~\ref{prob:h}.
+
+\section{Reduction of common factors, for every $h$}\label{sec:pure}
+
+Write the accelerated map on $h$-free integers as
+\[
+T_{a,b,h}(n)=\frac{an+b}{h^{\,v_h(an+b)}} .
+\]
+
+\begin{lemma}[\textsc{Proved}: reduction for every $h$]\label{lem:scaleh}
+Let $(a,b,h)$ be No-MM and let $p$ be an integer with $p\mid a$, $p\mid b$ and $\gcd(p,h)=1$. Then $(a,b/p,h)$ is
+No-MM and
+\[
+\mathrm{Cycles}(a,b,h)=p\cdot\mathrm{Cycles}\!\left(a,\tfrac{b}{p},h\right).
+\]
+\end{lemma}
+\begin{proof}
+No-MM of $(a,b/p,h)$: in branch (ii), $h\mid b$ and $\gcd(p,h)=1$ give $h\mid b/p$; in branch (i), $p$ is odd and
+$b/p\equiv b\pmod 2$. For $h$-free $y$, $a(py)+b=p\,(ay+b/p)$ and $\gcd(p,h)=1$, so the same power of $h$ is removed:
+$T_{a,b,h}(py)=p\,T_{a,b/p,h}(y)$. Every image $an+b$ is divisible by $p$ and division by powers of $h$ keeps it, so
+every cycle element is divisible by $p$. The two directions follow as in Lemma~\ref{lem:scale} below.
+\end{proof}
+
+\begin{remark}
+The condition $\gcd(p,h)=1$ cannot be dropped. In $(6,30,6)$ the common factor $6$ shares its primes with $h$, and
+the cycle $2\mapsto7\mapsto2$ has states with $\gcd=1$: dividing $a,b$ by a factor of $h$ does not preserve the
+division counts. Common factors built from primes of $h$ are part of the structure of the system.
+\end{remark}
+
+\begin{definition}[the pure No-MM class, every $h$]
+A system $(a,b,h)$ is a \emph{pure No-MM system} if
+\[
+\text{(P1)}\quad \big(h=2,\ a\equiv b\!\!\pmod 2\big)\ \text{ or }\ \big(h\mid a,\ h\mid b\big),
+\qquad
+\text{(P2)}\quad p \text{ prime},\ p\mid a,\ p\mid b\ \Longrightarrow\ p\mid h .
+\]
+By Lemma~\ref{lem:scaleh}, every No-MM system reduces to a pure one with the same $h$, with its cycles multiplied
+by the removed factor. For $h=2$ and $a,b$ odd, (P2) is exactly $\gcd(a,b)=1$.
+\end{definition}
+
+\begin{proposition}[\textsc{Proved}: production rule, no restriction on $a,b,h$]\label{prop:produce}
+For any $h\ge2$, the pure systems with divisor $h$ are exactly the following, and nothing else:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item ($h=2$ only) $a$ and $b$ odd with $\gcd(a,b)=1$;
+\item (every $h\ge2$) $a=hA$, $b=hB$ with integers $A\neq0$, $B$, such that every prime dividing both $A$ and $B$
+divides $h$.
+\end{enumerate}
+Every No-MM system $(a,b,h)$ has exactly one pure partner $(a,b^{*},h)$: $b^{*}$ is obtained from $b$ by removing,
+for every prime $p\mid a$ with $p\nmid h$, the whole $p$-part of $b$; and $\mathrm{Cycles}(a,b,h)=(b/b^{*})\cdot
+\mathrm{Cycles}(a,b^{*},h)$.
+\end{proposition}
+\begin{proof}
+(a) and (b) are (P1)--(P2) written out: in (b) a prime dividing both $a=hA$ and $b=hB$ either divides $h$ or divides
+both $A$ and $B$. The partner is unique because the removed factor is determined by $a$, $b$ and $h$ alone; it is
+pure since no prime $p\nmid h$ divides both $a$ and $b^{*}$, it is No-MM by Lemma~\ref{lem:scaleh}, and the cycle
+formula is Lemma~\ref{lem:scaleh} applied once for each removed prime.
+\end{proof}
+
+\section{Reduction of a common odd factor inside $h=2$}
+
+In the rest of this section and in Section~\ref{sec:rel}, $h=2$, $a,b$ odd, and we use the accelerated map on odd integers
+\[
+T_{a,b}(n)=\frac{an+b}{2^{\,v_2(an+b)}} .
+\]
+
+\begin{lemma}[\textsc{Proved}]\label{lem:scale}
+Let $p$ be an odd number with $p\mid a$ and $p\mid b$. Then
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $T_{a,b}(py)=p\,T_{a,b/p}(y)$ for every odd $y$;
+\item every element of every cycle of $T_{a,b}$ is divisible by $p$;
+\item consequently
+\[
+\mathrm{Cycles}(a,b)=p\cdot \mathrm{Cycles}\!\left(a,\tfrac{b}{p}\right).
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $a(py)+b=p\,(ay+b/p)$ and $p$ is odd, so the powers of $2$ removed are the same.
+(b) $an+b\equiv 0\pmod p$ for every $n$, and division by $2^{v}$ keeps divisibility by the odd $p$; so every image is
+divisible by $p$, and every element of a cycle is an image.
+(c) By (b) a cycle of $T_{a,b}$ is $p$ times a set of odd integers, and by (a) that set is a cycle of
+$T_{a,b/p}$; the converse is (a) read backwards.
+\end{proof}
+
+Iterating the lemma with $p=\gcd(a,b)$ until the constant is prime to $a$ gives the normal form.
+
+\begin{theorem}[\textsc{Proved}: normal form]\label{thm:normal}
+Let $a,b$ be odd. Write $b=m\,b^{*}$ where $m$ collects all prime powers of $b$ whose primes divide $a$, so that
+$\gcd(a,b^{*})=1$. Then
+\[
+\mathrm{Cycles}(a,b)=m\cdot\mathrm{Cycles}(a,b^{*}),
+\]
+and $(a,b^{*},2)$ belongs to the binary pure class.
+\end{theorem}
+Note that $b^{*}$ is in general \emph{not} $b/\gcd(a,b)$: for $3n+75$ one has $\gcd(3,75)=3$ and $75=3\cdot 25$, so
+$b^{*}=25$, $m=3$; for $15n+45$ the reduction runs $15n+45\to15n+3\to15n+1$ and $m=45$.
+
+\begin{remark}
+A binary system with $a,b$ both even has, on odd $n$, the same accelerated map as $(a/2,b/2,2)$; when $a/2,b/2$ are odd
+it falls into the binary family above.
+\end{remark}
+
+\section{The relations implied in the binary family}\label{sec:rel}
+
+Let $(a,b,2)$ be pure with $a,b$ odd, i.e.\ $\gcd(a,b)=1$. A \emph{word} is $w=(q_0,\dots,q_{t-1})$ with $t\ge1$ multiplications and
+$q_i\ge 1$ divisions after the $i$-th one; $q_i\ge 1$ is exactly the No-MM property written in the word. Put
+\[
+k=\sum_{i}q_i,\qquad L=t+k,\qquad d_0=0,\quad d_j=q_0+\dots+q_{j-1},
+\]
+so that $0=d_0<d_1<\dots<d_{t-1}<k$, and
+\[
+\bar C(w)=\sum_{i=0}^{t-1}a^{\,t-1-i}\,2^{\,d_i},\qquad D(w)=2^{k}-a^{t},\qquad
+\beta(w)=\frac{|D(w)|}{\gcd\!\big(|D(w)|,\bar C(w)\big)}.
+\]
+The full numerator is $C=b\,\bar C$, and a cycle point on $w$ is $n=b\bar C/D$. Note that $\bar C$, $D$ and $\beta$
+depend on $a$ and $w$ only, never on $b$.
+
+\begin{proposition}[\textsc{Proved}: relations of $\bar C$ and $D$]\label{prop:CD}
+\[
+\bar C\equiv a^{t-1}\equiv 1\pmod 2,\qquad \bar C\equiv 2^{\,d_{t-1}}\pmod a,
+\qquad\text{hence}\qquad \gcd(\bar C,2a)=1;
+\]
+\[
+D\equiv 1\pmod 2,\qquad D\equiv 2^{k}\pmod a,\qquad\text{hence}\qquad \gcd(D,2a)=1\ \text{ and }\ \gcd(\beta,2a)=1 .
+\]
+The same holds for the full numerator: $\gcd(C,2)=1$ and $\gcd(C,a)=1$, because $\gcd(b,2a)=1$.
+\end{proposition}
+\begin{proof}
+In $\bar C$ the term $i=0$ is $a^{t-1}$ (odd, since $d_0=0$) and every other term carries $2^{d_i}$ with
+$d_i\ge 1$. Modulo $a$ only the term $i=t-1$ survives, and it is $2^{d_{t-1}}$, prime to the odd $a$.
+$D=2^{k}-a^{t}$ is odd because $k\ge1$ and $a$ is odd, and $D\equiv 2^k\pmod a$. Since $\beta$ divides $D$, it
+inherits $\gcd(\beta,2a)=1$. For $C=b\bar C$ use $\gcd(b,2)=1$ (parity) and $\gcd(b,a)=1$ (primitivity).
+\end{proof}
+
+\begin{lemma}[\textsc{Proved}: rotation law and necklace invariance]\label{lem:rot}
+Let $w'=(q_1,\dots,q_{t-1},q_0)$ be the rotation of $w$. Then
+\[
+2^{\,q_0}\,\bar C(w')=a\,\bar C(w)+D(w),\qquad D(w')=D(w),\qquad \beta(w')=\beta(w).
+\]
+\end{lemma}
+\begin{proof}
+The identity is a direct expansion of the sums (it is the image $x_1=(ax_0+b)/2^{q_0}$ of $x_0=b\bar C/D$).
+Reducing it modulo $D$: $2^{q_0}\bar C(w')\equiv a\bar C(w)$, and $\gcd(2a,D)=1$, so
+$\gcd(\bar C(w'),D)=\gcd(\bar C(w),D)$, whence $\beta(w')=\beta(w)$.
+\end{proof}
+
+\begin{theorem}[\textsc{Proved}: the support criterion]\label{thm:beta}
+The pure system $an+b$ has a cycle following the word $w$ if and only if
+\[
+\beta(w)\mid b .
+\]
+In that case the cycle points are $x_i=b\,\bar C(w^{(i)})/D$, where $w^{(i)}$ is the $i$-th rotation, and the
+$2$-adic valuations along the cycle are exactly $q_0,\dots,q_{t-1}$.
+\end{theorem}
+\begin{proof}
+A cycle following $w$ forces $nD=b\bar C$, so $n$ is an integer iff $D\mid b\bar C$ iff $\beta\mid b$.
+Conversely let $\beta\mid b$. By Lemma~\ref{lem:rot}, $\beta$ is the same for all rotations, so every
+$x_i=b\bar C(w^{(i)})/D$ is an integer, and it is odd since $b$, $\bar C(w^{(i)})$ and $D$ are odd. The rotation
+law gives $ax_i+b=2^{q_i}x_{i+1}$, and since $x_{i+1}$ is odd, $v_2(ax_i+b)=q_i$ exactly. So $T(x_i)=x_{i+1}$ and
+the orbit follows $w$ and closes after $t$ steps.
+\end{proof}
+
+\begin{proposition}[\textsc{Proved}]\label{prop:xa}
+In a pure system every element $x$ of every cycle satisfies $\gcd(x,a)=1$.
+\end{proposition}
+\begin{proof}
+Every element of a cycle is an image $x=(ay+b)/2^{v}$. For a prime $p\mid a$, $2^{v}x\equiv b\not\equiv 0\pmod p$,
+because $\gcd(a,b)=1$; so $p\nmid x$.
+\end{proof}
+
+\paragraph{Summary of the relations (binary family).} The \emph{generating relations} (layer one) and the
+\emph{implied relations} (layer two) of a pure binary system are:
+\[
+\boxed{\;h=2,\qquad a\equiv b\equiv 1\!\!\pmod 2,\qquad \gcd(a,b)=1\;}
+\]
+\[
+\Downarrow
+\]
+\[
+\gcd(\bar C,2a)=1,\quad \gcd(C,2a)=1,\quad D=2^k-a^t,\quad \gcd(D,2a)=1,\quad
+\beta=\frac{|D|}{\gcd(|D|,\bar C)},\quad \gcd(\beta,2a)=1,
+\]
+\[
+\beta(\text{rotation of }w)=\beta(w),\qquad
+\text{cycle on } w\iff \beta(w)\mid b,\qquad \gcd(x,a)=1 \text{ for every cycle element } x .
+\]
+Layer one decides \emph{which binary systems} are studied; layer two is what is injected into every binary analysis.
+For $h\ge3$ layer one is (P1)--(P2), and layer two is still to be derived (Problem~\ref{prob:h}).
+
+\section{Computational verification}
+
+\begin{observation}[\textsc{Computed}]
+All checks below returned zero exceptions.
+\begin{enumerate}[label=(\arabic*)]
+\item Theorem~\ref{thm:branches}: all $(a,b,h)$ with $2\le h\le 30$, $|a|\le 40$, $|b|\le 60$
+($284{,}229$ cases).
+\item Corollary~\ref{cor:pure}: all $1\le a\le 59$, $1\le b\le 119$ with $\gcd(a,b)=1$, $2\le h\le 30$
+($126{,}092$ cases). Corollary~\ref{cor:ah} on all $\gcd(a,h)=1$ cases in the same range.
+\item Proposition~\ref{prop:CD}, Theorem~\ref{thm:beta} (in both directions, including that the orbit follows $w$
+exactly) and Proposition~\ref{prop:xa}: all $20{,}900$ words with $L\le 18$ for $a\in\{3,5,7,9,15\}$, each against
+every odd $b<60$.
+\item Theorem~\ref{thm:normal}: the full cycle sets up to $L=16$ coincide after scaling for
+$3n+9$, $3n+15$, $5n+25$, $15n+45$, $15n+25$, $7n+21$, $3n+75$, $9n+3$, $5n+35$, $21n+63$.
+\item Direct substitution (raw map run step by step): $6{,}000$ random $(a,b,h)$ with $2\le h\le30$ agree with
+Theorem~\ref{thm:branches}; $4{,}500$ binary pure systems ($2{,}890$ cycles found by iteration) satisfy every relation
+of Section~\ref{sec:rel}; $2{,}000$ binary non-pure systems satisfy Theorem~\ref{thm:normal}.
+\item Lemma~\ref{lem:scaleh} for $h\ge3$: $1{,}500$ random branch-(ii) systems with $3\le h\le 10$ and a common factor
+$p\in\{5,7,11,13,25,35\}$ prime to $h$; all $228$ cycles found satisfy the scaling in both directions. Example:
+$\mathrm{Cycles}(15,15,3)=\{\{20,35\}\}=5\cdot\mathrm{Cycles}(15,3,3)$.
+\item Proposition~\ref{prop:produce}: $3{,}000$ pure systems produced by the rule for $56$ divisors
+($h=2,\dots,50$ and $64,81,97,100,128,210,1000$), $|a|,|b|$ up to about $10^{8}$, both signs. Each passed the
+residue test, (P2), $2{,}000$ substitutions of random $n$ with $|n|\le10^{12}$, and a raw run from $300$ starts with
+no MM event; none was reducible.
+\item Classifier against raw runs: $10{,}000$ arbitrary triples ($3{,}796$ pure, $1{,}331$ reducible, $4{,}873$ not
+No-MM); the label ``not No-MM'' agreed with the observed MM events in every case.
+\item Reduction to the unique pure partner: $1{,}500$ reducible systems ($2\le h\le12$), $461$ cycles; scaling holds
+in both directions with no failure. Dividing instead by a factor of $h$ changed the cycle set or destroyed No-MM in
+$2{,}210$ of $2{,}274$ trials, confirming that such factors must be kept.
+\end{enumerate}
+\end{observation}
+The checks only confirm the proofs; nothing in the article depends on them.
+
+\section{How to choose a system}
+
+\paragraph{Binary family ($h=2$).}
+\begin{enumerate}[label=\arabic*.]
+\item Choose $a$ odd, $a\ge 3$, and $b$ odd with no prime factor in common with $a$. $b$ need not be prime: for
+$a=15$ every odd $b$ prime to $15$ is admissible, e.g.\ $1,7,11,13,\dots,49,77,91,121,\dots$
+\item If $\gcd(a,b)>1$, analyse the normal form $(a,b^{*})$ and multiply the cycles by $m=b/b^{*}$.
+\end{enumerate}
+
+\paragraph{Any divisor $h\ge 3$.}
+\begin{enumerate}[label=\arabic*.]
+\item Choose $h$, then $a=hA$ and $b=hB$ (this is (P1); there is no other way to be No-MM).
+\item Remove every common prime of $a$ and $b$ that does not divide $h$ (Lemma~\ref{lem:scaleh}); keep the common
+primes of $h$.
+\end{enumerate}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+system & status & reason\\
+\midrule
+$3n+1,\ 3n+5,\ 5n+27,\ 7n+45,\ 15n+31,\ 17n+251$ & pure, $h=2$ & odd, coprime\\
+$15n+49,\ 15n+77$ & pure, $h=2$ & composite $b$ is allowed\\
+$(15,3,3),\ (6,3,3),\ (14,35,7),\ (6,30,6)$ & pure, $h\ge3$ & $h\mid a,b$; common primes divide $h$\\
+\midrule
+$3n+9$, $h=2$ & reduce & $=9\cdot(3n+1)$\\
+$15n+45$, $h=2$ & reduce & $=45\cdot(15n+1)$\\
+$(15,15,3)$ & reduce & $=5\cdot(15,3,3)$\\
+\midrule
+$3n+2$, $h=2$ & not No-MM & $b$ even: MM chains\\
+$4n+1$, $h=2$ & not No-MM & $a$ even, $b$ odd\\
+$(5,1,3)$ & not No-MM & $h\ge3$ needs $h\mid a,b$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remark}
+By Theorem~\ref{thm:beta}, only divisors of $b$ can be supports of cycles of $an+b$. A constant with many divisors
+therefore offers more candidate supports. This is a statement about candidates only: whether a divisor $d\mid b$
+is actually a support of some word of $a$ is the question of the sterility sieve, treated in the article on
+totally sterile systems.
+\end{remark}
+
+\section{What remains open}\label{sec:open}
+\begin{problem}[\textsc{Open}]\label{prob:h}
+The implied relations (layer two) for pure systems with $h\ge 3$: the analogues of $\gcd(\bar C,\cdot)$,
+$\gcd(D,\cdot)$, the support $\beta$, its necklace invariance and the criterion ``cycle $\iff\beta\mid b$'', given that
+$h\mid a$ and $D=h^{t}(h^{k-t}-A^{t})$. Systems that allow MM are outside the programme.
+\end{problem}
+\begin{problem}[\textsc{Open}]
+Everything this article proves is about \emph{which} systems are studied and \emph{which} relations always hold.
+It does not decide, for any given pure system, whether a support $\beta(w)$ dividing $b$ exists at a given length;
+for $3n+1$ ($b=1$) that is the condition $\bar C\equiv 0\pmod{|D|}$, the open core of the programme.
+\end{problem}
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described.
+
+\end{document}

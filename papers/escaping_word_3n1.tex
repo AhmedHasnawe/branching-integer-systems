@@ -1,0 +1,422 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\vtwo}{v_2}
+\newcommand{\lt}{\log_2 3}
+
+\title{The Escaping Word of the Root System $3n+1$:\\
+Mersenne Blocks, Birth Windows and an Entropy Deficit}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the Collatz map on odd integers, $x\mapsto (3x+1)/2^{q}$, within the layered word framework
+of branching integer systems: words $Q=(q_1,q_2,\dots)$, layers $L=t+k$, numerators $C$,
+denominators $D=2^k-3^t$ and supports $\beta=|D|/\gcd(|D|,C)$. An \emph{escaping word} is the word of an
+odd $n\ge 3$ that never reaches a power of two. We treat $3n+1$ as the root (``father'') of the family
+$3n+c$ and ask what an escaping word must look like and where an obstruction must act.
+We prove: an \emph{inheritance test} (any obstruction must use $b=1$); invariance of the support under
+repetition of a word; a \emph{Mersenne block law} that decomposes every word into blocks
+$(1,\dots,1,1+v)$ and gives closed forms of $C$ and a dual cycle equation built from Mersenne numbers
+$2^v-1$; the identification of the two settled channels with the words of one block; and, for any
+father's cycle with $m$ blocks, the two-sided bound
+$(1+\lt)/(\lt-1)\le L/m\le (1+\lt)(2\mu-1)$, where $\mu$ is the mean of $\vtwo(x+1)$ over the cycle.
+We show that, at the father's slope $k/t=\lt$, the words of a pair $(t,k)$ are fewer than the residues
+modulo $D$ by $0.050$ bits per division. Computations, separated from proofs throughout, show that support
+$1$ occurs only for the fixed point up to layer $36$, that each grade has a finite \emph{birth window}
+after which its smallest support grows exponentially, that native cycles of $1{,}225$ children
+concentrate near $L\approx 6$--$7\,m$, and that a heuristic count calibrated on small layers predicts
+exponentially few further cycles. We state precisely what remains open.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Collatz problem; generalized $3n+c$ maps; cycles; Mersenne numbers;
+support of a word; entropy.
+
+\noindent\textbf{Status convention.} Every statement is labelled \textsc{Proved} (with proof here),
+\textsc{Known} (proved in the cited literature; not claimed as new), \textsc{Computed} (complete within a
+stated range) or \textsc{Open}. Nothing in this paper proves the Collatz conjecture.
+
+\section{Introduction}
+
+The two-branch map $T(n)=an+b$ if $h\nmid n$, $T(n)=n/h$ if $h\mid n$, with the no-MM constraint (no two
+consecutive multiplications), was studied by the author through a three-channel classification of the
+constant $C$ of layered cycle equations. For $3n+1$ the lower and upper channels are each a single
+equation and are settled; the intermediate channel is where every possible new cycle must be born.
+This paper studies the problem from the opposite side: we assume an orbit that never meets a power of
+two (an \emph{escaping word}) and derive what such a word must look like with the tools of the framework.
+
+Two principles guide the work. First, $3n+1$ is the \emph{root} system of the family $3n+c$,
+$\gcd(c,6)=1$: every child uses the same words and denominators, with numerator $cC$. A property of the
+father's words is inherited by all children, so it suffices to study the father, and an obstruction for
+the father must be visible exactly where father and children differ. Second, the obstruction must be
+located before it can be proved; most of this paper is about location.
+
+\paragraph{Contributions.} Section~\ref{sec:setup} fixes notation and proves the open-word dual of the
+cycle residue formula. Section~\ref{sec:inherit} proves the inheritance test and the invariance of the
+support under rumination (word powers). Section~\ref{sec:types} separates periodic from divergent
+escaping words and connects the critical regime $a$ versus $h^2$ to the drift. Section~\ref{sec:blocks}
+proves the Mersenne block law, the block form of $C$, the dual cycle equation, and identifies the
+settled channels with grade~$1$. Section~\ref{sec:windows} gives the computations of supports, grades
+and birth windows. Section~\ref{sec:band} proves the band bounds for $L/m$ and reports their test.
+Section~\ref{sec:entropy} gives the entropy deficit and its calibration. Section~\ref{sec:open} lists
+what is proved, computed and open.
+
+\section{Setting}\label{sec:setup}
+
+We work on odd integers with the accelerated map $x\mapsto (3x+1)/2^{q}$, $q=\vtwo(3x+1)\ge 1$.
+Even integers enter the odd space after their first division and are not considered.
+
+\begin{definition}
+A word is a sequence $Q=(q_1,q_2,\dots)$ of integers $q_i\ge 1$. A finite word has $t$ letters,
+$k=\sum q_i$ divisions and layer $L=t+k$. With $d_0=0$, $d_{j+1}=d_j+q_{j+1}$ its numerator is
+\[ C=\sum_{j=0}^{t-1} 3^{\,t-1-j}\,2^{d_j}, \qquad D=2^k-3^t, \qquad
+\beta=\frac{|D|}{\gcd(|D|,C)} \ (\text{the support}). \]
+Reading the word from an odd start $n$ gives $3^t n + C = 2^k x_t$ with $x_t$ odd. A periodic word with
+period $Q$ is a cycle of $3n+1$ starting at $n$ iff $Dn=C$.
+\end{definition}
+
+The no-MM constraint is exactly $q_i\ge1$: $0=d_0<d_1<\dots<d_{t-1}<k$. The words of layer $L$ are
+generated from layers $L-1$ (append a division: $C$ unchanged) and $L-2$ (append a multiplication and a
+division: $C\mapsto 3C+2^k$), so their number is the Fibonacci number $F_{L-1}$; the number of words with
+given $(t,k)$ is $\binom{k-1}{t-1}$.
+
+\begin{proposition}[\textsc{Proved}]\label{prop:prefix}
+Let $w$ be a finite word with $t$ letters, $k$ divisions and numerator $C$. The odd starts that read $w$
+form one residue class $n\equiv -C\,3^{-t}\pmod{2^k}$, refined by one further bit fixing the next letter,
+and their outputs form the class
+\[ x_t \equiv 2^{-k}\,C \pmod{3^t}, \]
+every odd member of which occurs. In particular an infinite word determines its start as a $2$-adic
+integer, and every finite word (hence every finite sequence of blocks, Section~\ref{sec:blocks}) is read
+by some odd start.
+\end{proposition}
+\begin{proof}
+From $3^tn+C=2^kx_t$: modulo $2^k$ this gives the class of $n$; modulo $3^t$ it gives
+$x_t\equiv 2^{-k}C$, and $2$ is invertible modulo $3^t$. Increasing $n$ by $2^{k+1}$ increases $x_t$
+by $2\cdot 3^t$, which runs through all odd members of the class.
+\end{proof}
+
+This is the open-word dual of the cycle formula $n\equiv 2^{-k}C\pmod{3^t}$. Reaching $1$ at step $t$
+means $x_t=1$, which requires $C\equiv 2^{k}\pmod{3^t}$; since $2$ is a primitive root modulo $3^t$,
+every prefix of length $t-1$ can be completed to such a word by exactly one class of its last letter
+modulo $2\cdot 3^{t-1}$. Alignment with a power of two is always available to a word; whether the actual
+start takes it is a question about the start.
+
+\section{Inheritance and rumination}\label{sec:inherit}
+
+\begin{proposition}[Inheritance, \textsc{Proved}]\label{prop:inherit}
+Let $\gcd(c,6)=1$. For every word, $3n+c$ has the same $t,k,D$ as $3n+1$ and numerator $cC$.
+\begin{enumerate}[label=(\roman*)]
+\item If $n$ escapes in $3n+1$ then $cn$ never reaches $c\cdot 2^p$ in $3n+c$, with the same word.
+\item A periodic word $Q$ is an integer cycle of $3n+c$ iff $\beta(Q)\mid c$, and of $3n+1$ iff $\beta(Q)=1$.
+\item An infinite word with $2$-adic start $n_Q$ is an orbit of $3n+c$ iff $c\,n_Q$ is a positive integer.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Scaling every state by $c$ maps orbits of $3n+1$ to orbits of $3n+c$ and multiplies the numerator by $c$.
+For (ii), $Dn=cC$ has an integer solution iff $D/\gcd(D,C)$ divides $c$. Part (iii) is (ii) for the
+$2$-adic start.
+\end{proof}
+
+\begin{corollary}[Inheritance test]\label{cor:test}
+Children $3n+c$ have native cycles (words with $\beta=c$, e.g.\ $c=5,13,17,23$), which are escaping words
+relative to their target $c\cdot 2^p$. They use the same letters, layers, channels and denominators as the
+father. Hence any argument that excludes the father's escaping word using only word shape, layer counts,
+$D$, channel position or drift also excludes these existing words, and is false. A valid obstruction must
+use $b=1$: the condition $\beta=1$ for periodic words, or integrality of $n_Q$ for aperiodic ones.
+\end{corollary}
+
+\begin{proposition}[Rumination, \textsc{Proved}]\label{prop:rum}
+For a word $Q$ and $m\ge1$, $C(Q^m)=C(Q)\,D(Q^m)/D(Q)$. Hence $Q^m$ and $Q$ have the same start
+$C/D$ and the same support. Every hit of layer $L$ is a power of a primitive hit at a layer dividing $L$,
+and an eventually periodic escaping word is decided by its primitive period.
+\end{proposition}
+\begin{proof}
+$C(Q^m)=C(Q)\sum_{i=0}^{m-1}3^{t(m-1-i)}2^{ki}=C(Q)\,(2^{km}-3^{tm})/(2^k-3^t)$.
+\end{proof}
+
+\begin{proposition}[Carried numerators above the fixed point, \textsc{Proved}]
+Extend the last letter of $(2)^m$ by $s\ge1$. Then $C$ is unchanged, $D'=2^sD+(2^s-1)3^t$,
+$\gcd(D',C)=\gcd(D',2^s-1)<D'$, so $\beta'>1$: no new cycle of $3n+1$ is carried from the fixed point.
+\end{proposition}
+\begin{proof}
+With $n=1$, $C=D$, so $\gcd(D',C)=\gcd(D',D)=\gcd(D',(2^s-1)3^t)=\gcd(D',2^s-1)$ since
+$\gcd(D',3)=1$; and $D'>2^s-1$.
+\end{proof}
+
+\section{Two kinds of escaping words and the drift}\label{sec:types}
+
+\begin{proposition}[\textsc{Proved}]
+An escaping orbit is either eventually periodic (its period $V\ne(2)$ is primitive with $\beta(V)=1$) or
+unbounded and aperiodic.
+\end{proposition}
+\begin{proof}A bounded orbit of integers repeats.\end{proof}
+
+For $h=2$ the letters of a random odd start satisfy $\Pr(q=j)=2^{-j}$ (Proposition~\ref{prop:prefix}),
+mean $2$. One step changes $\log_2 x$ by $\log_2 a-q$ on average, so the typical drift is negative iff
+$a<4=h^2$. Thus the subcritical/supercritical regime of the framework (defined by where $C_{\max}$ sits in a
+layer) coincides for $h=2$ with the sign of the typical drift. For $3n+1$ a divergent word must have mean
+letter below $\lt\approx1.585$, against the natural mean $2$; for $5n+1$ divergence is typical
+(\textsc{Computed}: from $7$ and $9$, $3000$ steps, mean letter $2.021<\log_2 5$, values near $900$ bits).
+
+The weight of starts whose first $t$ letters satisfy $k_t<t\lt$ is exactly
+$E_t=\sum_{k\le t\lt}\binom{k-1}{t-1}2^{-k}$. Its rate tends to $\lt-H(\lt)=0.0793$ bits per letter,
+where $H(m)=m\log_2 m-(m-1)\log_2(m-1)$ (\textsc{Computed}: $E_{800}=2^{-68.06}$). The density form of
+this statement is \textsc{Known} \cite{Terras1976,Lagarias1985}.
+
+\section{Mersenne blocks}\label{sec:blocks}
+
+\begin{theorem}[Mersenne block law, \textsc{Proved}]\label{thm:block}
+Let $x$ be odd and $r=\vtwo(x+1)$, $x=2^r s-1$ with $s$ odd. The next $r$ letters are
+$(1,\dots,1,1+v)$ with $r-1$ ones and $v=\vtwo(3^r s-1)\ge1$, and the output after them is
+$(3^rs-1)/2^v$. In $3n+c$ the same holds with $x+c$ in place of $x+1$.
+\end{theorem}
+\begin{proof}
+$3(2^js'-c)+c=2(3\cdot 2^{j-1}s'-c)$, so while the power of two is at least $2$ the letter is $1$ and
+the state becomes $3\cdot2^{j-1}s'-c$. After $r-1$ steps the state is $2\cdot3^{r-1}s-c$ and
+$3(2\cdot3^{r-1}s-c)+c=2(3^rs-c)$ with $3^rs-c$ even.
+\end{proof}
+
+Every word is therefore a concatenation of blocks $B(r,v)$ with $r$ steps and $r+v$ divisions; the
+\emph{grade} $m$ of a cyclic word is its number of blocks, i.e.\ its number of letters $q\ge2$.
+(Checked on all odd $x<200{,}000$.) A block is a ``circuit'' in the sense of Steiner and of the
+$m$-cycle literature \cite{Steiner1977,SimonsdeWeger2005}.
+
+\begin{proposition}[Block form of $C$, \textsc{Proved}]
+A block $B(r,v)$ entered at exponent $e$ contributes $2^e(3^r-2^r)$, the lower-channel numerator of
+length $r$. For blocks $B_1,\dots,B_m$ entered at $e_1<\dots<e_m$,
+\[ C=\sum_{i=1}^m 3^{R_i}\,2^{e_i}\,(3^{r_i}-2^{r_i}),\qquad R_i=r_{i+1}+\dots+r_m , \]
+equivalently $C(B_1\cdots B_{m+1})=3^{r_{m+1}}C(B_1\cdots B_m)+2^{e_{m+1}}(3^{r_{m+1}}-2^{r_{m+1}})$.
+\end{proposition}
+\begin{proof}$\sum_{i=0}^{r-1}3^{r-1-i}2^{e+i}=2^e(3^r-2^r)$.\end{proof}
+
+\begin{theorem}[Dual Mersenne form, \textsc{Proved}]\label{thm:dual}
+For a cycle of $m$ blocks, write each block start as $x_i=2^{r_i}s_i-1$. Then $D\,s_1=S_m$ with
+\[ S_m=\sum_{i=1}^m (2^{v_i}-1)\;3^{\,r_{i+1}+\dots+r_m}\;2^{\sum_{j<i}(v_j+r_{j+1})}, \qquad
+C=2^{r_1}S_m-D. \]
+Since $D$ is odd, $\beta=1$ iff $D\mid S_m$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:block} gives $3^{r_i}s_i=2^{v_i+r_{i+1}}s_{i+1}-(2^{v_i}-1)$, an affine relation
+$s_{i+1}=(a_is_i+c_i)/b_i$. Composing around the cycle, the product of the $a_i$ is $3^t$ and of the
+$b_i$ is $2^k$, which gives $(2^k-3^t)s_1=S_m$. The relation with $C$ is $n=x_1=2^{r_1}s_1-1$.
+\end{proof}
+
+\begin{theorem}[Channels and grades, \textsc{Proved}]
+The lower-channel word $(1,\dots,1,k-t+1)$ and the upper-channel word $(k-t+1,1,\dots,1)$ of a pair
+$(t,k)$ are the same cyclic word, of grade $1$; the layer channels are also of grade $1$. Hence the
+settled channels are exactly grade $1$, and the intermediate channel is grade $m\ge2$. For grade $1$,
+$\gcd(D,3^r-2^r)=\gcd(D,2^v-1)$ and $\beta=1$ iff $D\mid 2^v-1$, which forces
+$0<2^{r+v}-3^r\le 2^v-1$.
+\end{theorem}
+\begin{proof}
+$(2^{r+v}-3^r)+(3^r-2^r)=2^r(2^v-1)$ and $D$ is odd. The rest is Theorem~\ref{thm:dual} with $m=1$.
+\end{proof}
+
+\begin{remark}[\textsc{Known}]
+No cycle of grade $1$ exists other than the fixed point (Steiner \cite{Steiner1977}); grade $2$ is closed
+by Simons \cite{Simons2005}, grades $m\le 68$ by Simons and de Weger \cite{SimonsdeWeger2005}, and $m\le91$
+by Hercher \cite{Hercher2023}. These closures treat each grade separately by a size condition and linear
+forms in logarithms; they do not induct on the grade.
+\end{remark}
+
+\section{Supports, grades and birth windows}\label{sec:windows}
+
+\begin{observation}[Support census, \textsc{Computed}]
+All $23{,}628{,}652$ primitive words with $D>0$ in layers $3$ to $36$ were generated by the layer rule.
+Support $1$ occurs only at $L=3$, word $(2)$. Every value up to $47$ coprime to $6$ other than $1$ occurs
+as a support. The smallest support of a layer does not grow with $L$ (e.g.\ $29,553,41,103,181,34501,
+145,169,1319,31,65$ for $L=26,\dots,36$).
+\end{observation}
+
+\begin{observation}[Grade 2, \textsc{Computed}]
+All $2{,}150{,}190$ primitive two-block cyclic words with $D>0$ and $L\le150$ were checked: none has
+support $1$. Extended to $L\le250$, every support up to $400$ reached by grade $2$ is first reached at
+$L\le24$ (the \emph{birth window}), and the smallest grade-2 support over layers $\ge L$ is about
+$2^{16}$ for $L=40$, $2^{46}$ for $L=100$ and $2^{105}$ for $L=200$. No modulus $M\le30$ separates the
+supports reached by grade 2 from the value $1$. Grade $3$ (to $L=70$) shows the same behaviour with a
+wider window.
+\end{observation}
+
+The two observations together say: inside a fixed grade the support grows with the layer, while across
+grades the minimum does not grow, because each new grade opens a new window further out. A father's
+cycle must be born inside the window of some grade.
+
+\section{The grade--layer band}\label{sec:band}
+
+\begin{theorem}[Band bounds, \textsc{Proved}]\label{thm:band}
+Let a cycle of $3n+c$ have $t$ letters, $k$ divisions, $m\ge1$ blocks and slope $\kappa=k/t$, and let
+$\mu$ be the mean of $\vtwo(x+c)$ over its $t$ elements. Then
+\[ \sum_{x\in\text{cycle}}\vtwo(x+c)=\sum_{i=1}^m\frac{r_i(r_i+1)}{2},\qquad
+\frac{1+\kappa}{\kappa-1}\;\le\;\frac{L}{m}\;\le\;(1+\kappa)(2\mu-1). \]
+For a cycle of $3n+1$ with minimum above $2^{71}$, $\kappa$ equals $\lt$ to within $10^{-21}$, so
+$4.419\le L/m\le 2.585\,(2\mu-1)$.
+\end{theorem}
+\begin{proof}
+Inside a block starting at $2^rs-c$ the elements $3^j2^{r-j}s-c$ have $\vtwo(x+c)=r-j$, $j=0,\dots,r-1$;
+summing gives the identity, so $\sum r_i^2=(2\mu-1)t$. Cauchy--Schwarz gives $t^2/m\le\sum r_i^2$, hence
+$t/m\le2\mu-1$, and $L=(1+\kappa)t$. For the lower bound, each block has $v_i\ge1$, so
+$m\le\sum v_i=k-t=(\kappa-1)t$. For the father, $3^t<2^k=\prod(3+1/x_i)\le(3+2^{-71})^t$ by the product
+formula, and every $n<2^{71}$ reaches $1$ \cite{Barina2025}.
+\end{proof}
+
+For a random odd $x$, $\Pr(\vtwo(x+1)=j)=2^{-j}$, so the random value is $\mu=2$ and the upper bound is
+$7.75$. The most numerous letter law with mean $\kappa$ has $\Pr(q=1)=1/\kappa$, block density
+$m/t=1-1/\kappa$ and $L/m=\kappa(1+\kappa)/(\kappa-1)$, which is $7.00$ at $\kappa=\lt$.
+
+\begin{proposition}[Local freedom and a spread bound, \textsc{Proved}]
+Every finite sequence of blocks $(r_i,v_i)$ occurs in some orbit (Proposition~\ref{prop:prefix}); the
+closing $v_i$ does not restrict $r_{i+1}$. In a cycle, $r_{\max}\le1+\log_{3/2}(x_{\max}/x_{\min})$ and
+$\mu\le(r_{\max}+1)/2$, hence $L/m\le(1+\kappa)\bigl(1+\log_{3/2}(x_{\max}/x_{\min})\bigr)$.
+\end{proposition}
+\begin{proof}
+A run multiplies the state by $(3^{r-1}\cdot2s-c)/(2^rs-c)\ge(3/2)^{r-1}$. The mean of $r(r+1)/2$ over
+$\sum r$ is at most $(r_{\max}+1)/2$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/escaping_word_map.png}
+\caption{(a) The grade--layer plane, log scales. Points: $176$ native cycles of $3n+c$, $c\le200$,
+found from all odd starts $\le300{,}000$ (\textsc{Computed}). Solid line: proved lower edge
+$L=4.42\,m$ for a father's cycle; the region below is impossible for it. Dashed line: derived centre
+$L=7\,m$. Shaded column: grades $m\le91$, closed in the literature \cite{Hercher2023}. Dotted line: any
+other father's cycle has $L\ge1.86\times10^{11}$ (from \cite{Barina2025}). Star: where such a cycle would
+sit if the $7m$ law held. (b) Smallest support in grade $2$ against the layer, $L=7,\dots,250$
+(all two-block words enumerated); every support up to $400$ is born at $L\le24$.}
+\label{fig:map}
+\end{figure}
+
+\begin{observation}[Test of the band, \textsc{Computed}]
+On $1{,}049$ further native cycles of $3n+c$, $201\le c\le1000$ (not used to state the law), the fixed band
+$5.1\le L/m\le7.7$ holds for $83\%$ of cycles with $m\ge6$; the exceptions all have $m\le25$. From
+$m=30$ on every cycle has $4.98\le L/m\le7.00$, mean about $6$; the largest found has $m=105$, $L=641$
+($c=563$). The ratio of $L/m$ to $\kappa(1+\kappa)/(\kappa-1)$ computed from each cycle's own slope has
+mean $0.975$. The identity and the inequality of Theorem~\ref{thm:band} hold on all $1{,}225$ child
+cycles; $\mu$ tends to $2$ as $m$ grows (mean $1.99$ for $m\ge30$). In cycles, the mean next run after a
+closing $v=1,2,3,4,\ge5$ is $2.03,2.00,2.04,2.04,2.04$. Over $748{,}397$ words with
+$1.55\le k/t\le1.75$, $L\le35$, the correlation between relative support $\log\beta/\log D$ and $\mu$ is
+$0.019$: small support does not constrain $\mu$.
+\end{observation}
+
+Children's cycles have small minima, hence $\kappa>\lt$ and a centre near $6$; a father's cycle has
+$\kappa=\lt$ and centre $7.00$. If the band holds, a father's cycle of length $L\ge1.86\times10^{11}$ has
+about $L/7\approx2.7\times10^{10}$ blocks, far from the grades closed in the literature
+(Figure~\ref{fig:map}). The obstruction must therefore act in the \emph{bulk grade} $m\approx L/7$.
+
+\section{The entropy deficit}\label{sec:entropy}
+
+\begin{proposition}[\textsc{Proved}]
+At slope $k/t\to\lt$, $\binom{k-1}{t-1}=2^{hk+o(k)}$ with $h=H_2(1/\lt)=0.950$, where $H_2$ is the binary
+entropy, while $D=2^k-3^t\ge 2^k\,(k-t\lt)\ln 2\,(1+o(1))$. Hence the words of a pair are fewer than the
+residues modulo $D$, by a factor $2^{-0.050k}$ up to the factor $1/(k-t\lt)$.
+\end{proposition}
+\begin{proof}
+Stirling's formula for the binomial, and $1-3^t/2^k=1-2^{-(k-t\lt)}$.
+\end{proof}
+
+If $C$ were spread evenly modulo $D$ over the words of each pair, the expected number of support-1 words
+with minimum $\ge N$ in layer $L$ would be $E_N(L)=\sum\binom{k-1}{t-1}/D$ over pairs with
+$3^t<2^k\le(3+1/N)^t$. The question of whether additional cycles exist is in this sense a counting
+question in the spirit of Lagarias' rational cycle analysis \cite{Lagarias1990}.
+
+\begin{observation}[Calibration and equidistribution, \textsc{Computed}]
+For $N=1$, $\sum_{L=4}^{36}E_1(L)=11.27$, and the census finds exactly $11$ support-1 words in these
+layers (the words $(2)^j$, $L=6,9,\dots,36$). For $N=3$, $E_3(L)$ is $4.2\times10^{-2}$, $2.5\times10^{-3}$,
+$2.3\times10^{-5}$, $5.5\times10^{-12}$ at $L=100,400,1000,3000$. For $N=1001$ no pair with $L\le3000$ is
+usable. For $27$ tests of primes $5\le p<2000$ dividing $D$ ($L=18$--$30$, $k\le2t$), the share of words
+with $p\mid C$, times $p$, is $1.02$ on average (range $0.70$--$1.70$).
+\end{observation}
+
+The heuristic does not prove anything: the words of a pair are fewer than the residues modulo $D$, so the
+needed statement is not equidistribution of all residues but that the residue $0$ is not favoured by
+the father's numerators. Children show that $0$ is reached for some $D$, so the statement must again use
+$b=1$ (Corollary~\ref{cor:test}).
+
+\section{Summary and open problems}\label{sec:open}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.62\textwidth}l}
+\toprule
+Statement & Status\\
+\midrule
+Prefix classes $n\bmod 2^k$, $x_t\equiv2^{-k}C \bmod 3^t$ & \textsc{Proved}\\
+Inheritance test: an obstruction must use $b=1$ & \textsc{Proved}\\
+Rumination keeps start and support; carried tower above $1$ gives no cycle & \textsc{Proved}\\
+Mersenne block law; block form of $C$; dual form $D s_1=S_m$ & \textsc{Proved}\\
+Settled channels $=$ grade $1$; grade $1$: $\beta=1$ iff $D\mid2^v-1$ & \textsc{Proved}\\
+$a<h^2$ is the sign of the typical drift ($h=2$); escape rate $0.0793$ & \textsc{Proved}\\
+$4.42\le L/m\le2.585(2\mu-1)$ for a father's cycle; spread bound; local freedom & \textsc{Proved}\\
+Entropy deficit $0.050$ bits per division at the father's slope & \textsc{Proved}\\
+No grade-$1$ cycle; grades $\le91$ closed; $L\ge1.86\times10^{11}$ & \textsc{Known}\\
+Support $1$ only for $(2)$ to $L=36$; grade 2 to $L=250$ & \textsc{Computed}\\
+Birth windows; band $L/m\approx6$--$7$ narrowing with $m$; $\mu\to2$ & \textsc{Computed}\\
+No link between support and $\mu$; calibration $11.27$ vs $11$ & \textsc{Computed}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{problem}[Support in the bulk]
+Show that no primitive word other than $(2)$ has $\beta=1$; equivalently, in the bulk grade
+$m\approx L/7$, that $0$ is not a favoured residue of $S_m$ modulo $2^k-3^t$.
+\end{problem}
+\begin{problem}[Upper edge]
+Show that $\mu$ is bounded on cycles of $3n+1$. By Theorem~\ref{thm:band} this gives a constant upper
+edge for $L/m$. The computations indicate that this is independent of the support condition.
+\end{problem}
+\begin{problem}[Divergent words]
+Show that the $2$-adic start of an aperiodic block word with mean letter below $\lt$ is never a positive
+integer.
+\end{problem}
+
+\paragraph{Reproducibility.} All computations used exact integer arithmetic in Python. Word censuses
+were generated by the layer recursion; cycles of $3n+c$ were found by following every odd start up to
+$300{,}000$ and keeping cycles all of whose elements are coprime to $c$.
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described.
+
+\begin{thebibliography}{9}
+\bibitem{Barina2025} D.~Barina, Improved verification limit for the convergence of the Collatz
+conjecture, \emph{J. Supercomput.} \textbf{81} (2025), Article 810. doi:10.1007/s11227-025-07337-0.
+\bibitem{Hercher2023} C.~Hercher, There are no Collatz $m$-cycles with $m\le91$,
+\emph{J. Integer Seq.} \textbf{26} (2023), Article 23.3.5.
+\bibitem{Lagarias1985} J.~C.~Lagarias, The $3x+1$ problem and its generalizations,
+\emph{Amer. Math. Monthly} \textbf{92} (1985), 3--23.
+\bibitem{Lagarias1990} J.~C.~Lagarias, The set of rational cycles for the $3x+1$ problem,
+\emph{Acta Arith.} \textbf{56} (1990), 33--53.
+\bibitem{Simons2005} J.~L.~Simons, On the nonexistence of $2$-cycles for the $3x+1$ problem,
+\emph{Math. Comp.} \textbf{74} (2005), 1565--1572.
+\bibitem{SimonsdeWeger2005} J.~L.~Simons and B.~M.~M.~de~Weger, Theoretical and computational bounds for
+$m$-cycles of the $3n+1$ problem, \emph{Acta Arith.} \textbf{117} (2005), 51--70.
+\bibitem{Steiner1977} R.~P.~Steiner, A theorem on the Syracuse problem, \emph{Proc. 7th Manitoba
+Conference on Numerical Mathematics} (1977), 553--559.
+\bibitem{Terras1976} R.~Terras, A stopping time problem on the positive integers,
+\emph{Acta Arith.} \textbf{30} (1976), 241--252.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,1098 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{repair}[theorem]{Repair}
+
+\newcommand{\Cmin}{C_{\min}}
+\newcommand{\Cmax}{C_{\max}}
+\newcommand{\Cmid}{C_{\mathrm{mid}}}
+\newcommand{\st}[1]{\textsc{#1}}
+
+\title{Analysis of Two-Branch Transformations on the Odd Integers\\
+Using a Three-Channel Framework\\[1mm]
+\large Archive edition of the founding manuscript, with every statement audited}
+\author{Ass.\ Lec.\ Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026 (archive edition of the author's Word manuscript)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We develop a purely constructive framework for two-branch integer maps
+\[
+T(n)=\begin{cases} an+b, & h\nmid n,\\[1mm] \dfrac{n}{h}, & h\mid n,\end{cases}
+\qquad a,b\in\mathbb Z,\ h\in\mathbb Z_{\ge 2},
+\]
+under the global \emph{No-MM} constraint (no two consecutive multiplications). The constraint holds if and only if
+$ar+b\equiv 0\pmod h$ for every $r\in\{1,\dots,h-1\}$; equivalently $h\mid a$ and $h\mid b$ when $h>2$, and
+$a\equiv b\pmod 2$ when $h=2$. A trajectory segment is a word of length $L=t+k$ with $t\ge1$ multiplications and
+$k\ge t-1$ divisions. With the before-$M$ indexing $0=d_0<d_1<\dots<d_{t-1}\le k$ every word has the path constant
+\[
+C=b\sum_{j=0}^{t-1}a^{\,t-1-j}\,h^{d_j},
+\]
+and a period-one (static) cycle of the word satisfies $\left(h^{k}-a^{t}\right)n=C$. Inside each layer the
+constants split into three disjoint channels: the smallest $\Cmin=b$ (the word $MD^{k}$), the largest, with the
+closed form
+\[
+\Cmax(t,k)=\begin{cases}
+b\left[a^{t-1}+h^{\,k-t+2}\,\dfrac{a^{t-1}-h^{t-1}}{a-h}\right], & a\neq h,\\[3mm]
+b\left[a^{t-1}+(t-1)\,a^{k}\right], & a=h,
+\end{cases}
+\]
+and the middle channel of all constants strictly between them. Range gates, prime-by-prime valuations and sign
+bookkeeping filter the candidates channel by channel: a $p$-adic filter plus an odd-modulus congruence reduces
+existence to finitely many layouts per layer, and a local branch check (apply $M$ when $h\nmid x$, $D$ when
+$h\mid x$) certifies the candidates. For the Collatz system $(a,b,h)=(3,1,2)$ the method
+recovers the positive cycle $\{1\}$ and the negative cycles $\{-1\}$, $\{-5,-7\}$ and
+$\{-17,-25,-37,-55,-41,-61,-91\}$; for $5n+1$ it recovers $\{1,3\}$, $\{13,33,83\}$, $\{17,43,27\}$ and $\{-1\}$.
+Aligning the fixed-cycle equation with powers of two gives a structural filter (the admissible Collatz constants are
+odd and not divisible by $3$) and a power-of-two alignment lemma: every word is completed by infinitely many odd starts
+that reach a power of two and then $1$. The manuscript's aim is to classify cycles through the three channels instead
+of brute-force search.
+
+This archive edition keeps every statement of the original manuscript and labels each one \st{Proved},
+\st{Computed} or \st{Open}. The audit confirms all closed formulas (by proof and by exhaustive comparison), proves
+that the lower and upper Collatz channels reduce to the single condition $2^k-3^t\mid 2^{k-t}-1$, and identifies
+which statements of the manuscript are still open: that every positive odd reaches $1$, and that the middle channel
+holds no new positive cycle. Both are forms of the Collatz conjecture.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Collatz conjecture; integer sequence dynamics; odd integer trajectories;
+analytical number theory; three-channel framework.
+
+\section*{About this edition}
+This article is the founding manuscript of the author's research programme (the ``three-channel paper''), on which
+all later articles of the archive build. The original Word text is kept unchanged elsewhere. Here every section of
+it appears in its original order and numbering, with all definitions, formulas, examples, recipes and conclusions.
+Two things were added:
+\begin{enumerate}[nosep]
+\item every statement carries a status: \st{Proved} (a proof is given or cited), \st{Computed} (checked
+exhaustively in a stated range, with exact integer arithmetic) or \st{Open};
+\item where the original wording needs a correction, the original statement is kept and a \emph{Repair} note
+follows it. Section~\ref{sec:audit} lists all statements with their status and Appendix~\ref{app:changes} lists
+every repair.
+\end{enumerate}
+Two notions of ``channel'' appear in the manuscript under the same names; they are kept apart here
+(Definition~\ref{def:layerch} and Definition~\ref{def:pairch}).
+
+%=====================================================================
+\section{Introduction}
+Iterative functions defined over the integers, particularly those of affine or piecewise forms, have long
+captivated mathematicians because a simple structural set-up leads to very complex dynamics. Among these the
+Collatz function stands out: it has become a central topic in number theory, dynamics and computation, and despite
+decades of extensive computational verification and intensive theoretical effort its behaviour under iteration
+remains unresolved \cite{Lagarias1985,Lagarias2010}. Generalizations of the Collatz map, such as
+\[
+T(n)=\begin{cases} an+b, & h\nmid n,\\[1mm] \dfrac{n}{h}, & h\mid n,\end{cases}
+\]
+have received increasing attention. Despite their structural simplicity they show rich orbit structures, diverse
+periodic behaviour and abrupt collapse events that are not yet fully understood. They have been studied by
+probabilistic models, symbolic dynamics and computer simulation \cite{Lagarias1985,Matthews1984,Tao2022}; most of
+these approaches are either statistical or structural, and studies that combine both are scarce.
+
+The present study introduces a deterministic framework for the long-term behaviour of affine modular iterations.
+It tracks the evolution of equations through stratified layers, in which the constant term of the affine
+expression is classified into discrete categories. The layered classification allows a constructive treatment of
+static cycles and of collapse events (in particular convergence to $1$) without relying on numerical simulation or
+stochastic models; it acts as a map of the dynamics. The study covers both the general affine case and the
+classical Collatz function, with one structural point of view.
+
+%=====================================================================
+\section{Status convention}
+\st{Proved}: a complete proof is given here or cited. \st{Computed}: checked exhaustively in the stated range.
+\st{Open}: not proved; stated as a problem. Checks used exact integer arithmetic in Python; the ranges are
+given at each statement.
+
+%=====================================================================
+\section{Roadmap for the derivations}
+Sections~\ref{sec:C}--\ref{sec:channels} derive the general path constant $C$ from the identity
+\[
+m=\frac{a^{t}n+C}{h^{k}}
+\]
+under the before-$M$, No-MM legality, and obtain the closed-form endpoints $\Cmin$ and $\Cmax$ (layer and
+accelerated versions). Section~\ref{sec:fixed} gives the period-one test $\left(h^{k}-a^{t}\right)n=C$, and
+Sections~\ref{sec:explore}--\ref{sec:collatz} apply it channel by channel (maximum, intermediate, minimum) to
+classify static cycles. Finally the formulas are specialized to Collatz $(3,1,2)$ and to $5n+1$
+(Sections~\ref{sec:collatz}--\ref{sec:5n1}), with numerical checks.
+
+%=====================================================================
+\section{Deriving the general $C$ formula}\label{sec:C}
+
+\paragraph{Setting.} Fix integers $a,b$ and $h\ge2$ and consider
+\[
+T_{a,b,h}(n)=\begin{cases} an+b, & h\nmid n,\\ n/h, & h\mid n,\end{cases}\qquad n\in\mathbb Z .
+\]
+Write $M:n\mapsto an+b$ and $D:n\mapsto n/h$.
+
+\begin{proposition}[No-MM condition, \st{Proved}]\label{prop:nomm}
+The map never applies $M$ twice in a row if and only if $ar+b\equiv0\pmod h$ for every
+$r\in\{1,\dots,h-1\}$. For $h>2$ this is equivalent to $h\mid a$ and $h\mid b$; for $h=2$ it is equivalent to
+$a\equiv b\pmod 2$.
+\end{proposition}
+\begin{proof}
+$M$ is applied to $n$ exactly when $h\nmid n$, and two consecutive $M$ are impossible iff $an+b$ is divisible by
+$h$ for all such $n$, i.e.\ for all residues $r\ne0$. For $h=2$ the only residue is $r=1$: $a+b$ even. For $h>2$
+the residues $1$ and $2$ both occur, and subtracting $a+b\equiv0$ from $2a+b\equiv0$ gives $h\mid a$, then
+$h\mid b$; the converse is clear. (Full treatment, including which of these systems are pure:
+\cite{ArchNoMM}.)
+\end{proof}
+
+Any legal finite segment is encoded by a word $w\in\{M,D\}^{L}$ with no factor $MM$, with $t\ge1$ multiplications
+and $k\ge t-1$ divisions, $L=t+k$. We use \emph{before-$M$ indexing}:
+\[
+0=d_0<d_1<\dots<d_{t-1}\le k,\qquad d_{j+1}\ge d_j+1,
+\]
+where $d_j$ is the number of $D$ steps that occur before the $j$-th $M$ (words start with $M$; see
+Section~\ref{sec:normalize}).
+
+\paragraph{Worked examples.}
+\emph{Case $t=1$} (word $w=MD^{k}$, $d_0=0$). From $n$, $M$ gives $an+b$ and $D^{k}$ gives $(an+b)/h^{k}$:
+\[
+m=\frac{an+b}{h^{k}}\quad\Longrightarrow\quad C=b .
+\]
+\emph{Case $t=2$} (word $w=MD^{d_1}MD^{k-d_1}$, $1\le d_1\le k$):
+\[
+n\ \xrightarrow{\;M\;}\ an+b\ \xrightarrow{\;D^{d_1}\;}\ \frac{an+b}{h^{d_1}}
+\ \xrightarrow{\;M\;}\ \frac{a^{2}n+ab+bh^{d_1}}{h^{d_1}}
+\ \xrightarrow{\;D^{k-d_1}\;}\ \frac{a^{2}n+b\left(a+h^{d_1}\right)}{h^{k}},
+\]
+so
+\[
+m=\frac{a^{2}n+b\left(a+h^{d_1}\right)}{h^{k}}\quad\Longrightarrow\quad C=b\left(a+h^{d_1}\right).
+\]
+\emph{Case $t=3$} (word $w=MD^{d_1}MD^{d_2-d_1}MD^{k-d_2}$, $1\le d_1<d_2\le k$):
+\begin{align*}
+n&\xrightarrow{M}an+b\xrightarrow{D^{d_1}}\frac{an+b}{h^{d_1}}
+\xrightarrow{M}\frac{a^{2}n+ab+bh^{d_1}}{h^{d_1}}
+\xrightarrow{D^{d_2-d_1}}\frac{a^{2}n+ab+bh^{d_1}}{h^{d_2}}\\
+&\xrightarrow{M}\frac{a^{3}n+a^{2}b+abh^{d_1}+bh^{d_2}}{h^{d_2}}
+\xrightarrow{D^{k-d_2}}\frac{a^{3}n+b\left(a^{2}+ah^{d_1}+h^{d_2}\right)}{h^{k}},
+\end{align*}
+so
+\[
+m=\frac{a^{3}n+b\left(a^{2}+ah^{d_1}+h^{d_2}\right)}{h^{k}}\quad\Longrightarrow\quad
+C=b\left(a^{2}+ah^{d_1}+h^{d_2}\right).
+\]
+
+\begin{theorem}[Path equation, \st{Proved}]\label{thm:path}
+For a legal word with $t$ multiplications, $k$ divisions and indices $0=d_0<\dots<d_{t-1}\le k$, applied to a
+start for which every step is legal,
+\[
+m=\frac{a^{t}n+C}{h^{k}},\qquad C=b\sum_{j=0}^{t-1}a^{\,t-1-j}\,h^{d_j}.
+\]
+\end{theorem}
+\begin{proof}
+The $n$-term picks up a factor $a$ at each $M$, giving $a^{t}$. The constant $b$ inserted at the $j$-th $M$ is
+multiplied by $a$ once for each later $M$ (exactly $t-1-j$ times), and it was inserted after $d_j$ divisions,
+so clearing the denominator to $h^{k}$ gives the factor $h^{d_j}$. Induction on $t$ with the cases above.
+\end{proof}
+For a period-one realization of the same word ($m=n$),
+\[
+\left(h^{k}-a^{t}\right)n=C .
+\]
+
+%=====================================================================
+\section{Normalize-to-$M$ (words that start with $D$)}\label{sec:normalize}
+\textbf{Inputs:} integers $a,b$, $h\ge2$; a seed $n\in\mathbb Z$; a word $W\in\{M,D\}^{L}$ that starts with $D$.
+\textbf{Goal:} remove the leading divisions so that the remaining word starts with $M$, analyse it there, then lift
+back.
+
+\paragraph{Step 1 (peel off the leading divisions).} Let $k_{\rm pre}$ be the length of the $D$-prefix of $W$.
+Seed admissibility: $v_h(n)\ge k_{\rm pre}$. Put
+\[
+n':=\frac{n}{h^{k_{\rm pre}}},
+\]
+and let $W'$ be $W$ with its first $k_{\rm pre}$ letters removed; $W'$ begins with $M$.
+
+\begin{repair}
+For $W'$ to begin with $M$ the seed must satisfy $v_h(n)=k_{\rm pre}$ exactly (then $h\nmid n'$); with
+$v_h(n)>k_{\rm pre}$ the next step would be another $D$. The original wrote $v_h(n)\ge k_{\rm pre}$ together with
+``$\Rightarrow h\nmid n'$''.
+\end{repair}
+
+\paragraph{Step 2 (describe the normalized slice).} In $W'$ let $t$ be the number of $M$ and $k_{\rm post}$ the
+number of $D$, and build $0=d_0<d_1<\dots<d_{t-1}\le k_{\rm post}$, where $d_j$ counts the $D$ of $W'$ before the
+$j$-th $M$.
+
+\paragraph{Step 3 (normalized layer constant).}
+\[
+C_{\rm norm}=b\sum_{j=0}^{t-1}a^{\,t-1-j}h^{d_j}.
+\]
+
+\paragraph{Step 4 (map and cycle formulas).} Normalized map from $n'$ through $W'$:
+\[
+m'=\frac{a^{t}n'+C_{\rm norm}}{h^{k_{\rm post}}}.
+\]
+Lift back to the original word $W$ and seed $n$:
+\[
+m=\frac{a^{t}n+h^{k_{\rm pre}}C_{\rm norm}}{h^{k_{\rm pre}+k_{\rm post}}},\qquad
+C_{\rm abs}:=h^{k_{\rm pre}}C_{\rm norm},\quad K:=k_{\rm pre}+k_{\rm post}.
+\]
+Fixed-cycle test (period one): normalized $\left(h^{k_{\rm post}}-a^{t}\right)n'=C_{\rm norm}$;
+absolute $\left(h^{K}-a^{t}\right)n=C_{\rm abs}$. \st{Proved}: substitute $n=h^{k_{\rm pre}}n'$.
+
+\paragraph{Step 5 (local branch legality).} Simulate $W'$ from $n'$: at each $M$ require $h\nmid x$ and set
+$x\leftarrow ax+b$; at each $D$ require $h\mid x$ and set $x\leftarrow x/h$. This check can reject candidates even
+when the algebraic equation holds.
+
+\begin{example}[System $(a,b,h)=(10,5,5)$]
+Take $W=DDMDMD$ and $n=25u$ with $5\nmid u$. Then $k_{\rm pre}=2$, $n'=u$, $W'=MDMD$, $t=2$, $k_{\rm post}=2$,
+$d=(0,1)$, and
+\[
+C_{\rm norm}=5\,(10+5)=75,\qquad m=\frac{100\,n+5^{2}\cdot75}{5^{4}}=\frac{100\,n+1875}{625}.
+\]
+The normalized cycle test reads
+\[
+\left(5^{2}-10^{2}\right)n'=75\quad\Longrightarrow\quad -75\,n'=75\quad\Longrightarrow\quad n'=-1,
+\]
+and the branch check passes: $-1\xrightarrow{M}-5\xrightarrow{D}-1\xrightarrow{M}-5\xrightarrow{D}-1$.
+\end{example}
+\begin{repair}
+The original wrote the right-hand side as $-75$ and concluded $n'=1$. Since $C_{\rm norm}=+75$, the solution is
+$n'=-1$ (checked step by step above); $n'=1$ gives $1\to15\to3\to35\to7$, not a cycle. The cycle found is the fixed
+point $-1$ of the word $MD$ traversed twice. \st{Computed}.
+\end{repair}
+
+In all subsequent analyses any path that starts with $D$ is normalized to start with $M$. We therefore work with
+words that begin with $M$ and have no factor $MM$ (at least one $D$ between successive $M$).
+
+%=====================================================================
+\section{Layer genesis (general $(a,b,h)$)}\label{sec:layers}
+The core of the three-channel framework is the notion of layers. Each layer is a family of affine equations
+obtained from the outcomes of the preceding layer:
+\begin{itemize}[nosep]
+\item \emph{From an $M$-parent.} By the No-MM rule every multiplication produces a value divisible by $h$, so it
+has one successor in the next layer: the equation obtained after dividing by $h$.
+\item \emph{From a $D$-parent.} After a division we do not know a priori whether the new value is divisible by $h$,
+so both possibilities are propagated: one successor by $M$, one by $D$.
+\end{itemize}
+The resulting layer constants $C$ are confined to three ranges (channels): lower ($\Cmin$), upper ($\Cmax$) and
+intermediate ($\Cmid$). We illustrate the generation for a special case; the same mechanism applies to every
+two-branch map under the rules of Section~\ref{sec:C} (No-MM, start with $M$, normalization of words that start
+with $D$).
+
+\begin{itemize}[nosep]
+\item \emph{Layer 1} (one equation): word $M$, $(t,k)=(1,0)$, $m=an+b$.
+\item \emph{Layer 2} (mandatory division): word $MD$, $(t,k)=(1,1)$, $m=(an+b)/h$.
+\item \emph{From layer 3 on} (canonical branching): a word ending in $D$ has two extensions,
+$\dots D\to\dots DD$ with $(t,k)\mapsto(t,k+1)$ and $\dots D\to\dots DM$ with $(t,k)\mapsto(t+1,k)$; a word ending
+in $M$ has one forced extension $\dots M\to\dots MD$, $(t,k)\mapsto(t,k+1)$.
+\end{itemize}
+Appending $D$ increases $k$ only; appending $M$ increases $t$ and adds a new term to $C$ with exponent $h^{d_{t-1}}$,
+the number of divisions so far: $C\mapsto aC+b\,h^{k}$.
+
+\paragraph{The Collatz layers.} Take any odd ($2$-free) number.
+\begin{itemize}[nosep]
+\item Layer 1: $3n+1$ (word $M$).
+\item Layer 2: $\dfrac{3n+1}{2}$ (word $MD$).
+\item Layer 3 ($L=3$): $MDD\Rightarrow E_{3\text{-}1}=\dfrac{3n+1}{4}$,\quad
+$MDM\Rightarrow E_{3\text{-}2}=\dfrac{9n+5}{2}$.\quad $\Cmax=5$, $\Cmin=1$, no $\Cmid$.
+\item Layer 4: $MDDD\Rightarrow\dfrac{3n+1}{8}$,\quad $MDDM\Rightarrow\dfrac{9n+7}{4}$,\quad
+$MDMD\Rightarrow\dfrac{9n+5}{4}$.\quad $\Cmax=7$, $\Cmin=1$, $\Cmid=\{5\}$.
+\item Layer 5: $MDDDD\Rightarrow\dfrac{3n+1}{16}$,\ $MDDDM\Rightarrow\dfrac{9n+11}{8}$,\
+$MDDMD\Rightarrow\dfrac{9n+7}{8}$,\ $MDMDD\Rightarrow\dfrac{9n+5}{8}$,\ $MDMDM\Rightarrow\dfrac{27n+19}{4}$.\quad
+$\Cmax=19$, $\Cmin=1$, $\Cmid=\{5,7,11\}$.
+\item Layer 6 (Figure~\ref{fig:layers}): $\dfrac{9n+5}{16},\ \dfrac{27n+23}{8},\ \dfrac{27n+19}{8},\
+\dfrac{27n+29}{8},\ \dfrac{9n+7}{16},\ \dfrac{9n+11}{16},\ \dfrac{9n+19}{16},\ \dfrac{3n+1}{32}$.\quad
+$\Cmax=29$, $\Cmin=1$, $\Cmid=\{5,7,11,19,23\}$.
+\end{itemize}
+All these lists were regenerated by computer and agree with the manuscript (\st{Computed}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/layers_3n1.jpg}
+\caption{Generation of the Collatz layers $0$ to $6$ (the author's original figure). Every division node branches
+into $3n+1$ and $\div2$; every multiplication node is followed by $\div 2$.}
+\label{fig:layers}
+\end{figure}
+
+As the process iterates the number of equations grows combinatorially. In every layer the $C$ values are
+partitioned into the three disjoint channels, which gives a layer-by-layer catalogue of admissible paths for odd
+inputs. By tracing the equations across layers we obtain the following claims.
+
+\begin{theorem}[A: number of equations per layer, \st{Proved}]\label{thm:fib}
+Let $A_L$ be the number of legal words of length $L$ (start with $M$, no $MM$). Then
+\[
+A_L=A_{L-1}+A_{L-2},\qquad A_1=A_2=1,
+\]
+so $A_L$ is the Fibonacci number $F_L$: $1,1,2,3,5,8,13,\dots$
+\end{theorem}
+\begin{proof}
+Case 1, the word ends with $D$: removing it leaves a legal word of length $L-1$. Case 2, it ends with $M$: by
+No-MM the $M$ is preceded by $D$, and removing $DM$ leaves a legal word of length $L-2$. Conversely, appending $D$
+to any word of length $L-1$ or $DM$ to any word of length $L-2$ gives a legal word, and the two cases do not
+overlap.
+\end{proof}
+\begin{repair}
+The original gave the initial values $A_1=1$, $A_2=2$. Layer 2 holds one word ($MD$), so $A_2=1$; with
+$A_1=A_2=1$ the recurrence gives $1,1,2,3,5,8$, matching the layer lists above and Figure~\ref{fig:layers}. The
+words that end with $D$ (the closed, accelerated words used for cycles) number $F_{L-1}$, and those with a given
+$(t,k)$ number $\binom{k-1}{t-1}$ \cite{ArchEscape}.
+\end{repair}
+Hence the number of paths taken by odd integers to reach a given layer follows the Fibonacci pattern.
+
+\paragraph{B: non-intersection and channel partition.}
+At depths $L=1,2$ there is a single word, so there is no split. From $L=3$ on at least two legal words exist.
+
+\begin{definition}[Layer channels]\label{def:layerch}
+For $L\ge3$ let $\mathcal C(L)$ be the set of constants of all legal words of length $L$, and
+\[
+\Cmin(L)=\min\mathcal C(L),\qquad \Cmax(L)=\max\mathcal C(L),\]\[
+\Cmid(L)=\{C\in\mathcal C(L):\ \Cmin(L)<C<\Cmax(L)\}.
+\]
+\end{definition}
+\begin{proposition}[\st{Proved}]
+The three channels are pairwise disjoint, so no equation is classified into two channels of the same layer.
+\end{proposition}
+\begin{proof}
+A constant is the smallest value, the largest value, or strictly between them; $\Cmin(L)<\Cmax(L)$ for $L\ge3$.
+\end{proof}
+This lets us test and rule out candidates channel by channel without overlap.
+
+\paragraph{C: layer depth.} Every equation of layer $L$ has the form $m=(a^{t}n+C)/h^{k}$ with $L=t+k$, so the
+rank $L$ is constant across the layer (\st{Proved}).
+
+\paragraph{D: channel and layer.} The original states that for every equation of a given layer the pair $(t,k)$ is
+fixed, so that the channel assignment is determined by the layer rank $L$ (only $\Cmax$ and $\Cmin$ when $L=3$).
+\begin{repair}
+Inside one layer $L$ is fixed but $(t,k)$ is not: layer 5 contains $t=1,2,3$. What is true (\st{Proved}) is that
+the channels are defined per layer, so the channel of a word depends on $L$ and on its constant, and that at $L=3$
+only $\Cmin$ and $\Cmax$ occur.
+\end{repair}
+
+%=====================================================================
+\section{Derivation of $\Cmin$, $\Cmid$, $\Cmax$ for a layer}\label{sec:channels}
+Each layer partitions its constants into a minimum class, an intermediate class and a maximum class. Every layer
+contains the inherited baseline path $MD^{L-1}$ with constant $C=b$. We therefore call $C=b$ the \emph{global
+minimum constant} ($\mathrm{GmC}=b$): it occurs in all layers. For $a,b,h>0$ it is the layer minimum, since every
+word with $t\ge2$ has $C\ge b(a+h)>b$ (\st{Proved}).
+
+\subsection{The maximum value of $C$ in a layer}
+We use the before-$M$ convention, $t$ multiplications, $k$ divisions, $L=t+k$, and write a legal word as
+\[
+W=\left(MD^{u_0}\right)\left(MD^{u_1}\right)\cdots\left(MD^{u_{t-1}}\right)D^{u_t},
+\qquad
+k=\sum_{i=0}^{t}u_i,\quad d_0:=0,\quad d_j:=\sum_{i=0}^{j-1}u_i\ (j=1,\dots,t),
+\]
+with $a,b>0$, $h\ge2$. We seek the maximum of $C=b\sum_j a^{t-1-j}h^{d_j}$ over legal $u$ at fixed $(t,k)$.
+
+\paragraph{Step 1 (no useless divisions after the last $M$).} The divisions after the last $M$ are $u_{t-1}$ and
+$u_t$; they appear in no $d_j$ with $j\le t-1$, so they do not change $C$. To maximize $C$ at fixed $k$ we set
+$u_{t-1}=u_t=0$.
+
+\paragraph{Step 2 (budget of extra divisions).} No-MM requires $u_0,\dots,u_{t-2}\ge1$, so at least $t-1$ divisions
+lie between the $M$. The extra divisions
+\[
+K:=k-(t-1)\ \ (\ge0)
+\]
+must be placed among the gaps $u_0,\dots,u_{t-2}$.
+
+\paragraph{Step 3 (effect of one more division in a gap).} Increasing $u_r$ ($0\le r\le t-2$) by one raises every
+$d_j$ with $j\ge r+1$ by one:
+\[
+\Delta_rC=b\sum_{j=r+1}^{t-1}a^{\,t-1-j}\left(h^{d_j+1}-h^{d_j}\right)=b(h-1)\sum_{j=r+1}^{t-1}a^{\,t-1-j}h^{d_j}.
+\]
+Earlier gaps affect a longer tail of the sum and give a larger gain.
+
+\paragraph{Step 4 (exchange, front-loading).} Take a profile with $u_r>1$ for some $r\ge1$ and move one division
+from gap $r$ to gap $r-1$. Only $d_r$ changes (it increases by one), and
+\[
+\Delta_{r-1}C-\Delta_rC=b(h-1)\,a^{\,t-1-r}h^{d_r}>0 .
+\]
+Shifting divisions to earlier gaps strictly increases $C$; iterating, the unique maximizer is
+\[
+u_0=1+K,\qquad u_1=\dots=u_{t-2}=1,\qquad u_{t-1}=u_t=0 .
+\]
+
+\paragraph{Step 5 (the maximizing profile).} $d_0=0$ and $d_j=j+K$ for $j=1,\dots,t-1$.
+
+\paragraph{Step 6 (closed form).}
+\[
+\Cmax(t,k)=b\left[a^{t-1}+\sum_{j=1}^{t-1}a^{\,t-1-j}h^{K+j}\right]
+=b\left[a^{t-1}+h^{K+1}\sum_{r=0}^{t-2}a^{\,t-2-r}h^{r}\right]\qquad(r=j-1).
+\]
+\emph{Case $a\neq h$} (finite geometric convolution):
+\[
+\sum_{r=0}^{t-2}a^{\,t-2-r}h^{r}=\frac{a^{t-1}-h^{t-1}}{a-h},
+\qquad
+\boxed{\ \Cmax(t,k)=b\left[a^{t-1}+h^{\,k-t+2}\,\frac{a^{t-1}-h^{t-1}}{a-h}\right].\ }
+\]
+\emph{Case $a=h$} (limit $a\to h$, or the direct sum $\sum_{r=0}^{t-2}a^{t-2-r}a^{r}=(t-1)a^{t-2}$, with
+$h^{K+1}=a^{k-t+2}$):
+\[
+\boxed{\ \Cmax(t,k)=b\left[a^{t-1}+(t-1)\,a^{k}\right].\ }
+\]
+\begin{repair}
+The heading of the first case reads ``Case $a=h$'' in the original; it is the case $a\ne h$.
+\end{repair}
+
+\paragraph{Step 7 (sanity checks).} For $t=1$, $\Cmax=\Cmin=b$ (only the first term). Increasing $k$ increases
+$\Cmax$ (the factor $h^{k-t+2}$ grows). For fixed $k$ the maximizing distribution is unique: all extras in the
+earliest gap.
+
+\begin{theorem}[\st{Proved}; also \st{Computed}]\label{thm:cmax}
+For $a,b>0$, $h\ge2$ and $k\ge t-1$ the formulas above give the maximum of $C$ over legal words with $t$
+multiplications and $k$ divisions (open words, which may end with $M$). For \emph{accelerated} words, which must end
+with at least one $D$ after the last $M$ (the words used for cycles), the same argument with $u_{t-1}\ge1$ gives
+\[
+\Cmax^{\rm acc}(t,k)=b\left[a^{t-1}+h^{\,k-t+1}\,\frac{a^{t-1}-h^{t-1}}{a-h}\right]\ (a\ne h),\]\[
+\Cmax^{\rm acc}(t,k)=b\left[a^{t-1}+(t-1)\,a^{k-1}\right]\ (a=h),\qquad k\ge t .
+\]
+\end{theorem}
+The proof is Steps 1--6. Both forms were compared with a brute-force maximum over all words of length $L\le14$
+for $(a,b,h)=(3,1,2)$, $(5,1,2)$, $(7,3,2)$, $(10,5,5)$, $(6,3,3)$, $(9,3,3)$, $(4,4,4)$ and $(2,2,2)$: no
+mismatch. The layer maximum is $\Cmax(L)=\max_t\Cmax(t,L-t)$.
+
+\subsection{Intermediate values $\Cmid$}
+Fix a layer of length $L$. Every valid word has $t$ multiplications and $k=L-t$ divisions. An \emph{intermediate}
+$C$ is a constant that is neither the absolute minimum of the layer (the trivial case $t=1$) nor its absolute
+maximum (the maximizing arrangement for that $L$). Sliding divisions earlier or later, without choosing the
+maximizing arrangement, generates the broad middle range of values. Why it matters:
+\begin{itemize}[nosep]
+\item intermediate values make up the bulk of a layer and reveal its internal structure;
+\item moving a division earlier increases $C$, moving it later decreases $C$ (Step 3); the many placements between
+the extremes generate the intermediate set;
+\item for small even layers there is often one extra division beyond the minimum: placing it right after the first
+$M$ pushes towards $\Cmax$, placing it later gives intermediate values; for odd layers (no extra division)
+intermediate values arise from non-maximal placements of the available divisions.
+\end{itemize}
+With $d_j$ the number of $D$ before the $j$-th $M$,
+\[
+C(L;t,\mathbf d)=\sum_{j=0}^{t-1}a^{\,t-1-j}h^{d_j},\qquad \mathbf d=(d_0,\dots,d_{t-1}),\]\[
+t\ge2,\quad 0=d_0<d_1<\dots<d_{t-1}\le k=L-t .
+\]
+\begin{repair}
+The original lists the constraints as $k_{\max}=L-2$ and $0\le d_0\le d_1\le\dots$. The number of divisions is
+$k=L-t$ (it equals $L-2$ only for $t=2$), and the indices are strictly increasing by No-MM.
+\end{repair}
+
+\begin{example}[Layer $L=8$, $t=2$, $k=6$]
+$C=3^{1}2^{d_0}+3^{0}2^{d_1}=3+2^{d_1}$ with $0=d_0<d_1\le6$:
+\[
+\mathbf d=(0,3):\ C=11\ (W=MDDDMDDD),\qquad \mathbf d=(0,4):\ C=19\ (W=MDDDDMDD),\]\[
+\mathbf d=(0,6):\ C=67\ (W=MDDDDDDM),
+\]
+all intermediate.
+\end{example}
+\begin{example}[Layer $L=10$, $t=4$, $k=6$]
+$C=3^{3}2^{d_0}+3^{2}2^{d_1}+3^{1}2^{d_2}+3^{0}2^{d_3}$ with $0=d_0<d_1<d_2<d_3\le6$:
+\[
+W=MDDDMDDMDM,\ \mathbf d=(0,3,5,6):\ C=27+72+96+64=259;\]\[
+W=MDMDDDDMDM,\ \mathbf d=(0,1,5,6):\ C=27+18+96+64=205,
+\]
+both intermediate (\st{Computed}). The original gives $k_{\max}=8$ here; the words have $k=6$, and the values are
+correct.
+\end{example}
+
+\subsection{Key advantages of the three-channel framework}
+\paragraph{A. Immediate global bounds.} Every constant of layer $L$ satisfies
+\[
+\Cmin(L)\le C\le\Cmax(L),
+\]
+with $\Cmin=b$ and $\Cmax$ in closed form from front-loading. This gives safe inequalities for comparisons and
+proofs (\st{Proved}).
+
+\paragraph{B. Focus on the non-trivial core.} The extremes are given by formulas; the vast majority of constants
+lie in the intermediate band, so analytical and computational effort can be concentrated there.
+
+\paragraph{C. Uniform structure.} The exponents $d_0<d_1<\dots<d_{t-1}$ are strictly increasing, so the highest
+power $h^{d_{t-1}}$ appears exactly once in $C$. This allows arguments with $h$-adic valuations and comparisons of
+$h^{k}$ with $a^{t}$, and replaces case-by-case analysis with short reusable arguments.
+\emph{Remark}: strict increase holds for every legal word (it is the No-MM rule), not only in the intermediate band.
+
+\paragraph{D. Computational efficiency.} Code can skip the unique minimizer and maximizer and concentrate on the
+intermediate band, with smaller run time and memory.
+
+\paragraph{F. Portability across layers.} The structure of the intermediate band is the same for every $L$; only
+$\Cmin$ and $\Cmax$ change, so proof techniques and code for one layer are reusable for any layer.
+
+Hence the three-channel classification (i) bounds the problem, (ii) exposes a uniform structure in the middle
+region, and (iii) turns casework into reusable arguments and computations. For $h=2$, $a=3$, $b=1$ the $h$-adic
+analysis becomes reasoning about powers of two.
+
+%=====================================================================
+\section{Applying the three-channel framework to cycles}
+In the following sections the framework is used to identify static cycles, when they exist, under Collatz-type
+iteration on odd integers, and to discuss convergence to $1$.
+
+%=====================================================================
+\section{Derivation of the fixed-cycle equation}\label{sec:fixed}
+Pick a finite legal word $w$ over $\{M,D\}$, $M:n\mapsto an+b$, $D:n\mapsto n/h$ (applied only when the current
+value is divisible by $h$), with $t$ letters $M$ and $k$ letters $D$, and a start $n$ for which all steps are
+valid. If applying $w$ once returns to $n$, then $(w,n)$ is a period-one (static) cycle of the composite map $w$.
+With $0=d_0<\dots<d_{t-1}\le k$,
+\[
+m=\frac{a^{t}n+C}{h^{k}},\qquad C=b\sum_{j=0}^{t-1}a^{\,t-1-j}h^{d_j},
+\]
+and $m=n$ is equivalent to
+\[
+\left(h^{k}-a^{t}\right)n=C,\qquad\text{i.e.}\qquad D:=h^{k}-a^{t}\ne0,\quad D\mid C,\quad n=\frac{C}{D}.
+\]
+This is the general existence test for a period-one cycle of the word $w$ (\st{Proved}); the branch check of
+Section~\ref{sec:normalize}, Step 5, must still pass.
+\begin{repair}
+The original reads ``$D:=h^k-a^t=0$''; the condition is $D\ne0$ (when $D=0$ the equation forces $C=0$).
+\end{repair}
+
+%=====================================================================
+\section{How to explore static cycles with the three-channel framework}\label{sec:explore}
+Fix a word $w$ with $t$ multiplications and $k$ divisions; the test is $\left(h^{k}-a^{t}\right)n=C$
+(we call it (E)). Instead of exhaustive enumeration we first apply fast necessary filters to rule out impossible
+pairs $(t,k)$.
+
+\begin{definition}[Pair channels]\label{def:pairch}
+For a fixed pair $(t,k)$ and accelerated words (ending with $D$), the pair endpoints are
+\[
+\Cmin(t)=b\sum_{j=0}^{t-1}a^{\,t-1-j}h^{j}=b\,\frac{a^{t}-h^{t}}{a-h},\qquad
+\Cmax^{\rm acc}(t,k)=b\left[a^{t-1}+h^{\,k-t+1}\,\frac{a^{t-1}-h^{t-1}}{a-h}\right]\quad(a\neq h),
+\]
+attained by the staircase $d_j=j$ and by front-loading. The \emph{pair-intermediate} constants are those strictly
+between.
+\end{definition}
+\begin{remark}
+These pair endpoints are not the layer channels of Definition~\ref{def:layerch}: the layer minimum is $b$ (at
+$t=1$), while $\Cmin(t)$ is the minimum among words with exactly $t$ multiplications. The manuscript uses both
+under one name; below each statement says which one is meant. That $\Cmin(t)$ is the minimum is \st{Proved}: each
+term of $C$ increases with $d_j$ and $d_j\ge j$.
+\end{remark}
+
+\paragraph{1. Range / pruning bound (per pair).} If $|D|>\Cmax^{\rm acc}(t,k)$ then (E) has no nonzero integer
+solution in that pair: $0<C\le\Cmax^{\rm acc}<|D|$, so $|n|<1$ (\st{Proved}).
+
+\paragraph{2. Local divisibility (prime by prime).} A necessary check before full division:
+$v_p(C)\ge v_p(D)$ for every prime $p$ (\st{Proved}; it is $D\mid C$ read one prime at a time).
+
+\paragraph{3. Sign bookkeeping.} $n>0\iff\operatorname{sgn}C=\operatorname{sgn}D$; for example $h^k>a^t$ and $C>0$.
+
+\paragraph{4. Special case $a=h$.} Then $D=h^{t}\left(h^{k-t}-1\right)$ ($k\ge t$), and (E) becomes
+\[
+h^{t}\mid C\qquad\text{and}\qquad \left(h^{k-t}-1\right)\ \Big|\ \frac{C}{h^{t}},
+\]
+which often simplifies checks (\st{Proved}).
+
+\paragraph{Across the channels.}
+\begin{itemize}[nosep]
+\item Maximum channel: put $\Cmax^{\rm acc}(t,k)$ directly into (E) to test or exclude candidates.
+\item Minimum channel: put $\Cmin(t)$ into (E); often $|D|$ already exceeds it or the $v_p$ test fails.
+\item Intermediate channel: enumerate interior layouts only where $|D|\le\Cmax^{\rm acc}$, compute $C(\mathbf d)$,
+apply the $v_p$ filter, then check $D\mid C(\mathbf d)$.
+\end{itemize}
+\begin{remark}
+A further exact filter (later work of the archive, \cite{ArchInjection}): with $D>0$ the constant must be a multiple
+of $D/\gcd(D,b)$, and for $h=2$ and odd $a,b$ one always has $C$ odd, $\gcd(C,a)=1$ and $\gcd(D,2a)=1$.
+\end{remark}
+
+%=====================================================================
+\section{Static cycles in generalized Collatz maps via the three channels}\label{sec:collatz}
+We study period-one cycles of the two-branch map with parameters $(a,b,h)$ under before-$M$ indexing, with the
+cycle equation $\left(h^{k}-a^{t}\right)n=C$, where $t,k$ count the multiplications and divisions of a fixed word
+$W$ and $C$ encodes its division layout (including $b$). Within each layer the constants fall into the minimum
+channel (closed form), the maximum accelerated channel (closed form under No-MM) and the intermediate channel. To
+avoid brute force over $(t,k)$ and layouts we use the prefilters of Section~\ref{sec:explore}: (i) range,
+$|D|>\Cmax^{\rm acc}(t,k)$ excludes the pair; (ii) $v_p(C)\ge v_p(D)$ for all $p$; (iii)
+$\operatorname{sgn}C=\operatorname{sgn}D$ for $n>0$. The special case $a=h$ reduces (E) to $h^{t}\mid C$ and
+$(h^{k-t}-1)\mid C/h^{t}$.
+
+\subsection{Substituting $\Cmin$}
+For Collatz $(3,1,2)$ the test is $\left(2^{k}-3^{t}\right)n=C$. The layer minimum is $\Cmin=1$ for all
+$L\ge3$, so
+\[
+\left(2^{k}-3^{t}\right)n=1 .
+\]
+\begin{itemize}[nosep]
+\item \emph{Sign filter.} $n>0$ needs $D=2^{k}-3^{t}>0$.
+\item \emph{Valuation filter.} $v_p(C)=0$ for every $p$, so $v_p(D)=0$ and $D=\pm1$; with $D>0$, $2^{k}=3^{t}+1$.
+\item \emph{Conclusion.} The equation $2^{k}=3^{t}+1$ has the unique solution $(k,t)=(2,1)$: $k$ is even (mod
+$3$); if $t\ge2$ then mod $9$ gives $k\equiv0\pmod 6$, so $2^{k}\equiv1\pmod 7$ and $7\mid3^{t}$, impossible.
+\end{itemize}
+Thus $L=3$, $n=1/(2^{2}-3)=1$, realized by $W=MDD$: $1\xrightarrow{M}4\xrightarrow{D}2\xrightarrow{D}1$. For
+$L>3$ no positive odd solution arises from the layer minimum (\st{Proved}).
+\begin{remark}
+The layer minimum $C=1$ occurs only for $t=1$, where $D=2^{k}-3$, so the general equation is more than needed; the
+argument is correct as stated. With $D=-1$ the same channel gives $n=-1$ at $(t,k)=(1,1)$ (word $MD$).
+\end{remark}
+
+\subsection{Substituting $\Cmid$}
+We study period-one fixed points in the intermediate channel in the accelerated setting. With $t$ multiplications
+and $k$ divisions,
+\[
+\left(h^{k}-a^{t}\right)n=C(\mathbf d),\qquad C(\mathbf d)=b\sum_{j=0}^{t-1}a^{\,t-1-j}h^{d_j},\qquad
+0=d_0<d_1<\dots<d_{t-1}\le k-1 .
+\]
+The goal is to decide whether a rank-one static cycle can occur in this band. Before any heavy computation we apply
+(1) a sign check, (2) the prime-by-prime check (every prime factor of $D:=h^{k}-a^{t}$ must appear in
+$C(\mathbf d)$ at least as often), and (3) a range gate (interior layouts only when $|D|\le\Cmax^{\rm acc}(t,k)$).
+
+\paragraph{1. Set-up (accelerated, before-$M$, no $MM$).} Operations $M:n\mapsto an+b$, $D:n\mapsto n/h$; words
+start with $M$, never contain $MM$, and have at least one $D$ after the last $M$; $t$ multiplications, $k$
+divisions, $L=t+k$, $0=d_0<\dots<d_{t-1}\le k-1$, and
+\[
+D:=h^{k}-a^{t},\qquad C(\mathbf d):=b\sum_{j=0}^{t-1}a^{\,t-1-j}h^{d_j},\qquad m=\frac{a^{t}n+C}{h^{k}} .
+\]
+For orientation the pair extremes are $\Cmin(t)$ and $\Cmax^{\rm acc}(t,k)$ (Definition~\ref{def:pairch}); any
+legal $C$ with $\Cmin(t)<C<\Cmax^{\rm acc}(t,k)$ belongs to the intermediate channel.
+
+\paragraph{2. Static cycles: the basic test.} $m=n\iff\left(h^{k}-a^{t}\right)n=C$, so a period-one cycle exists
+iff $h^{k}-a^{t}\mid C$: choose a legal interior profile, compute $C(\mathbf d)$, and check divisibility.
+
+\paragraph{3. Collatz $(3,1,2)$.} $M:n\mapsto3n+1$, $D:n\mapsto n/2$,
+\[
+m=\frac{3^{t}n+C}{2^{k}},\qquad C=\sum_{j=0}^{t-1}3^{\,t-1-j}2^{d_j},\quad k\ge t,
+\qquad\text{test: } 2^{k}-3^{t}\mid C .
+\]
+Two quick facts (\st{Proved}): $C$ is odd (only the term with $d_0=0$ is odd); and $C\equiv2^{d_{t-1}}\pmod3$
+while $2^{k}-3^{t}\equiv2^{k}\pmod3$, so
+\[
+n\equiv2^{\,d_{t-1}-k}\pmod 3 .
+\]
+
+\paragraph{4. Why interior constants rarely pass the test.} Think of $C$ as a sum of blocks
+$3^{t-1-j}\cdot2^{d_j}$. In the intermediate band the $d_j$ are spread out: neither packed early (which gives
+$\Cmax$) nor in the staircase $d_j=j$ (which gives $\Cmin$). The divisibility $2^{k}-3^{t}\mid C$ imposes:
+\begin{itemize}[nosep]
+\item[(A)] \emph{Low-bit shape.} Each term is odd times a power of two with exponent $\le k-1$, so $C$ has no bit
+at position $k$; if $C=m\left(2^{k}-3^{t}\right)=m2^{k}-m3^{t}$, the block $m2^{k}$ must be cancelled by $m3^{t}$
+in binary. The manuscript argues that this perfect cancellation happens only for edge-like layouts.
+\item[(B)] \emph{Step-by-step consistency.} The manuscript argues that divisibility forces a chain of congruences
+that drives the pattern to the boundaries.
+\item[(C)] \emph{Size.} For fixed $(L,t)$ the number of interior layouts grows polynomially with $L$, while
+$\left|2^{k}-3^{t}\right|$ grows exponentially with $k$, so the residues $C\bmod(2^{k}-3^{t})$ are sparse and
+hitting $0$ becomes rare as layers grow.
+\item[(D)] \emph{A concrete cutoff.} For fixed $(L,t)$,
+\[
+\Cmin(t)=\sum_{j=0}^{t-1}3^{\,t-1-j}2^{j}\le C<\Cmax^{(t)}(L):=3^{t-1}\left(1+2^{\,L-2t+1}\right)-2^{\,L-t},
+\]
+and if $\left|2^{k}-3^{t}\right|>\Cmax^{(t)}(L)$ no constant of that pair is divisible by $2^{k}-3^{t}$. This is
+$\Cmax^{\rm acc}(t,k)$ rewritten with $k=L-t$ (\st{Proved}; the upper bound is attained, so $\le$ in place of $<$).
+\end{itemize}
+\begin{repair}
+(A) and (C) are heuristics, not proofs: (C) counts layouts for fixed $t$, but over all $t$ the layer holds
+$F_{L-1}$ words, exponentially many, and $|D|$ can be small when $2^{k}$ is close to $3^{t}$. (B) as written is not
+valid: divisibility by $2^{k}-3^{t}$ is not divisibility by $2,4,8,\dots$ (indeed $C$ is odd). The real constraint
+is $C\equiv0$ modulo the odd number $D$. The statement ``no positive cycle in the intermediate band'' therefore
+remains \st{Open}; it is a form of the Collatz cycle conjecture (Problem~\ref{prob:mid}).
+\end{repair}
+
+\paragraph{5. What actually happens (Collatz).}
+\emph{Positive $n$.} The manuscript states that no nontrivial positive period-one point appears in the intermediate
+band, the only positive fixed point $n=1$ living at a boundary.
+\begin{repair}
+The trivial cycle does occur in the intermediate band when it is traversed several times: at $(t,k)=(2,4)$ the
+pair endpoints are $\Cmin(2)=5$ and $\Cmax^{\rm acc}(2,4)=11$, and the interior profile $\mathbf d=(0,2)$ gives
+\[
+n=\frac{3+2^{2}}{2^{4}-3^{2}}=\frac{7}{7}=1
+\]
+(this is the manuscript's own ``single longer encoding'' $MDDMDD$ below); likewise $(0,2,4)$ at $(3,6)$ gives
+$37/37$. The correct statement is ``no positive cycle other than $1$'', and it is \st{Open} in general,
+\st{Computed} for all layers $L\le10{,}000$ \cite{Arch3n1}, and known for cycles with minimum below $2^{71}$
+\cite{Barina2025}.
+\end{repair}
+\emph{Negative $n$.} The intermediate band realizes negative static points that represent the known negative
+cycles. Example: $(t,k)=(2,3)$ with $\mathbf d=(0,1)$ (word $MDMDD$):
+\[
+C=3\cdot2^{0}+2^{1}=5,\qquad\left(2^{3}-3^{2}\right)n=5\ \Rightarrow\ n=-5,
+\]
+the first element of the 2-cycle $\{-5,-7\}$ (intermediate in the \emph{layer} sense: $L=5$, $1<5<19$; it is the
+pair minimum $\Cmin(2)$).
+
+\begin{observation}[The cycle $-17$, \st{Computed}]
+The 7-cycle $\{-17,\allowbreak-25,\allowbreak-37,\allowbreak-55,\allowbreak-41,\allowbreak-61,\allowbreak-91\}$,
+listed in the abstract of the manuscript but not derived in its text,
+has letters $(1,1,1,2,1,1,4)$ from $-17$: $t=7$, $k=11$, $\mathbf d=(0,1,2,3,5,6,7)$ and
+\[
+C=2363,\qquad D=2^{11}-3^{7}=-139,\qquad n=\frac{2363}{-139}=-17 .
+\]
+The pair endpoints are $\Cmin(7)=2059$ and $\Cmax^{\rm acc}(7,11)=22009$, and no rotation of the word is a staircase
+or front-loaded word, so this cycle lies in the intermediate channel in every rotation. The intermediate channel
+therefore does produce genuine cycles (here a negative one).
+\end{observation}
+
+\paragraph{6. Minimal recipe.} For a chosen layer $L$:
+\begin{enumerate}[nosep]
+\item loop over $t=1,\dots,L$ with $k=L-t$, $k\ge t$;
+\item enumerate interior profiles $0=d_0<\dots<d_{t-1}\le k-1$ (skip the patterns of $\Cmin$ and $\Cmax$);
+\item compute $C(\mathbf d)=\sum3^{t-1-j}2^{d_j}$;
+\item test $\left(2^{k}-3^{t}\right)\mid C(\mathbf d)$;
+\item if yes, set $n=C(\mathbf d)/\left(2^{k}-3^{t}\right)$ and keep it (check sign and oddness);
+\item use the cutoff (D) to skip hopeless $(L,t)$ with $\left|2^{k}-3^{t}\right|>\Cmax^{(t)}(L)$.
+\end{enumerate}
+The intermediate channel lies strictly between the explicit extremes, and the condition
+$\left(2^{k}-3^{t}\right)\mid C$ is very precise in binary. The manuscript concludes that only boundary-type
+layouts can satisfy it in the positive case, while negative static points do appear (e.g.\ $n=-5$ at $(2,3)$), and
+that under the intermediate-channel constraints the prefilters and the two layout facts eliminate all positive
+period-one points. By the repairs above this conclusion is \st{Open} beyond the computed range.
+
+\subsection{Substituting the maximum path constant $\Cmax$}
+We work with the accelerated odd-to-odd map
+\[
+T(n)=\frac{3n+1}{2^{v_2(3n+1)}}\qquad(n\text{ odd}),
+\]
+bundling each $M:n\mapsto3n+1$ with all subsequent divisions. Legal words start with $M$ and have at least one $D$
+between any two $M$. For $t$ multiplications and $k$ divisions
+\[
+m=\frac{3^{t}n+C}{2^{k}},\qquad C=\sum_{j=0}^{t-1}3^{\,t-1-j}2^{d_j},\qquad 0=d_0<\dots<d_{t-1}\le k .
+\]
+Front-loading all extra divisions maximizes $C$; from the general formula with $(a,b,h)=(3,1,2)$,
+\[
+\Cmax(t,k)=3^{t-1}+2^{\,k-t+1}\left(3^{t-1}-2^{t-1}\right),\qquad k\ge t .
+\]
+
+\begin{lemma}[Integrality criterion, \st{Proved}]\label{lem:crit}
+A static point of the full $(t,k)$ word in the $\Cmax$ channel satisfies $\left(2^{k}-3^{t}\right)n=\Cmax(t,k)$. With
+$D:=2^{k}-3^{t}$ (odd) and $N:=\Cmax(t,k)$,
+\[
+N\equiv2\cdot3^{t-1}\left(2^{k-t}-1\right)\pmod D,
+\qquad\text{hence}\qquad
+D\mid N\iff 2^{k}-3^{t}\ \Big|\ 2^{k-t}-1 .
+\]
+\end{lemma}
+\begin{proof}
+Expand $N=3^{t-1}+2^{k-t+1}3^{t-1}-2^{k}$ and use $2^{k}\equiv3^{t}\pmod D$:
+$N\equiv3^{t-1}+2^{k-t+1}3^{t-1}-3\cdot3^{t-1}=2\cdot3^{t-1}\left(2^{k-t}-1\right)$. Since
+$\gcd(D,2)=\gcd(D,3)=1$, the factors $2$ and $3^{t-1}$ are invertible.
+\end{proof}
+
+\begin{proposition}[The two edges are one condition, \st{Proved}]\label{prop:edges}
+The pair minimum $\Cmin(t)=3^{t}-2^{t}$ satisfies $\Cmin(t)\equiv2^{t}\left(2^{k-t}-1\right)\pmod D$, so
+$D\mid\Cmin(t)\iff D\mid2^{k-t}-1$, the same condition as Lemma~\ref{lem:crit}. The staircase word has letters
+$(1,\dots,1,k-t+1)$ and the front-loaded word $(k-t+1,1,\dots,1)$: they are rotations of one cyclic word. A hit
+on one edge is the same orbit as a hit on the other.
+\end{proposition}
+
+\begin{theorem}[Classification inside $\Cmax$]\label{thm:cmaxclass}
+The static points produced by the $\Cmax$ channel of the accelerated $3n+1$ map are exactly
+\[
+n\in\{1,\,-1,\,-7\}.
+\]
+In particular there is no nontrivial positive period-one cycle in the $\Cmax$ channel.
+\end{theorem}
+\noindent\emph{The manuscript's proof.} By the lemma, integrality forces $2^{k}-3^{t}\mid2^{k-t}-1$, and there are
+two possibilities: (1) $k=t$: then
+\[
+n=\frac{3^{t-1}+2\left(3^{t-1}-2^{t-1}\right)}{2^{t}-3^{t}}=\frac{3^{t}-2^{t}}{2^{t}-3^{t}}=-1;
+\]
+(2) $\left|2^{k}-3^{t}\right|=1$: if $2^{k}-3^{t}=1$, Catalan's theorem leaves $(k,t)=(2,1)$ and $n=1$; if
+$2^{k}-3^{t}=-1$, it leaves $(k,t)=(3,2)$ and $n=-7$.
+
+\begin{repair}[Status of Theorem~\ref{thm:cmaxclass}]
+The two cases are not exhaustive: $D\mid2^{k-t}-1$ also allows $1<|D|\le2^{k-t}-1$. The theorem is nevertheless
+true for positive $n$, and true in a large computed range for negative $n$:
+\begin{itemize}[nosep]
+\item \emph{Positive part, \st{Proved}.} With $D>0$ the condition is the one-block (``circuit'') cycle equation
+of Steiner; Steiner proved that the only positive circuit of $3n+1$ is the trivial cycle \cite{Steiner1977}
+(the identification of the two edges with circuits is proved in \cite{ArchEscape}).
+\item \emph{Negative part, \st{Computed}.} For every $t\le4000$ and every $k\ge t$, the condition
+$2^{k}-3^{t}\mid2^{k-t}-1$ holds only for $k=t$ ($n=-1$) and for $(t,k)=(1,2),(2,3)$; the edge hits are exactly
+$n\in\{1,-1,-7\}$ for $\Cmax$ and $n\in\{1,-1,-5\}$ for $\Cmin(t)$. A proof for all $t$ needs a lower bound for
+$\left|k\log2-t\log3\right|$ (linear forms in logarithms); it is \st{Open} in this article.
+\end{itemize}
+\end{repair}
+
+\paragraph{Summary of the manuscript.} Substituting the closed forms of $C$ in the three channels (minimum,
+intermediate, maximum) and testing $D\mid C$ shows no nontrivial positive cycles (status: the edges \st{Proved};
+the intermediate channel \st{Open}, see above). The only cycle available is
+\[
+1\mapsto2\mapsto4\mapsto1,
+\]
+with shortest representation $L=3$, $t=1$, $k=2$ (word $MDD$), $C=D=1$, $n=1$, and a longer encoding $L=6$, $t=2$,
+$k=4$, $\mathbf d=(0,2)$ (word $MDDMDD$), $C=D=7$, $n=1$.
+
+\subsection{Channel-by-channel conclusions (rank-one static cycles, $(3,1,2)$)}
+Cycle equation $\left(2^{k}-3^{t}\right)n=C(\mathbf d)$, $D:=2^{k}-3^{t}$,
+$C(\mathbf d)=\sum3^{t-1-j}2^{d_j}$.
+
+\paragraph{1. Minimum channel.} \emph{Positive}: exactly one nonzero positive fixed point, $n=1$, witness
+$(t,k)=(1,2)$, word $MDD$, $D=1=\Cmin(1)$ (\st{Proved}). \emph{Negative}: $n=-5$ at $(t,k)=(2,3)$, word $MDMDD$,
+pairing with $-7$ under the one-step map; and $n=-1$ at $(1,1)$ (\st{Computed}, $t\le4000$). Takeaway: no other
+positive fixed points; the notable negative representative is $-5$.
+
+\paragraph{2. Intermediate channel.} \emph{Positive}: none other than $1$; the manuscript argues that interior
+layouts fail the prefilters, the range gate $|D|\le\Cmax^{\rm acc}(t,k)$, and lack the top $2^{k}$ bit
+(\st{Open}; \st{Computed} for $L\le10{,}000$). \emph{Negative}: they may appear and are manifestations of the
+known negative cycles, e.g.\ $-17$ (\st{Computed}).
+
+\paragraph{3. Maximum (accelerated) channel.} All static points are exactly $n\in\{1,-1,-7\}$: $n=1$; $n=-1$, fixed
+under $w=MD$, $(t,k)=(1,1)$: $3(-1)+1=-2\to-1$; $n=-7$ at $(t,k)=(2,3)$ on the upper edge (word $MDDMD$), pairing
+with $-5$. Takeaway: no positive fixed point beyond $1$ (\st{Proved}); the negative list \st{Computed} for
+$t\le4000$.
+
+\paragraph{Global picture.} Positive rank-one fixed points across all channels: only $n=1$ (edges \st{Proved},
+middle \st{Open}). Negative: the fixed point $-1$ and the 2-cycle $\{-5,-7\}$ realized on the edges ($-5$ on
+$\Cmin$, $-7$ on $\Cmax$), and the 7-cycle of $-17$ in the middle. The negative list $\{-1\},\{-5,-7\},\{-17,\dots\}$
+is complete for all layers $L\le10{,}000$ (\st{Computed} \cite{Arch3n1}); completeness in general is \st{Open}.
+
+%=====================================================================
+\section{Power-of-two alignment}\label{sec:align}
+\begin{theorem}[Alignment lemma, \st{Proved}]\label{thm:align}
+For every admissible word (every $t$, $k$, $\mathbf d$ and its $C$) there are infinitely many integers $p\ge0$ such
+that
+\[
+n=\frac{2^{\,p+k}-C}{3^{t}}
+\]
+is an odd integer, and then the path aligns exactly with a power of two:
+\[
+3^{t}n+C=2^{\,p+k}\quad\Longrightarrow\quad m=\frac{3^{t}n+C}{2^{k}}=2^{p},
+\]
+after which the trajectory reaches $1$ by $p$ divisions by $2$.
+\end{theorem}
+\begin{proof}
+Since $C\equiv2^{d_{t-1}}\not\equiv0\pmod3$, $\gcd(C,3^{t})=1$. The unit group $(\mathbb Z/3^{t}\mathbb Z)^{\times}$
+is cyclic of order $\varphi(3^{t})=2\cdot3^{t-1}$ and $2$ is a primitive root modulo $3^{t}$, so there is $r$ with
+$2^{r}\equiv C\pmod{3^{t}}$. Choose any $p\ge0$ with
+\[
+p+k\equiv r\pmod{\varphi(3^{t})}.
+\]
+Then $2^{p+k}\equiv C\pmod{3^{t}}$, so $3^{t}\mid2^{p+k}-C$ and $n\in\mathbb Z$. The numerator is even minus odd,
+hence odd, and dividing by the odd $3^{t}$ gives an odd $n$; finally $m=2^{p+k}/2^{k}=2^{p}$. Since $p$ runs over the
+progression $p\equiv r-k\pmod{\varphi(3^{t})}$, there are infinitely many such $p$ and starts $n$.
+\end{proof}
+\begin{remark}
+The start $n$ actually reads the word $w$: from $3^{t}n+C=2^{p+k}$ one gets $n\equiv-C\,3^{-t}\pmod{2^{k}}$, which
+is the class of starts of $w$ \cite{ArchEscape}. \st{Computed}: for 2{,}014 random words ($t\le6$, letters $\le4$)
+the start was followed step by step and read $w$ and then $2^{p}$, with no exception. For $n>0$ take $p$ large.
+\end{remark}
+The lemma holds uniformly for all admissible constants ($\Cmin$, $\Cmid$, $\Cmax$): it uses only that $C$ is odd and
+prime to $3$, so no case split is required.
+
+The manuscript concludes: \emph{every positive odd trajectory aligns with some power of two and halts at $1$, and
+the uniqueness of the odd cycle collapses the positive regime to a single terminal cycle.}
+\begin{repair}
+The lemma shows that \emph{every word} is followed by infinitely many starts that reach $1$. It does not show that
+\emph{every start} reaches $1$: a given $n$ fixes its own infinite word, and the lemma gives no reason why that word
+should ever meet a power of two. The converse is the Collatz conjecture, \st{Open}
+(Problem~\ref{prob:all}). It is verified for all $n<2^{71}$ \cite{Barina2025}.
+\end{repair}
+
+%=====================================================================
+\section{Three-channel analysis of $5n+1$}\label{sec:5n1}
+\[
+T(n)=\begin{cases}\dfrac n2,& n\text{ even},\\[1mm] 5n+1,& n\text{ odd}.\end{cases}
+\]
+\paragraph{1. Set-up (accelerated, before-$M$, no $MM$).} $(a,b,h)=(5,1,2)$; $t$ multiplications, $k$ divisions,
+$0=d_0<d_1<\dots<d_{t-1}\le k-1$, at least one $D$ after the last $M$;
+\[
+\left(2^{k}-5^{t}\right)n=C(\mathbf d),\qquad C(\mathbf d)=\sum_{j=0}^{t-1}5^{\,t-1-j}2^{d_j},\qquad
+D:=2^{k}-5^{t}.
+\]
+A rank-one cycle exists iff $D\mid C(\mathbf d)$ and $n=C(\mathbf d)/D$ is admissible.
+
+\paragraph{2. $O(1)$ prefilters.}
+\begin{enumerate}[nosep]
+\item \emph{Sign:} positive case $\operatorname{sgn}C=\operatorname{sgn}D$; negative case
+$\operatorname{sgn}C=-\operatorname{sgn}D$.
+\item \emph{Valuations:} $v_p(C)\ge v_p(D)$ for every $p$. Quick facts: $v_2(D)=0$, $v_5(D)=0$, and
+$3\mid D\iff k\equiv t\pmod2$ (since $2\equiv5\equiv-1\pmod3$). Hence the mod-$3$ gate
+\[
+C(\mathbf d)\equiv\sum_{j=0}^{t-1}(-1)^{\,t-1-j+d_j}\pmod3,
+\]
+which must be $0$ whenever $k\equiv t\pmod2$ (\st{Proved}).
+\item \emph{Range:} enumerate layouts only when $|D|\le\Cmax^{\rm acc}(t,k)$, with
+\[
+\Cmin(t)=\sum_{j=0}^{t-1}5^{\,t-1-j}2^{j},\qquad
+\Cmax^{\rm acc}(t,k)=5^{t-1}+2^{\,k-t+1}\,\frac{5^{t-1}-2^{t-1}}{5-2}\qquad(a\ne h).
+\]
+\end{enumerate}
+
+\paragraph{3. Two structural observations.} (A) \emph{Low-bit support}: for interior layouts
+($d_{t-1}\le k-1$) $C$ has no contribution at level $2^{k}$. For $3n+1$ this was argued to almost kill the
+interior; for $5n+1$ the twist is that $D=2^{k}-5^{t}$ can be small, e.g.\ $D=3$ at $(t,k)=(3,7)$, so interior
+divisibility can happen. (B) \emph{Valuation ladder}: the prime-wise constraints (especially mod $3$) push layouts
+to the edges, but when $D$ is small ($3,9,\dots$) many interior $C$ pass, so interior positives genuinely occur.
+
+\subsection{Channel-by-channel conclusions}
+\paragraph{A. Minimum channel.} Positive: $n=1$ at $(t,k)=(2,5)$, $D=32-25=7$, $\Cmin(2)=7$. Negative: $n=-1$ at
+$(t,k)=(1,2)$, $D=4-5=-1$, $C=1$. The manuscript adds: unlike $3n+1$, the minimum channel of $5n+1$ is not ``only
+$n=1$'', since the negative $-1$ appears as well.
+\begin{repair}
+For $3n+1$ the same channel also contains $n=-1$, at $(t,k)=(1,1)$ with $D=-1$, $C=1$; the contrast is in the
+intermediate channel (B), not here.
+\end{repair}
+
+\paragraph{B. Intermediate channel.} Because $D$ can be small, interior positives exist. At $(t,k)=(3,7)$,
+$D=128-125=3$, and
+\[
+\mathbf d=(0,1,4):\ C=25+10+16=51\Rightarrow n=17,\qquad
+\mathbf d=(0,3,4):\ C=25+40+16=81\Rightarrow n=27 .
+\]
+This is the major difference from $3n+1$ (\st{Computed}): the interior band supports positive cycles for $5n+1$.
+
+\paragraph{C. Maximum (accelerated) channel.} Both signs occur depending on $(t,k)$. The manuscript gives a negative
+family for every $t$: with $k=2t$ and $\mathbf d=(0,2,4,\dots,2t-2)$,
+\[
+C(\mathbf d)=\sum_{j=0}^{t-1}5^{\,t-1-j}4^{j}=5^{t}-2^{2t},\qquad D=2^{2t}-5^{t},\qquad n=-1 .
+\]
+\begin{repair}
+The identity is correct (\st{Proved}), but this family is not in the maximum channel: the profile
+$(0,2,\dots,2t-2)$ is the $t$-fold repetition of the fixed point $-1$ (letters $(2,2,\dots,2)$), and for $t\ge2$ it
+is pair-intermediate (at $t=2$: $9$ between $7$ and $13$; at $t=3$: $61$ between $39$ and $137$). The fixed point
+$-1$ itself is found at $t=1$, where minimum and maximum coincide.
+\end{repair}
+Positives also appear on the upper edge when $D$ is small: $n=3$ at $(t,k)=(2,5)$, profile $(0,4)$, $C=21=7\cdot3$.
+
+\paragraph{4. Alignment with the known cycles of $5n+1$.}
+\begin{itemize}[nosep]
+\item Positive 2-cycle $\{1,3\}$: fits the boundary picture ($n=1$ on $\Cmin$, $n=3$ on $\Cmax$).
+\item The two positive 3-cycles $\{13,33,83\}$ and $\{17,43,27\}$: the manuscript calls both consistent with
+interior realizations at $D=3$, $(t,k)=(3,7)$.
+\item Negative fixed point $-1$: the manuscript places it on $\Cmax$ via the $k=2t$ family (see the repair in C).
+\end{itemize}
+\begin{repair}
+The cycle $\{13,33,83\}$ is an \emph{edge} cycle: from $13$ its letters are $(1,1,5)$, the staircase
+$\mathbf d=(0,1,2)$ with $C=\Cmin(3)=39$, $n=13$; its rotation $(5,1,1)$ is front-loaded,
+$C=\Cmax^{\rm acc}(3,7)=249$, $n=83$. Only $\{17,43,27\}$ is interior (all three rotations). \st{Computed}.
+\end{repair}
+\begin{observation}[Negative orbits of $5n+1$, \st{Computed}]
+The manuscript's abstract says that small odd negatives flow into $-1$. Of the odd starts $-1,-3,\dots,-199$, the
+trajectories of $32$ reach $-1$ (for example $-3,-5,-7$), and the other $68$ exceed $10^{60}$ in absolute value
+within $3000$ steps (the first are $-9,-11,-15,-23,-27$), the same apparent divergence as positive orbits of $5n+1$.
+No other negative cycle was met.
+\end{observation}
+
+\paragraph{5. Practical recipe.} For each $(t,k)$:
+\begin{enumerate}[nosep]
+\item range gate: skip if $|D|>\Cmax^{\rm acc}(t,k)$;
+\item sign: enforce $\operatorname{sgn}C$ against $\operatorname{sgn}D$;
+\item modulo $3$ first: if $k\equiv t\pmod2$ require $C(\mathbf d)\equiv0\pmod3$; otherwise $3\nmid D$ and there is
+no mod-$3$ condition;
+\item prime-wise valuations for the other small primes dividing $D$;
+\item enumerate layouts (interior first when $D$ is small); stop at the first $D\mid C(\mathbf d)$.
+\end{enumerate}
+\begin{repair}
+Item 3 reads ``otherwise force $C(\mathbf d)\equiv0\pmod3$'' in the original; when $k\not\equiv t\pmod2$ there is no
+condition at $3$.
+\end{repair}
+
+\paragraph{6. Bottom line compared with $3n+1$.} For $3n+1$ interior positives are essentially ruled out (by
+computation; \st{Open} in general) and the only positive fixed point is $n=1$ on the boundary. For $5n+1$ interior
+positives exist when $D$ is small, e.g.\ $D=3$, alongside the boundary cases. The analytical scaffolding is the same
+(sign, $v_p$, range gate, low-bit support, valuation ladder); what differs is that $2^{k}$ can track $5^{t}$ closely,
+making $D$ small and opening the door to interior positive cycles. The positive cycles $\{1,3\},\{13,33,83\},
+\{17,43,27\}$ and the negative fixed point $-1$ are the only cycles found in the archive's exhaustive searches
+\cite{Arch5n1} (\st{Computed}); completeness is \st{Open}.
+
+%=====================================================================
+\section{Audit of all statements}\label{sec:audit}
+\begin{longtable}{>{\raggedright}p{0.52\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}}
+\toprule
+Statement of the manuscript & Status\\
+\midrule\endhead
+No-MM iff $ar+b\equiv0\ (h)$ for all $r\ne0$; $h>2$: $h\mid a,h\mid b$; $h=2$: $a\equiv b$ & \st{Proved}\\
+Path equation and $C=b\sum a^{t-1-j}h^{d_j}$ (cases $t=1,2,3$ and general) & \st{Proved}\\
+Cycle equation $(h^k-a^t)n=C$ & \st{Proved}\\
+Normalize-to-$M$, lift-back and absolute cycle test & \st{Proved} (seed needs $v_h(n)=k_{\rm pre}$)\\
+Example $(10,5,5)$, $W=DDMDMD$ & \st{Computed}: $n'=-1$, not $1$\\
+Layer generation rule; Collatz layers 1--6 and their channels & \st{Computed}\\
+Fibonacci count of equations per layer & \st{Proved} ($A_1=A_2=1$)\\
+Layer channels are disjoint & \st{Proved}\\
+$L=t+k$ constant in a layer; $(t,k)$ constant in a layer & \st{Proved}; false (repaired)\\
+$\mathrm{GmC}=b$ is the layer minimum & \st{Proved}\\
+Front-loading maximizer and $\Cmax$ for $a\ne h$ and $a=h$ & \st{Proved}, \st{Computed}\\
+Examples of intermediate constants ($L=8$, $L=10$) & \st{Computed}\\
+Range gate, $v_p$ filter, sign rule, case $a=h$ & \st{Proved}\\
+Collatz: layer minimum gives only $n=1$ (positive) & \st{Proved}\\
+$C$ odd; $n\equiv2^{d_{t-1}-k}\pmod3$ & \st{Proved}\\
+Cutoff $\Cmax^{(t)}(L)=3^{t-1}(1+2^{L-2t+1})-2^{L-t}$ & \st{Proved}\\
+Interior layouts fail (A), (B), (C) & heuristic; (B) invalid\\
+No positive cycle other than $1$ in $\Cmid$ & \st{Open}; \st{Computed} $L\le10^4$\\
+$-5$ at $(2,3)$; $-17$ cycle data & \st{Computed}\\
+Lemma: $D\mid\Cmax\iff D\mid2^{k-t}-1$ & \st{Proved}\\
+$\Cmax$ channel gives exactly $\{1,-1,-7\}$ & positive \st{Proved} (Steiner); negative \st{Computed} $t\le4000$\\
+Alignment lemma & \st{Proved}, \st{Computed}\\
+Every positive odd reaches $1$ & \st{Open} (Collatz conjecture)\\
+$5n+1$: mod-$3$ gate, range formulas & \st{Proved}\\
+$5n+1$: cycles $1,3$ / $13,33,83$ / $17,43,27$ / $-1$ and their channel positions & \st{Computed} (13-cycle on edges)\\
+$5n+1$: family $k=2t$ gives $n=-1$ & \st{Proved}; it is intermediate, not $\Cmax$\\
+$5n+1$: small negatives flow into $-1$ & \st{Computed}: only some; others appear to diverge\\
+\bottomrule
+\end{longtable}
+
+%=====================================================================
+\section{Open problems}
+\begin{problem}[Middle channel]\label{prob:mid}
+Prove that for $(3,1,2)$ no word in the intermediate channel with $D>0$ gives a positive cycle other than
+repetitions of $1$. By Proposition~\ref{prop:edges} and Steiner's theorem, this is the whole positive cycle problem
+of $3n+1$. Later articles of the archive study it through the support $\beta=|D|/\gcd(D,C)$, the grade (number of
+blocks) and the phase walk of $C$ modulo divisors of $D$ \cite{ArchEscape,ArchInjection}.
+\end{problem}
+\begin{problem}[Negative edges]
+Prove for all $t$ that $2^{k}-3^{t}\mid2^{k-t}-1$ with $D<0$ only for $k=t$ and $(t,k)=(2,3)$.
+\end{problem}
+\begin{problem}[Every start]\label{prob:all}
+Show that the infinite word of every positive odd start meets a power-of-two alignment (Section~\ref{sec:align}).
+\end{problem}
+
+\paragraph{Reproducibility.} All checks used exact integer arithmetic in Python: brute-force channel extremes for
+eight systems and all words of length $L\le14$; layer lists $L\le6$; edge criterion for $t\le400$, $k\le1000$ and,
+near $k\approx t\log_23$, for $t\le4000$; alignment on 2{,}014 random words; negative orbits of $5n+1$ from $-1$ to
+$-199$.
+
+\paragraph{Acknowledgement.} The original manuscript is the author's. The audit, the repairs and the computations
+of this edition were carried out with the assistance of an AI system (Claude, Anthropic); all statements were
+checked as described.
+
+\appendix
+\section{List of changes from the original manuscript}\label{app:changes}
+Nothing was removed. The following were corrected or qualified:
+\begin{enumerate}[nosep]
+\item Normalization: seed condition $v_h(n)=k_{\rm pre}$; example $(10,5,5)$ gives $n'=-1$.
+\item Fibonacci initial values $A_1=A_2=1$.
+\item Claim D of Section~\ref{sec:layers}: $(t,k)$ is not constant in a layer.
+\item Heading ``Case $a=h$'' of the first closed form corrected to $a\ne h$.
+\item Intermediate constraints: $k=L-t$, strict order of the $d_j$; example $L=10$ has $k=6$.
+\item Fixed-cycle test: $D\ne0$.
+\item Two meanings of channel (layer, pair) separated and named.
+\item Middle-channel arguments (A)--(C) marked heuristic, (B) invalid; ``no positive cycle in $\Cmid$'' replaced by
+``no positive cycle other than $1$'', \st{Open}, with the counter-example $\mathbf d=(0,2)$.
+\item Theorem on $\Cmax$: missing case $1<|D|\le2^{k-t}-1$; positive part proved via Steiner, negative part computed.
+\item The $-17$ cycle, stated in the abstract, is now derived and located in the middle channel.
+\item Alignment: proves that every word has starts reaching $1$, not that every start reaches $1$.
+\item $5n+1$: $-1$ also in the $3n+1$ minimum channel; the $k=2t$ family is intermediate; the 13-cycle is an edge
+cycle; recipe item 3 corrected; negative orbits only partly reach $-1$.
+\item A reference list was added.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{Barina2025} D.~Barina, Improved verification limit for the convergence of the Collatz conjecture,
+\emph{J. Supercomput.} \textbf{81} (2025), Article 810. doi:10.1007/s11227-025-07337-0.
+\bibitem{Lagarias1985} J.~C.~Lagarias, The $3x+1$ problem and its generalizations, \emph{Amer. Math. Monthly}
+\textbf{92} (1985), 3--23.
+\bibitem{Lagarias2010} J.~C.~Lagarias (ed.), \emph{The Ultimate Challenge: The $3x+1$ Problem}, American
+Mathematical Society, 2010.
+\bibitem{Matthews1984} K.~R.~Matthews and A.~M.~Watts, A generalization of Hasse's generalization of the Syracuse
+algorithm, \emph{Acta Arith.} \textbf{43} (1984), 167--175.
+\bibitem{Steiner1977} R.~P.~Steiner, A theorem on the Syracuse problem, \emph{Proc. 7th Manitoba Conference on
+Numerical Mathematics} (1977), 553--559.
+\bibitem{Tao2022} T.~Tao, Almost all orbits of the Collatz map attain almost bounded values, \emph{Forum Math. Pi}
+\textbf{10} (2022), e12.
+\bibitem{Arch3n1} A.~A.~Abdalsahib, Full analysis of $3n+1$ with the tools of the programme, research archive,
+December 2026.
+\bibitem{Arch5n1} A.~A.~Abdalsahib, A method calibrated on $5n+1$, research archive, December 2026.
+\bibitem{ArchEscape} A.~A.~Abdalsahib, The escaping word of $3n+1$, research archive, December 2026.
+\bibitem{ArchNoMM} A.~A.~Abdalsahib, Which systems are No-MM? The generating relations for every divisor $h$,
+research archive, December 2026.
+\bibitem{ArchInjection} A.~A.~Abdalsahib, Shared-relations injection for every divisor $h$, research archive,
+December 2026.
+\end{thebibliography}
+
+\end{document}

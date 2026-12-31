@@ -1,0 +1,620 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\vtwo}{v_2}
+\newcommand{\Cbar}{\overline{C}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Cmax}{C_{\max}}
+\newcommand{\Cmin}{C_{\min}}
+
+\title{Mersenne No-MM Systems $(2^r-1)n+b$:\\
+Exact Word Theory, Layer Channels, Pair Projection,\\
+and the Structural Cut Problem (the ``Saw-Knot'')}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper collects, checks and extends a long exploratory study of the accelerated maps
+$T(n)=(an+b)/2^{\vtwo(an+b)}$ with Mersenne coefficient $a=2^r-1$ and odd $b$, which are exactly the
+binary No-MM systems with that coefficient. The study was carried out over many months in a single
+research conversation (1,186 messages) and closed with a handoff document dated 23 July 2026. We state
+its exact word theory: every cyclic word $Q$ has an activation denominator
+$\mu_Q=D_Q/\gcd(D_Q,S_Q)$ and closes in system $b$ if and only if $\mu_Q\mid b$. We give the three
+whole-layer channels of the numerator $C$, the official numerator and its fingerprint, the complete
+classification on the balanced Mersenne locus $k=rt$ for $b\mid2^{r+1}-1$, the projection of the
+fully-above pair strip onto targets and words, the large scans (63,178 systems; the system $7n+5$ to
+layer 1000), and the effective-nuclei scanner that came out of the same conversation. We then give an
+independent assessment, separating what is proved, what is an exact finite computation, and what is
+open, and we record the corrections that the study made to itself. Three new results narrow the
+remaining problem, which the author calls the saw-knot: why a fixed system stops producing new
+primitive cycles after some layer. (i) For every odd $a\ge5$ the official upper channel never contains
+a positive cycle; for $a=3$ an upper birth needs $L\le3+\log_2(19b+27)$. (ii) All cycles whose ratio
+$k/t$ stays a fixed distance above $\log_2a$ are finite in number, so the problem lives in a thin wedge
+along the positivity boundary. (iii) In that wedge the official numerators reach an exponentially small
+share of the residues modulo the denominator. What remains open is a single point: that the residue
+$0$ is among the residues that are missed. For a fixed system the existence of a last fertile layer is
+equivalent to finiteness of its primitive cycles, which is also open in the literature.
+\end{abstract}
+
+\noindent\textbf{Keywords:} generalized Collatz maps; No-MM systems; Mersenne coefficients; activation
+denominator; support; layer channels; primitive cycles; cutoff layer.
+
+\noindent\textbf{Status convention.} Every statement is labelled \textsc{Proved} (with proof here),
+\textsc{Known} (proved in the cited literature or in the source study, and checked), \textsc{Computed}
+(complete within a stated range), \textsc{Checked here} (recomputed independently for this paper),
+\textsc{Observed} (seen in every audited case, not proved), \textsc{Heuristic} or \textsc{Open}.
+
+\tableofcontents
+
+\section{Introduction and sources}
+
+The author's earlier papers studied single root systems ($3n+1$ \cite{Author3n1}, $5n+1$
+\cite{Author5n1}, $13n+1$ \cite{Author13n1}) and a random family of systems \cite{AuthorLattice}.
+Before those papers, a separate line of work followed one special family: coefficients $a=2^r-1$.
+That work lived in a single long research conversation with an AI assistant, titled ``local lock
+analysis''. It contains 1,186 numbered messages (334 by the author) and ends with a handoff document,
+version 2.1, dated 23 July 2026. This paper is the archival record of that line. It keeps the
+derivations, the finite computations with their exact boxes, the corrections, and the open problem, and
+it adds an independent check and three new results.
+
+The development went through these stages (message numbers in brackets).
+\begin{enumerate}[nosep]
+\item Strict Mersenne systems and the ``main ray'' $k=rt$ [1--78]. The goal was to show that every
+supported word lies on the ray and has period at most two.
+\item Correction of several proof attempts (a ``rogue factor'' theorem, a prime-divergence argument, a
+resultant claim, a use of Zsigmondy's theorem) [79--239]. What survived is the support divisor, the
+rotation identity and the weighted cancellation equation.
+\item Scans and the effective-nuclei program [240--604].
+\item The intermediate channel, the official numerator and its fingerprint [605--746].
+\item Prime demands of the denominator and their simultaneous coverage [747--914].
+\item Mersenne families, constant conditions and inheritance [915--1015].
+\item The system $7n+5$ [1016--1081]: a primitive cycle at layer 42 broke the main-ray picture, and the
+method moved from rays to channels.
+\item Projection of fully-above pairs onto the transformation space, and the opening layer
+[1082--1186].
+\end{enumerate}
+
+Throughout, the author's guiding position was that the closing conditions are not independent: ``the
+closure is one, so the conditions must be faces of one condition'' [91, 193]. Section~\ref{sec:word}
+shows that this is exactly right for complete words.
+
+\section{Setting}\label{sec:setting}
+
+\subsection{No-MM and the accelerated map}
+The two-branch map with base $h$ is $F(n)=n/h$ if $h\mid n$, else $an+b$. It is globally No-MM (no two
+multiplications in a row) iff $as+b\equiv0\pmod h$ for every $s=1,\dots,h-1$. For $h=2$ and odd $a$
+this is: $b$ odd (\textsc{Proved}). For odd $a,b>0$ the accelerated map on odd positive integers is
+\begin{equation}\label{eq:T}
+T_{a,b}(n)=\frac{an+b}{2^{\vtwo(an+b)}}.
+\end{equation}
+For $h>2$ the normalization changes ($a_{\rm raw}=hA$, $b_{\rm raw}=hB$) and the binary results below
+do not transfer without new proofs.
+
+\subsection{Words, layers and the cycle equation}
+A word is $Q=(q_1,\dots,q_t)$ with $q_i\ge1$, standing for $MD^{q_1}\cdots MD^{q_t}$. Put
+$k=\sum q_i$, $L=t+k$, $d_0=0$, $d_j=q_1+\cdots+q_j$. The number of words with given $(t,k)$ is
+$\binom{k-1}{t-1}$, and the number in layer $L$ is $\sum_t\binom{L-t-1}{t-1}=F_{L-1}$ (Fibonacci,
+\textsc{Proved}). Define
+\begin{equation}\label{eq:SD}
+S_Q=\sum_{j=0}^{t-1}a^{t-1-j}2^{d_j},\qquad D=D_{t,k}=2^k-a^t,\qquad C_Q=bS_Q .
+\end{equation}
+Running the word from $n$ gives $n\mapsto(a^tn+bS_Q)/2^k$, so a cyclic state satisfies
+\begin{equation}\label{eq:cycle}
+D\,n=b\,S_Q .
+\end{equation}
+Positive cycles need $D>0$, that is $k>t\log_2a$. Coordinates used later: surplus $d=k-t$, Mersenne
+displacement $\delta_M=k-rt$, real excess $\varepsilon=k-t\log_2a$, and $k_+(t)=\lfloor t\log_2a\rfloor+1$.
+
+\subsection{Exact identities (\textsc{Proved})}
+\begin{itemize}[nosep]
+\item Concatenation: $S_{UV}=a^{|V|}S_U+2^{k_U}S_V$, $D_{UV}=a^{|V|}D_U+2^{k_U}D_V$.
+\item One new block: $S_{Pq}=aS_P+2^{k_P}$; with full numerators $C_{\rm new}=aC_{\rm old}+b2^{k_{\rm new}-1}$
+for $q=1$.
+\item Insertion of one division at position $i$: $D'=2D+a^t$, $S'=S+B_i(Q)$ with
+$B_i=\sum_{j\ge i}a^{t-1-j}2^{d_j}$.
+\item Rotation: $2^{q_1}S_{R(Q)}=aS_Q+D$.
+\item Repetition: with $H_m=(2^{mk_0}-a^{mt_0})/(2^{k_0}-a^{t_0})$, $D_{P^m}=D_PH_m$ and $S_{P^m}=S_PH_m$.
+\end{itemize}
+
+\section{Exact word theory}\label{sec:word}
+
+\begin{theorem}[Activation; \textsc{Known}, checked]\label{thm:act}
+Let $Q$ have $D_Q>0$ and put $g_Q=\gcd(S_Q,D_Q)$, $\mu_Q=D_Q/g_Q$, $\nu_Q=S_Q/g_Q$. Then $Q$ is the
+valuation word of a positive cycle of $T_{a,b}$ if and only if $\mu_Q\mid b$. In that case the state at
+the displayed orientation is $n_0=(b/\mu_Q)\nu_Q$, every rotation gives $n_i=bS_{R_i(Q)}/D_Q$, and the
+period is exactly $t$ iff $Q$ is primitive.
+\end{theorem}
+\begin{proof}
+$D\mid bS$ reduces to $\mu_Q\mid b$ after removing $g_Q$. Multiplying the rotation identity by $b/D$
+gives $an_0+b=2^{q_1}n_1$. All quantities are odd, so $\vtwo(an_i+b)=q_{i+1}$ exactly and the orbit
+closes after the word. Conversely a return gives \eqref{eq:cycle}. A shorter period would make the word
+a power.
+\end{proof}
+
+The cycle-word identity goes back to B\"ohm and Sontacchi \cite{BohmSontacchi} for $3x+1$; the rational
+cycles of $3x+k$ were studied by Lagarias \cite{Lagarias1990}. The name ``activation denominator'' is
+the study's own; in the author's other papers the same number is called the support $\beta$.
+
+\begin{corollary}[One condition; \textsc{Proved}]
+For a complete word the range test, the gap test (no multiple of $D$ in the numerator window), the
+divisibility test, the prefix tests and the legal-family lock are all equivalent to the single
+condition $\mu_Q\mid b$. Local tests remain useful only for pruning incomplete prefixes.
+\end{corollary}
+
+\noindent Further exact facts used by the study:
+\begin{itemize}[nosep]
+\item $\mu_{P^m}=\mu_P$: repetition copies factors into numerator and denominator equally, so it never
+repairs a support defect.
+\item Residue families: the closing step gives $n_0\equiv b2^{-q_t}\pmod a$; the number of families is
+$\ord_{a/\gcd(a,b)}(2)$, equal to $r$ when $\gcd(a,b)=1$ (sufficient, not necessary).
+\item Legal family: the word fixes $n\bmod 2^{k+1}$ (one class), and with the class mod $2a$ this gives
+$\mathcal B_Q=\{m_Q+a2^{k+1}u\}$; the lock is $(C_Q-D_Qm_Q)/(a2^{k+1})\in D_Q\mathbb Z_{\ge0}$.
+\item Zero-sum walk: with $N=D/\gcd(D,b)$ and $x_j=2^{d_j}a^{-j}\bmod N$, divisibility is
+$\sum_jx_j\equiv0\pmod N$.
+\item Last letter: rotated to its minimum, a cycle has $2^{q_t}n=an_{t-1}+b>an$, hence $q_t\ge r$ for
+$a=2^r-1$.
+\item Fixed-$t$ finiteness: for fixed $a,b,t$ only finitely many $k$ can carry a cycle.
+\item Minimum bound: a cycle with minimum $m$ satisfies $2^k=\prod(a+b/n_i)\le(a+b/m)^t$, so
+\begin{equation}\label{eq:minbound}
+m\le\frac{b}{2^{k/t}-a}.
+\end{equation}
+\end{itemize}
+
+\section{Numerator spectra and the three channels}\label{sec:channels}
+
+\begin{proposition}[Local extrema; \textsc{Proved}, checked]
+At fixed $(t,k)$, $k\ge t$,
+\[
+S_{\min}=\frac{a^t-2^t}{a-2}\ \ \text{at } (1,\dots,1,k-t+1),\qquad
+S_{\max}=a^{t-1}+2^{k-t+1}\frac{a^{t-1}-2^{t-1}}{a-2}\ \ \text{at } (k-t+1,1,\dots,1).
+\]
+\end{proposition}
+The exponent is $k-t+1$; an earlier formula with $k-t+2$ was wrong.
+
+\begin{definition}[Official layer channels]
+Over all words of layer $L$ (all $t\le L/2$, any sign of $D$): $\Cmin(L)=b$ (word $(L-1)$) and
+$\Cmax(L)=b\max_tS_{\max}(t,L-t)$. An oriented word is \emph{lower} if $C=b$, \emph{upper} if
+$C=\Cmax(L)$, and \emph{intermediate} otherwise. The gate $D>0$ is applied after the channel.
+\end{definition}
+
+The auxiliary maximum $\Cmax^{+}(L)$ takes the maximum over pairs with $D>0$ only. It is a different
+quantity and must carry the $+$: the 67 nuclei of the main scan split $23/44/0$ under the official
+channels and $23/38/6$ under $\Cmax^{+}$ (Section~\ref{sec:scans}). Pair endpoints ($S_{\min}$, $S_{\max}$
+of one pair) are not channels. A rotation changes $C$, so a cycle is recorded by its channel
+\emph{profile} over all rotations.
+
+\paragraph{Pair geometry.} Relative to $D$ a pair is \emph{below} ($bS_{\max}<D$), \emph{turning}, or
+\emph{fully above} ($D<bS_{\min}$). Since a non-unit odd state is at least $3$, the sharper elimination
+is $bS_{\max}<3D$. The fully-above condition is equivalent to
+\begin{equation}\label{eq:W}
+0<\varepsilon<W_t(a,b)=\log_2\!\Big[1+\frac{b}{a-2}\Big(1-\big(\tfrac2a\big)^t\Big)\Big],
+\end{equation}
+so strip membership depends on $b$, and for $b\le a-2$ there is at most one $k$ per $t$, namely
+$k_+(t)$, admitted iff $1-\{t\log_2a\}<W_t$ (\textsc{Proved}). Along this ladder
+$k_+(t+1)-k_+(t)\in\{r-1,r\}$ for $a=2^r-1$; these increments do not describe births.
+
+\paragraph{The official numerator and its fingerprint.} The author asked [677--686] whether every
+value of $C$ is ``allowed'' by the system. For $h=2$ the answer is exact: a number $C$ belongs to the
+pair $(t,k)$ iff $b\mid C$ and the greedy decoding $q_1=\vtwo(A-a^{t-1})$, $A_1=(A-a^{t-1})/2^{q_1}$,
+\dots\ with $A=C/b$ ends with all $q_i\ge1$. Every official word is executed by exactly one class of
+seeds modulo $2^{k+1}$. Hence the word tree, and the normalized spectrum $A_a(Q)=C/b$, are the same for
+every $b$: they are a fingerprint of $a$. What depends on $b$ is only the seed class and the residue
+$C\bmod D$. This is why the fingerprint, though a useful bookkeeping device, carries no obstruction
+beyond $\mu_Q\mid b$.
+
+\section{The Mersenne specialization}\label{sec:mersenne}
+
+Put $x=2^r$, $a=x-1$, $M_r=2x-1=2^{r+1}-1$. Two scopes must not be confused: the \emph{broad family}
+($b$ odd, all No-MM) and the \emph{strict resonant family} $b\mid M_r$.
+
+\subsection{Barriers and the layer gcd}
+For a pair put $G_{t,k}=\gcd(D,M_r)$ and $B_{t,k}=D/G$. Then $\mu_Q\mid M_r\iff B\mid S_Q$. Because
+$2a\equiv-1\pmod{M_r}$, $2^tD\equiv2^L-(-1)^t$, so
+\begin{equation}
+G_{t,k}=\gcd\big(2^L-(-1)^t,\,M_r\big)
+\end{equation}
+which equals $2^g-1$ for even $t$ ($g=\gcd(L,r+1)$), and $2^g+1$ or $1$ for odd $t$ according to the
+parity of $(r+1)/g$ (\textsc{Proved}). A supported word has the reduced orbit
+$2^{q_i}m_{i+1}=am_i+G$; letters $q<r$ raise $m$, $q>r$ lower it.
+
+\subsection{Fixed and two-step roots (\textsc{Proved}, checked)}
+$Q=(r)$ has $D=S=1$: every odd $b$ has the fixed point $n=b$ at $L=r+1$ (lower channel). For
+$Q=(p,2r-p)$, $1\le p<r$: $D=M_r$, $S=a+2^p$, $\gcd(M_r,a+2^p)=2^{\gcd(r+1,p+1)}-1$, so
+\begin{equation}
+\mu_{r,p}=\frac{2^{r+1}-1}{2^{\gcd(r+1,p+1)}-1},
+\end{equation}
+and for $b=s\mu_{r,p}$ the 2-cycle is $n_0=s(a+2^p)/g_p$, $n_1=s(a+2^{2r-p})/g_p$ at $L=2r+2$.
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+System & active root, support & cycles\\
+\midrule
+$3n+1$ & $(2)$, 1 & fixed 1; $(1,3)$ has support 7, inactive\\
+$3n+7$ & $(1,3)$, 7 & $5\leftrightarrow11$, fixed 7\\
+$7n+5$ & $(1,5)$, 5 & $3\leftrightarrow13$, fixed 5\\
+$31n+9$ & $(2,8)$, 9 & $5\leftrightarrow41$, fixed 9\\
+$127n+51$ & $(3,11)$, 17 & $27\leftrightarrow435$ (scaled by 3)\\
+$255n+73$ & $(2,14),(5,11)$, 73 & $37\leftrightarrow2377$, $41\leftrightarrow329$, fixed 73\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The balanced locus}
+\begin{theorem}[Balanced classification; \textsc{Proved}, checked]\label{thm:bal}
+Let $a=2^r-1$, $b\mid M_r$, and $Q$ a supported word with $k=rt$. Up to rotation $Q=(r)^t$ or, for
+even $t$, $Q=(p,2r-p)^{t/2}$. So no primitive supported word on $k=rt$ has $t\ge3$, and the last
+primitive balanced layer is $2r+2$ if some $\mu_{r,p}\mid b$, else $r+1$.
+\end{theorem}
+\begin{proof}[Proof sketch (summit rotation)]
+Put $d_i=q_i-r$, $\sum d_i=0$, and rotate after a largest cyclic partial sum, so $E_j=d_1+\dots+d_j\le0$.
+Then $S_Q=\sum a^{t-1-j}x^j2^{E_j}\le\sum a^{t-1-j}x^j=x^t-a^t=D$ (using $x-a=1$), with equality only
+for the constant word. For odd $t$, $\gcd(D,M_r)=1$, so support forces $D\mid S_Q$, impossible for
+$0<S_Q<D$. For even $t$, $D=M_rB$ and the reduced state $m=S_Q/B$ lies in $(0,M_r)$; the general
+condition leaves one representative, $m=1$ enters a non-returning chain, and every other representative
+is forced into the 2-cycle $a+2^p\leftrightarrow a+2^{2r-p}$.
+\end{proof}
+\noindent \textsc{Checked here}: all 40,986 words with $k=rt$ for $r=2$ ($3\le t\le9$), $r=3$
+($t\le6$), $r=4$ ($t\le4$); no primitive supported word other than the two types.
+
+\subsection{Off the ray: the high side and the sub-ray strip}
+The early part of the conversation (turns 0--60 of the transcript) attacked the words with $k\ne rt$
+in the strict family.
+
+\paragraph{Integer mean.} If $k=ft$ with $f$ an integer, positivity gives $2^f>2^r-1$, so $f\ge r$
+(\textsc{Proved}). The study also argued $f\le r$ for supported words, so a supported word with an
+integer mean has mean exactly $r$ (stated in the study; not rechecked here).
+
+\paragraph{High side $k>rt$.} Then $2^{k/t}>2^r=a+1$, and the reduced minimum bound gives $m<G\le M_r$:
+only finitely many reduced minima occur on the whole high side (\textsc{Proved}). This is finiteness of
+the candidate states, not emptiness.
+
+\paragraph{Sub-ray strip $k=rt-\delta$, $\delta\ge1$.} Positivity needs $\delta/t<\alpha_r=r-\log_2a
+\approx1/(2^r\ln2)$, so the first sub-ray pair needs $t\gtrsim\delta2^r\ln2$ (for $r=4$, $\delta=1$ it
+is $t=11$). Its layer $L=(r+1)t-\delta$ exceeds $2r+2$, so a sub-ray seed would be born after the
+balanced cutoff (\textsc{Proved}). The study found further exact structure there:
+\begin{itemize}[nosep]
+\item the absorbable part is fixed in advance, $G=\gcd(M_r,2^\delta-(-1)^t)$, with $h=M_r/G$;
+\item scaled to $b=M_r$, states satisfy $n_i\equiv0\pmod h$, and writing $n_i=a+2^{q_i}v_i$ ($q_i<2r$)
+the lattice lock is $v_i\equiv2^{-(q_i+1)}\pmod h$;
+\item the local loss is $x^2-R_iR_{i+1}=M_r2^{q_i}(v_i-1)/(a+2^{q_i}v_i)$, zero on the shell $v_i=1$
+(the balanced cycles) and positive elsewhere, since a sub-ray cycle cannot touch the shell
+(\textsc{Proved} in the study; the formula is an identity).
+\item Scan (\textsc{Computed}): 3,069,785 positive sub-ray words, no supported word; prime factors of
+the barrier are absorbed separately but not together (e.g.\ $r=4$, $B=31\cdot433$: some words absorb
+$31$, others $433$, none both).
+\end{itemize}
+The hope was to exclude the sub-ray strip completely. The $7n+5$ word of Section~\ref{sec:7n5} has
+$r=3$, $\delta=2$, $t=11$, $b=5\mid M_3$: it is a supported primitive sub-ray word, so the strip is
+not empty and the exclusion is false in general. It was the decisive turn of the study.
+
+\subsection{No cutoff uniform in $b$ (\textsc{Proved}, checked)}
+$Q=(m,1)$ has $S=a+2^m$, $D=2^{m+1}-a^2$; with $b=\mu_Q$ it is a primitive 2-cycle at $L=m+3$.
+Checked for $a=7$: $m=6,8,10$ give $b=79,463,1999$ and cycles $71\leftrightarrow9$, $263\leftrightarrow9$,
+$1031\leftrightarrow9$. Likewise $Q=(k)$ with $b=2^k-a$, and $Q=(r-1,r,\dots,r)$ with $\mu=D$. So any
+cutoff must depend on $b$; for a fixed $b$ the question is open.
+
+\subsection{Weighted defect}
+With $w_j=a^{t-1-j}2^{d_j}$: $D=\sum w_j(2^{q_{j+1}}-a)$ and $\mathcal E_Q=D-S_Q=\sum w_j(2^{q_{j+1}}-2^r)$.
+The letter $q=r$ is neutral; $\mu_Q=D/\gcd(D,\mathcal E_Q)$; native support near $b$ small demands
+that $\mathcal E_Q$ absorbs almost all prime powers of $D$ (``support pressure'').
+
+\section{The decisive example $7n+5$}\label{sec:7n5}
+
+\begin{proposition}[\textsc{Proved}, checked]
+$Q=(1,2,1,2,4,5,3,2,4,3,4)$ has $(t,k,L)=(11,31,42)$, $\delta_M=-2$, $D=170{,}156{,}905$,
+$S=918{,}847{,}287$, $g=34{,}031{,}381$, $\mu=5$, $\nu=27$. In $7n+5$ it is the primitive cycle
+$27\to97\to171\to601\to1053\to461\to101\to89\to157\to69\to61\to27$.
+\end{proposition}
+It lies strictly inside the fully-above strip ($\varepsilon=0.1191<W_{11}=0.99999925$) and off the
+balanced locus, so it refuted the claims that all strict roots lie on $k=rt$, that periods are at most
+two, and that $2r+2$ is a global cutoff.
+
+\begin{observation}[\textsc{Computed}]
+$7n+5$ has exactly three primitive nuclei for $L\le1000$: $(3)$ at $L=4$ (state 5), $(1,5)$ at $L=8$
+(states 3, 13), and the word above at $L=42$. All 130,956 positive pairs were treated by two independent
+engines (187,636 direct candidates; no new birth for $43\le L\le1000$). The scanner of
+Section~\ref{sec:scanner} reached $L=2174$ with the same three nuclei. Our hybrid explorer
+\cite{AuthorLattice} reproduces the set to $L=300$.
+\end{observation}
+
+\section{Projection of the fully-above strip}\label{sec:projection}
+
+The author's idea [1069--1077] was to take the pairs with $D>0$ and $C$ above $D$ and project them onto
+the space of the transformation. The study made it exact.
+\begin{enumerate}[nosep]
+\item \emph{Target window.} At an admitted pair the possible states are the odd $m$ with
+$\lceil bS_{\min}/D\rceil\le m\le\lfloor bS_{\max}/D\rfloor$; an empty window is a gap death.
+\item \emph{Official attainment.} Some word must have $bS_Q=mD$.
+\item \emph{Legal closure.} The orbit $2^{q_i}n_{i+1}=an_i+b$ must hold with exact valuations.
+\end{enumerate}
+Gate 3 follows from gate 2 by Theorem~\ref{thm:act}; gates 1 and 2 prune. A target is decoded letter by
+letter; with prefix $U_j$, $A(U_j)=\sum a^{j-1-i}2^{Q_i}$, tentative state $m_j$ and residual $X_j$,
+\begin{equation}
+bX_j=m_02^{k-Q_j}-a^{t-j}m_j,\qquad \Omega_{j+1}=\Omega_j-ba^{t-j-1}2^{Q_j},
+\end{equation}
+and the split defect $S(U_jV)-mD=2^{Q_j}(S(V)-X_j)$ (\textsc{Proved}). For a divisor $J\mid D$ the suffix
+must satisfy $S(V)\equiv-2^{-Q_j}a^{t-j}A(U_j)\pmod J$: this links target decoding to prime-local
+completion languages. Outcomes of a failed target: candidate only, drop below the candidate, early
+inherited return, internal repeat, periodic inherited minimum; success is a primitive new closure.
+
+\paragraph{A network certificate.} At $(t,k)=(14,40)$ in $7n+5$, $D=3\cdot53\cdot35323\cdot75011$
+and $bS_{\min}>D$. Of the $\binom{39}{13}=8{,}122{,}425{,}444$ words, $250{,}768$ hit $35323$ and
+$109{,}144$ hit $75011$ (\textsc{Checked here} by exact dynamic programming over residues), and none
+hits both (study's count). Live common prefixes die at depth 13 in both directions. In the window
+$43\le L\le60$ there are 33 such core certificates (7 local, 26 network); in $61\le L\le80$, 125
+smallest reduced targets all fail (31 drops, 19 early inherited returns, 17 captures, 50 no-returns,
+8 periodic inherited minima, 0 primitive closures).
+
+\section{Large computations}\label{sec:scans}
+
+\begin{observation}[Main scan, \textsc{Computed}]
+Box: $2\le r\le24$, $a=2^r-1$, odd $b\le\min(a-2,9999)$, $L\le60$; 63,178 systems; 3,741 positive pairs;
+$3.30\times10^{12}$ words represented; 12,637 cells $\gcd(D,b)$; 145,847 reduced seeds tested. Result:
+67 canonical primitive nuclei (23 fixed roots, 43 two-step roots, and the $7n+5$ word), 63,329 system
+appearances, no disagreement between the word equation and direct dynamics. Validated by independent
+word enumeration to $L=24$ (105,868 words), direct dynamics for $r\le10$, and support projection.
+\end{observation}
+
+\begin{observation}[Broad $a=7$, \textsc{Computed}]
+Native supports $b\le9999$, $L\le300$: 1,189 native primitive nuclei on 263 supports (962 already for
+$L\le60$), channels 11/1178/0 (official). Low-division region $7^t<2^k<8^t$, odd $b\le99{,}999$,
+$L\le300$: 5,103 births on 207 supports, last at $L=284$; tail $b\le19{,}999$, $301\le L\le600$: none.
+\end{observation}
+
+\noindent\textsc{Observed} in that audit (not theorems): every fertile support was fertile at its first
+opportunity, and later fertile pairs were multiples of the first; local swaps of two letters kept the
+support in only $3.3\%$ of 55,675 trials; no official-upper birth. A generalized audit with $h=3,\dots,10$
+(88 systems, raw $L\le100$) found only fixed (88) and two-step (51) records.
+
+\paragraph{Calibration $15n+31$ (\textsc{Checked here}).} $(4)$ gives the fixed point 31. At
+$(t,k)=(2,8)$, $D=31$ and $S_{(p,8-p)}=15+2^p$; $p=1,2,3$ give the primitive 2-cycles
+$17\leftrightarrow143$, $19\leftrightarrow79$, $23\leftrightarrow47$ (support 31), and $p=4$ is $(4)^2$.
+
+\section{The effective-nuclei scanner}\label{sec:scanner}
+
+The same conversation produced an interactive program (``Interactive NO-MM effective nuclei
+scanner''). The user chooses $a$; the program proposes bases $h$ and constants $b$ that make the system
+exactly No-MM, then lists the primitive nuclei, their layer, pair and the orbit from the smallest seed.
+Its deep engine for $h=2$:
+\begin{enumerate}[nosep]
+\item For each pair with $D>0$ put $g=\gcd(D,b)$, $s=b/g$. From $Dn=bS$, $D/g\mid S$, so every cycle state
+is $n=su$ (\textsc{Proved}).
+\item $u$ follows the reduced map $u\mapsto(au+g)/2^{\vtwo(au+g)}$, and $u_{\min}\le g/(2^{k/t}-a)$.
+\item Walk every odd $u$ below the bound for exactly $t$ letters; keep returns with sum $k$.
+\end{enumerate}
+A native cycle ($\gcd(n,b)=1$) needs $s=1$, i.e.\ $b\mid D$: this is the birth lattice of
+\cite{AuthorLattice}. The program reached $L=1000$ for $7n+5$ in about 23 seconds, where earlier methods
+struggled to reach $L=70$. \textsc{Checked here}: a re-implementation gives the same cycle sets as the
+author's hybrid explorer on $7n+5$ ($L\le300$), $3n+5$, $3n+23$, $5n+27$, $3n+1$, $5n+1$ and $7n+15$.
+Limits stated in the conversation: $h>2$ deep engine not done; negative cycles not covered; bound in
+floating point.
+
+\section{Independent assessment}\label{sec:assessment}
+
+\paragraph{Correct and proved.} The cycle equation, Theorem~\ref{thm:act}, the identities of
+Section~\ref{sec:setting}, the local extrema, the channel definitions, the strip width \eqref{eq:W}, the
+layer gcd, the fixed and two-step roots, Theorem~\ref{thm:bal}, the families that defeat a uniform
+cutoff, the last-letter bound and fixed-$t$ finiteness. The author's principle that the closing
+conditions are faces of one condition is correct for complete words.
+
+\paragraph{Correct as finite statements.} All counts of Section~\ref{sec:scans} and the $7n+5$ audit,
+inside their boxes. They are not all-depth results; for example ``$L=42$ is the last fertile layer of
+$7n+5$'' is open.
+
+\paragraph{Weak points.}
+\begin{itemize}[nosep]
+\item The three projection gates are not independent (gate 3 follows from gate 2).
+\item The fingerprint of the official numerator belongs to $a$, not to the system; for fixed $a$ the
+only $b$-dependent data are the seed class and $C\bmod D$.
+\item The proposed sufficient target $M_a(d)\to\infty$ ($M_a(d)$ the least support of a primitive word
+with surplus $d$) is not weaker than the cutoff: $d>t(\log_2a-1)$, so $d\to\infty$ is the same as
+$L\to\infty$, and the target restates ``finitely many cycles for every $b\le B$''.
+\item Two-prime ``network'' deaths are not yet distinguishable from what residues spread evenly would
+give (Section~\ref{sec:new}, D1).
+\end{itemize}
+
+\paragraph{Corrections the study made to itself.}
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright}p{6.2cm}>{\raggedright\arraybackslash}p{8.4cm}}
+\toprule
+Old statement & Replacement\\
+\midrule
+All strict roots lie on $k=rt$; periods $\le2$; $2r+2$ is a global cutoff &
+False by $7n+5$ at $(11,31)$; true only on the balanced locus\\
+Local upper numerator with $2^{k-t+2}$ & $2^{k-t+1}$\\
+Pair endpoints are channels & Channels are whole-layer extrema\\
+Split $23/38/6$ & Official $23/44/0$; $23/38/6$ uses $\Cmax^{+}$\\
+All odd $b\le9999$ scanned for $r\le24$ & $b\le\min(a-2,9999)$\\
+Narrow scan describes all odd $b$ & Broad $a=7$ atlas: 959 extra births by $L=60$\\
+Fixed-width front contains every birth & False when $b$ grows\\
+Always $r$ residue families & $\ord_{a/\gcd(a,b)}(2)$\\
+A complete supported word can fail local consistency & No: rotation identity gives exact valuations\\
+Odd $b$ gives No-MM for every $h$ & Only for $h=2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{New results on the structural cut}\label{sec:new}
+
+\begin{theorem}[The official upper channel is empty; \textsc{Proved}, checked]\label{thm:upper}
+Let $f(t)=a^{t-1}+2^{L-2t+1}(a^{t-1}-2^{t-1})/(a-2)$, so $\Cmax(L)=b\max_{1\le t\le\lfloor L/2\rfloor}f(t)$.
+\begin{enumerate}[nosep]
+\item If $a\ge5$ is odd, then for every $b$ and every layer $L$ the official upper channel contains no
+rotation of a positive cycle.
+\item If $a=3$, an upper rotation of a positive cycle can occur only for $L\ge13$, with word
+$(L-5,1,1)$, and only if $(2^{L-3}-27)/\gcd(2^{L-3}-27,19)$ divides $b$; hence $L\le3+\log_2(19b+27)$.
+For $b\in\{1,7\}$ it never occurs.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Write $g(t)=f(t)-a^{t-1}=\sum_{i=0}^{t-2}a^i2^{L-t-1-i}=a^{t-1}2^{L-2t}\sum_{j=1}^{t-1}(2/a)^j$, so
+$g(t)<a^{t-1}2^{L-2t}\cdot\frac{2}{a-2}$. Halving each term of $g(t)$ and adding the new top term,
+\[
+f(t+1)=\tfrac12g(t)+a^{t-1}2^{L-2t-1}+a^t,\qquad
+f(t+1)-f(t)=a^{t-1}2^{L-2t-1}-\tfrac12g(t)+a^t-a^{t-1}.
+\]
+For $a\ge4$, $\frac12g(t)<a^{t-1}2^{L-2t}/(a-2)\le a^{t-1}2^{L-2t-1}$, so $f(t+1)-f(t)>a^t-a^{t-1}>0$.
+Thus $f$ is strictly increasing and the maximum is at $T=\lfloor L/2\rfloor$, where $k=L-T\le T+1$ and
+$D=2^k-a^T\le2^{T+1}-a^T<0$ for $a\ge5$. Every word with $C=\Cmax(L)$ lies at that pair, so no positive
+cycle has such a rotation.
+
+For $a=3$ the maximizing $t$ is $\lfloor L/2\rfloor$ for $L\le12$ (there $D<0$ except the trivial
+$L=3$, where $\Cmax=\Cmin=b$), and $t=3$ for $13\le L<400$ (\textsc{Checked here}; for larger $L$ the
+term $2^{L}$ dominates and the coefficients $(3^{t-1}-2^{t-1})/2^{2t-1}$ are largest at $t=3$). The
+upper word is $(L-5,1,1)$, whose necklace contains $(1,1,L-5)$ with $S=S_{\min}=19$ and
+$D=2^{L-3}-27>0$. Since $\mu$ is rotation invariant, $\mu=D/\gcd(D,19)$, and $\mu\mid b$ needs
+$D\le19b$. For $b=1,7$: $D\in\{5,37,101,\dots\}$ never divides $19$ or $133$.
+\end{proof}
+\noindent This settles the study's ``Priority 1'' and its open item ``are official-upper births
+impossible?''. The observation that no upper birth appeared in any audit is thereby explained.
+
+\begin{theorem}[Where an infinite family could live; \textsc{Proved}]\label{thm:wedge}
+Fix odd $a,b$ and $\eta>0$. Every positive cycle with $k\ge t(\log_2a+\eta)$ has minimum
+$m\le b/(a(2^\eta-1))$. Hence there are at most $b/(2a(2^\eta-1))+1$ such cycles, at all layers
+together.
+\end{theorem}
+\begin{proof}
+By \eqref{eq:minbound}, $m\le b/(2^{k/t}-a)\le b/(a2^\eta-a)$. Distinct cycles have distinct minima,
+which are odd.
+\end{proof}
+\noindent The study proved this on the high-division side $k>rt$; it holds on the low side as long as
+$e/t$ ($e=rt-k$) stays a fixed margin below $r-\log_2a$. So infinitely many primitive cycles could only
+come from pairs with $\varepsilon=k-t\log_2a=o(t)$. The $7n+5$ cycle at $L=42$ has $\varepsilon/t=0.0108$,
+and all fully-above-strip births have $\varepsilon<W_t$: they sit exactly in this wedge.
+
+\begin{proposition}[The numerator cannot cover the denominator; \textsc{Proved}]\label{prop:cover}
+At a pair $(t,k)$ closure needs $S_Q\equiv0\pmod{D/\gcd(D,b)}$, a modulus at least $D/b$. There are
+$\binom{k-1}{t-1}$ official words, so they reach at most a share $b\binom{k-1}{t-1}/D$ of the residues.
+\end{proposition}
+In the wedge of Theorem~\ref{thm:wedge}, $\log_2\binom{k-1}{t-1}\approx kH(1/\log_2a)$ with the binary
+entropy $H$, while $\log_2D=k+\log_2(1-2^{-\varepsilon})$. Since $H(1/\log_27)=0.939$ and
+$H(1/\log_23)=0.950$, the reachable share falls like $2^{-0.061k}$ for $a=7$ and $2^{-0.050k}$ for $a=3$,
+up to a polynomial factor (lower bounds for linear forms in two logarithms keep $\varepsilon$ from
+being extremely small). This is the precise form of the author's statement [755, 773] that after some
+depth the numerator can no longer keep up with the denominator. It does not say that the residue $0$
+is among the missed ones.
+
+\paragraph{D1. Is there a bias at $0$? (\textsc{Checked here}).} At $(14,40)$ the words hit $35323$ at
+$1.09$ times the rate $1/p$ and $75011$ at $1.008$ times $1/p$. Joint hits expected under even spread:
+$3.07$; found: $0$. Expected words with $D\mid S$ (needed for $b=5$, since $5\nmid D$): $0.019$. So far
+the residues look evenly spread prime by prime; there is no sign of a bias against $0$, and none for it.
+
+\paragraph{D2. Counting expectation (\textsc{Heuristic}, computed).} Summing
+$\binom{k-1}{t-1}\frac1t\cdot\gcd(D,b)/D$ over pairs with $D>0$:
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+system & $L\le12$ & $13$--$42$ & $43$--$100$ & $101$--$300$ & $301$--$1000$\\
+\midrule
+$7n+5$ & 2.33 & 0.55 & 0.091 & 0.005 & 0.000\\
+$15n+31$ & 4.62 & 0.35 & 0.003 & 0.000 & 0.000\\
+$31n+9$ & 1.79 & 0.05 & 0.000 & 0.000 & 0.000\\
+$127n+51$ & 1.04 & 1.31 & 0.000 & 0.000 & 0.000\\
+$3n+1$ & 2.49 & 1.92 & 0.98 & 1.12 & 0.69\\
+$3n+7$ & 4.25 & 3.29 & 1.90 & 2.23 & 1.38\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $r\ge3$ the expected count beyond a few dozen layers is far below one; the empty $7n+5$ tail after
+$L=42$ (expected $0.096$ for $43\le L\le1000$) is what the count predicts. For $r=2$ ($a=3$) the tail
+does not vanish: the ridge $k=2t$ has no entropy deficit ($H(1/2)=1$), so late births are expected
+there, limited only by the minimum bound ($m\le b$ on and above the ridge). The value $a=3$ is the
+hard case, in agreement with the author's cutoff-layer study.
+
+\section{The saw-knot, stated exactly}\label{sec:knot}
+
+\begin{theorem}[Equivalence; \textsc{Proved}]
+For fixed odd $a,b$ the following are equivalent: (i) there is a last layer $L^*$ after which no new
+primitive cycle is born; (ii) $T_{a,b}$ has finitely many primitive positive cycles; (iii) only finitely
+many primitive words $Q$ with $D_Q>0$ have $\mu_Q\mid b$.
+\end{theorem}
+\begin{proof}
+Each primitive cycle has one necklace and one layer; inherited powers add no new necklace.
+\end{proof}
+
+By Theorems~\ref{thm:upper} and \ref{thm:wedge} the only region that can carry infinitely many births is
+the intermediate channel inside the wedge $\varepsilon=o(t)$. By Proposition~\ref{prop:cover} the official
+numerators reach an exponentially small share of residues there. The saw-knot is therefore reduced to one
+statement:
+
+\begin{problem}[The saw-knot]
+Show that, for fixed $(a,b)$ and all pairs in the wedge beyond some layer, the residue $0$ modulo
+$D/\gcd(D,b)$ is not attained by any official numerator $S_Q$ of a primitive word.
+\end{problem}
+
+Finiteness of cycles of $3x+k$ is studied, and conjectured, by Lagarias \cite{Lagarias1990}; it is not
+proved for any $a\ge3$ to our knowledge. A proof of the problem above would therefore be new mathematics,
+not a restatement.
+
+\begin{problem}
+Test for a bias at $0$ along the wedge: for many pairs with small $\varepsilon$, count words with
+$S\equiv0\pmod p$ for every prime $p\mid D$ and pairs $pq$, and compare with $1/p$ and $1/(pq)$. A
+repeatable deficit at $0$ would be the first structural signal.
+\end{problem}
+\begin{problem}
+For $a=3$, enumerate orbits of all odd $m\le b$ for many $b$ (the minimum bound makes this complete on
+and above the ridge) and locate the observed shortage of ridge births exactly.
+\end{problem}
+\begin{problem}
+Extend Theorem~\ref{thm:bal} to controlled displacement $\delta_M\ne0$, and explain the finite sterility
+of $7n+5$ for $43\le L\le1000$ by an argument rather than a count.
+\end{problem}
+
+{\sloppy\paragraph{Reproducibility.} Exact integer arithmetic (Python, C). The checks of
+Sections~\ref{sec:mersenne}--\ref{sec:new} are in the archive file \texttt{checks.py} (folder
+\texttt{analyses/mersenne}), with the notes \texttt{README.md} and \texttt{assessment\_and\_sawknot.md}.
+The scanner check is in the folder \texttt{analyses/effective\_nuclei\_scanner}. The source
+conversation and handoff are kept as text files with the archive.\par}
+
+\paragraph{Acknowledgement.} The source study was carried out in conversation with an AI assistant
+(ChatGPT, OpenAI). The assessment, new results, computations and drafting of this paper were carried out
+with the assistance of an AI system (Claude, Anthropic); all statements were checked as described.
+
+\begin{thebibliography}{9}
+\bibitem{BohmSontacchi} C.~B\"ohm and G.~Sontacchi, On the existence of cycles of given length in integer
+sequences like $x_{n+1}=x_n/2$ if $x_n$ even, and $x_{n+1}=3x_n+1$ otherwise, \emph{Atti Accad. Naz.
+Lincei Rend.} \textbf{64} (1978), 260--264.
+\bibitem{Lagarias1985} J.~C.~Lagarias, The $3x+1$ problem and its generalizations,
+\emph{Amer. Math. Monthly} \textbf{92} (1985), 3--23.
+\bibitem{Lagarias1990} J.~C.~Lagarias, The set of rational cycles for the $3x+1$ problem,
+\emph{Acta Arith.} \textbf{56} (1990), 33--53.
+\bibitem{Author3n1} A.~A.~Abdalsahib, The escaping word of the root system $3n+1$: Mersenne blocks,
+birth windows and an entropy deficit, manuscript, December 2026.
+\bibitem{Author5n1} A.~A.~Abdalsahib, An eight-step method for root systems $an+b$, calibrated on the
+supercritical root $5n+1$, manuscript, December 2026.
+\bibitem{Author13n1} A.~A.~Abdalsahib, Predicting before computing: the eight-step method applied blind
+to the root system $13n+1$, manuscript, December 2026.
+\bibitem{AuthorLattice} A.~A.~Abdalsahib, The birth lattice of native cycles: seven hundred random
+systems $an+b$, sorted and tested, manuscript, December 2026.
+\end{thebibliography}
+
+\end{document}

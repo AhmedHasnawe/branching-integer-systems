@@ -1,0 +1,599 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\vtwo}{v_2}
+\newcommand{\kz}{\kappa_0}
+\newcommand{\lf}{\log_2 5}
+
+\title{An Eight-Step Method for Root Systems $an+b$,\\
+Calibrated on the Supercritical Root $5n+1$}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In earlier work on the root system $3n+1$ we developed tools for locating where a new cycle or an
+escaping orbit would have to live: the inheritance test, invariance of the support under rumination,
+the Mersenne block law, the grade of a word, birth windows, a two-sided grade--layer band and an entropy
+deficit. Here we assemble these tools into an eight-step method for any root $an+b$ with $a,b$ odd and
+$h=2$, and calibrate it on $5n+1$, a supercritical root whose cycles are known. We prove that the block
+law holds for every $an+b$: runs of the letter $1$ are read from $\vtwo((a-2)x+b)$, the $2$-adic
+distance to the fixed point $x^*=-b/(a-2)$. For $a\ne 3$ the dual (Mersenne) form of the cycle equation
+carries an extra congruence modulo $a-2$ that is empty for $3n+1$. For $5n+1$ we prove that the
+grade-one channel contains exactly the cycles $1$ and $13$ and the fixed point $-1$ for all run lengths
+$r\le 10^{30}$, and that it is finite for all $r$. We prove band bounds $(1+\kappa)/(\kappa-1)\le L/m\le
+(1+\kappa)(2\mu-1)$ and show that the entropy deficit is at least $0.0139$ bits per division on the
+whole cycle region of $5n+1$. This is unlike $3n+1$, where the deficit vanishes at $\kappa=2$. Computations, kept
+separate from proofs, show that support $1$ occurs only for the known cycles up to layer $30$ (grade~2
+up to layer $110$), that grade~2 closes after layer $24$, and that $796$ native cycles of the children
+$5n+c$ concentrate near $L/m\approx 5.8$. A heuristic count predicts $4.06$ cycle words in total against
+$3$ actual cycles. Every obstruction produced by the method passes the inheritance test. The method
+therefore recovers the known structure of $5n+1$ without forbidding any known cycle.
+\end{abstract}
+
+\noindent\textbf{Keywords:} generalized Collatz maps; $5n+1$; cycles; Mersenne blocks; support of a
+word; entropy deficit; inheritance.
+
+\noindent\textbf{Status convention.} Every statement is labelled \textsc{Proved} (with proof here),
+\textsc{Known} (proved in the cited literature or in the author's earlier bundle; not claimed as new),
+\textsc{Computed} (complete within a stated range) or \textsc{Open}.
+
+\section{Introduction}
+
+A method that claims to locate an obstruction in $3n+1$ should first be tested on a system where the
+answer is known. The root $5n+1$ is the natural test. It is a root (its constant is $b=1$), its three
+positive cycles are known (minima $1$, $13$, $17$), its children $5n+c$ have many native cycles, and
+it sits on the other side of the critical line $a=h^2=4$. If the method is sound it must (i) find every
+known cycle of $5n+1$, (ii) place each one in a region it predicts, and (iii) never produce an
+obstruction that also forbids a known cycle of a child.
+
+The method has eight steps:
+\begin{enumerate}[label=\arabic*.,nosep]
+\item Return to the root: compute the support and remove inheritance.
+\item Classify: no-MM legality, critical regime ($a$ against $h^2$), critical slope $\kz=\log_2 a$.
+\item Settle grade one: the lower and upper channels are one-block words, one equation each.
+\item Remove rumination: study primitive words only.
+\item Decompose words into blocks around the $2$-adic fixed point $x^*=-b/(a-2)$; the number of blocks
+is the grade $m$.
+\item Locate cycles: band edges for $L/m$, birth windows of each grade.
+\item Compute the entropy deficit: words of $(t,k)$ against the size of $D$.
+\item Apply the inheritance test: every obstruction must spare the children's known cycles.
+\end{enumerate}
+Sections~\ref{sec:setup}--\ref{sec:inherit} carry out the steps for $5n+1$; Section~\ref{sec:lessons}
+draws the consequences for $3n+1$.
+
+\section{Setting}\label{sec:setup}
+
+We work on odd integers with the accelerated map
+\[
+T(x)=\frac{ax+b}{2^{q}},\qquad q=\vtwo(ax+b)\ge 1,
+\]
+with $a,b$ odd. The \emph{word} of an orbit is $Q=(q_1,q_2,\dots)$. For a prefix of $t$ letters put
+$k=q_1+\dots+q_t$, $L=t+k$ (the layer), $d_0=0$, $d_j=q_1+\dots+q_j$ and
+\[
+C=\sum_{j=0}^{t-1} a^{\,t-1-j}\,2^{d_j},\qquad D=2^k-a^t,\qquad \beta=\frac{|D|}{\gcd(|D|,C)} .
+\]
+$C$ is computed recursively by $C\mapsto aC+2^{d}$ letter by letter; $\beta$ is the \emph{support}.
+The \emph{grade} $m$ of a cyclic word is the number of letters $q_i\ge 2$. In this paper $a=5$ unless
+stated otherwise.
+
+\begin{proposition}[Cycle equation, \textsc{Known}]\label{prop:cycle}
+After $t$ steps, $2^{k}x_t=a^t x_0+bC$. Hence a periodic word $Q$ is the word of a cycle of
+$an+b$ through $x_0$ if and only if $x_0 D = bC$, i.e.\ $x_0=bC/D$. For $b=1$ the word gives an integer
+cycle exactly when $\beta=1$; for $b=c$ exactly when $\beta\mid c$.
+\end{proposition}
+
+\begin{proof}
+Induction on $t$: $2^{d_{j+1}}x_{j+1}=2^{d_j}(ax_j+b)$, so the numerator gains one factor $a$ per step
+and a new term $b\,2^{d_j}$. Setting $x_t=x_0$ gives $x_0(2^k-a^t)=bC$.
+\end{proof}
+
+\section{Step 1: the root and its children}\label{sec:root}
+
+\begin{proposition}[Inheritance, \textsc{Proved}]\label{prop:inherit}
+For $\gcd(c,10)=1$ the child $5n+c$ has the same word space and the same $D$ as $5n+1$, with numerator
+$cC$. If $Q$ is a cycle word of $5n+1$ through $x_0$, it is a cycle word of $5n+c$ through $cx_0$.
+\end{proposition}
+
+\begin{proof}
+The letter $q=\vtwo(5x+c)$ at $x=cy$ equals $\vtwo(c(5y+1))=\vtwo(5y+1)$, so the orbit of $cy$ under
+$5n+c$ is $c$ times the orbit of $y$ under $5n+1$. The numerator formula is linear in $b$.
+\end{proof}
+
+\begin{corollary}[Inheritance test]\label{cor:test}
+A cycle of $5n+c$ is \emph{native} when its word has support exactly $c$. Native cycles of children
+use the same letters, layers, grades and $D$ as the father. Any argument that excludes a word of support
+$1$ using only word shape, layer, grade, $D$ or drift also excludes the native cycles of children with
+the same shape. Such an argument is false if a child has a native cycle of that shape.
+\end{corollary}
+
+5n+1 has $b=1$ and is its own root. The bundle lists its three positive cycles and its extremal
+cutoffs, and the author's report on $5n+27$ confirmed that $5n+27$ inherits exactly the cycles of
+$5n+1$ multiplied by $27$ (\textsc{Known}, bundle; not redone here).
+
+\section{Step 2: classification}\label{sec:class}
+
+\begin{proposition}[\textsc{Proved}]\label{prop:drift}
+For $5n+1$, $a=5>4=h^2$: the system is supercritical. The critical slope is $\kz=\lf=2.3219\ldots$ A
+random odd start has letters with $P(q=j)=2^{-j}$, mean $2$, so the mean change of $\log_2 x$ per step
+is $\lf-2=+0.32$.
+\end{proposition}
+
+\begin{proof}
+The starts that read a given prefix form one residue class modulo $2^{k+1}$ (dual of
+Proposition~\ref{prop:cycle}), of relative weight $2^{-k}$; so $P(q_1=j)=2^{-j}$ and the letters are
+independent with mean $\sum j2^{-j}=2$. One step multiplies $x$ by $5/2^{q}$ up to the $+1$.
+\end{proof}
+
+So in $5n+1$ the typical orbit rises; divergent orbits are expected to be the rule (orbits from $7$ and
+$9$ reach about $900$ bits within $3000$ steps; \textsc{Computed}, earlier report). The question that
+can be calibrated is the \emph{cycle} question.
+
+\begin{proposition}[Where cycles can live, \textsc{Proved}]\label{prop:kappa}
+For a positive cycle of $5n+1$ with minimum $x_{\min}$ and slope $\kappa=k/t$,
+\[
+\lf<\kappa\le \lf+\log_2\!\Bigl(1+\frac{1}{5x_{\min}}\Bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Multiplying $2^{q_i}=(5x_i+1)/x_{i+1}$ around the cycle gives
+$2^k=\prod_i (5x_i+1)/x_i=5^t\prod_i(1+1/(5x_i))$. Each factor exceeds $1$ and is at most
+$1+1/(5x_{\min})$.
+\end{proof}
+
+\section{Step 5 first: the block law for every $an+b$}\label{sec:blocks}
+
+We state the block law before grade one because grade one is defined by it.
+
+\begin{theorem}[Block law, \textsc{Proved}]\label{thm:block}
+Let $a,b$ be odd, $x$ odd, $z=(a-2)x+b\neq 0$, $r=\vtwo(z)$ and $z=2^r s$ with $s$ odd. Then the next
+$r$ letters of $x$ under $an+b$ are
+\[
+(\underbrace{1,\dots,1}_{r-1},\;q_r),\qquad q_r=1+\vtwo(a^r s-b)-\vtwo(a-2)\ \ge 2,
+\]
+and the output of the block is $x'=2(a^rs-b)/\bigl((a-2)2^{q_r}\bigr)$.
+\end{theorem}
+
+\begin{proof}
+Write $ax+b=z+2x$. If $\vtwo(z)\ge 2$ then $\vtwo(ax+b)=\vtwo(2x)=1$, so $q=1$. If $\vtwo(z)=1$ then
+$z$ and $2x$ both have valuation exactly $1$, so $\vtwo(ax+b)\ge 2$. When $q=1$ the next element
+$x_1=(ax+b)/2$ has
+\[
+z_1=(a-2)x_1+b=\frac{(a-2)(ax+b)+2b}{2}=\frac{a\bigl((a-2)x+b\bigr)}{2}=\frac{a z}{2},
+\]
+so $\vtwo(z_1)=\vtwo(z)-1$. Hence the letters are $1$ while the valuation goes $r,r-1,\dots,2$ and the
+$r$-th letter is at least $2$. At that point $z_{r-1}=2a^{r-1}s$ and $x_{r-1}=(2a^{r-1}s-b)/(a-2)$, so
+\[
+ax_{r-1}+b=\frac{2a^{r}s-ab+(a-2)b}{a-2}=\frac{2(a^rs-b)}{a-2},
+\]
+which gives $q_r$ and $x'$.
+\end{proof}
+
+\begin{remark}
+$z/(a-2)=x-x^*$ with $x^*=-b/(a-2)$, the fixed point of $x\mapsto(ax+b)/2$. So the run length is the
+$2$-adic closeness of $x$ to $x^*$. For $3n+1$, $x^*=-1$ and $r=\vtwo(x+1)$ (the Mersenne law of the
+$3n+1$ paper). For $5n+1$, $x^*=-1/3$, which is a $2$-adic integer but not a rational integer, and
+\[
+r=\vtwo(3x+1),\qquad q_r=1+\vtwo(5^rs-1),\qquad x'=\frac{5^rs-1}{3\cdot 2^{\,q_r-1}} .
+\]
+Here $3\mid 5^rs-1$ automatically, since $2^rs=3x+1\equiv 1$ and $5^r\equiv 2^r\pmod 3$.
+\end{remark}
+
+\begin{observation}[\textsc{Computed}]
+Theorem~\ref{thm:block} was checked on every odd $x<40{,}000$ for $5n+1$, $5n+3$, $5n+7$, $7n+1$, $7n+5$
+and $9n+1$: $120{,}000$ starts, no failure.
+\end{observation}
+
+\begin{lemma}[Block numerator, \textsc{Proved}]\label{lem:blockC}
+A block of $r$ letters entered at exponent $d$ contributes $2^{d}(5^{r}-2^{r})/3$ to $C$ (before
+multiplication by later powers of $5$). For a word of blocks $B_1,\dots,B_m$ with runs $r_i$, closing
+letters $1+v_i$ and entry exponents $e_1<\dots<e_m$ ($e_{i+1}=e_i+r_i+v_i$),
+\[
+C=\sum_{i=1}^m 5^{R_i}\,2^{e_i}\,\frac{5^{r_i}-2^{r_i}}{3},\qquad R_i=r_{i+1}+\dots+r_m,\qquad
+t=\sum r_i,\quad k=\sum (r_i+v_i).
+\]
+\end{lemma}
+
+\begin{proof}
+Inside the block the exponents are $d,d+1,\dots,d+r-1$, so its part of $C$ is
+$\sum_{i=0}^{r-1}5^{r-1-i}2^{d+i}=2^d(5^r-2^r)/(5-2)$. Later letters multiply it by $5^{R_i}$.
+\end{proof}
+
+\section{Step 3: grade one}\label{sec:grade1}
+
+A grade-one cyclic word is $(1^{r-1},1+v)$: $t=r$, $k=r+v$, $D=2^{r+v}-5^r$, and from the start of the
+run $C=(5^r-2^r)/3$ (Lemma~\ref{lem:blockC} with $m=1$). Both settled channels of the earlier
+framework are of this form: the lower channel word $(1,\dots,1,k-t+1)$ and the upper channel word
+$(k-t+1,1,\dots,1)$ are rotations of each other.
+
+\begin{lemma}[Gcd identity, \textsc{Proved}]\label{lem:gcd}
+$D+(5^r-2^r)=2^r(2^v-1)$. Since $D$ is odd, $\gcd(D,C)$ divides $\gcd(D,2^v-1)$. In particular
+$\beta=1$ implies $|D|\le 2^v-1$, and support $c$ implies $|D|\le c\,(2^v-1)$.
+\end{lemma}
+
+\begin{proof}
+The identity is direct. $\gcd(D,C)$ divides $\gcd(D,5^r-2^r)=\gcd(D,2^r(2^v-1))=\gcd(D,2^v-1)$.
+If $\beta=1$ then $|D|$ divides $C$, so $|D|$ divides $2^v-1$.
+\end{proof}
+
+\begin{proposition}[Dual form with a congruence, \textsc{Proved}]\label{prop:dual}
+Write $3x_0+1=2^rs$ at the start of a grade-one cycle. Then
+\[
+D\,s=2^v-1\qquad\text{and}\qquad 2^rs\equiv 1\pmod 3 .
+\]
+Conversely every odd $s$ with $Ds=2^v-1$ and $2^rs\equiv1\pmod 3$ gives the cycle through
+$x_0=(2^rs-1)/3$.
+\end{proposition}
+
+\begin{proof}
+$3x_0+1=(3C+D)/D=(5^r-2^r+2^{r+v}-5^r)/D=2^r(2^v-1)/D$. The congruence is the condition that
+$x_0=(2^rs-1)/3$ is an integer.
+\end{proof}
+
+\begin{remark}
+The congruence is new: for $3n+1$, $a-2=1$ and it is empty. It is not automatic. For $(r,v)=(1,2)$,
+$D=3$ divides $2^2-1$ and $s=1$, but $2s-1=1$ is not divisible by $3$, so $x_0=1/3$. Any proof written
+in Mersenne form for $3n+1$ must add this congruence before it is applied to another root.
+\end{remark}
+
+\begin{theorem}[Grade one of $5n+1$, \textsc{Proved} for $r\le 10^{30}$]\label{thm:grade1}
+For run lengths $r\le 10^{30}$ the grade-one cycles of $5n+1$ are exactly
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+$(r,v)$ & word & $D$ & $C$ & $x_0$ & cycle\\
+\midrule
+$(1,1)$ & $(2)$ & $-1$ & $1$ & $-1$ & $-1\to-1$\\
+$(2,3)$ & $(1,4)$ & $7$ & $7$ & $1$ & $1\to3\to1$\\
+$(3,4)$ & $(1,1,5)$ & $3$ & $39$ & $13$ & $13\to33\to83\to13$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For all $r$, grade one contains finitely many cycles.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:gcd}, $0<|2^{k}-5^{r}|\le 2^v-1$ with $k=r+v$. From $2^k\le 5^r+2^v$ and
+$2^v=2^k/2^r$ we get $2^v(1-2^{-r})\le(5/2)^r$, so $2^v\le 2(5/2)^r$ and
+$|2^k/5^r-1|\le 2\cdot 2^{-r}$. For $r\ge3$ this gives
+\[
+\|r\lf\|\le |k-r\lf|\le \frac{2\cdot2^{-r}}{\ln 2\,(1-2\cdot 2^{-r})}<4\cdot 2^{-r},
+\]
+where $\|\cdot\|$ is the distance to the nearest integer.
+
+\emph{Small $r$.} Every $r\le 3000$ and every $v$ with $|D|\le 2^v-1$ was checked exactly with
+integer arithmetic, computing $\beta$ from $C$ (not only $D\mid 2^v-1$, because of
+Proposition~\ref{prop:dual}). The solutions with $\beta=1$ are the three in the table.
+
+\emph{Large $r$.} For $r\ge 6$, $4\cdot 2^{-r}<1/(2r)$, so by Legendre's theorem $r$ must be the
+denominator of a convergent of the continued fraction of $\lf$. All $62$ convergent denominators up to
+$10^{30}$ were computed with $300$-digit arithmetic; each has $\|r\lf\|>2^{-25}$, while
+$4\cdot2^{-r}<2^{-2998}$ for $r>3000$. So no $r$ in $(3000,10^{30}]$ qualifies.
+
+\emph{All $r$.} The linear form $k\log 2-r\log 5$ has an effective lower bound of the form
+$\exp(-C_0\log r)$ (Baker's theory, \textsc{Known}), which exceeds $4\cdot 2^{-r}\ln 2$ for $r$ large.
+So the set of solutions is finite. An explicit value of that cutoff above $10^{30}$ was not computed
+(\textsc{Open} here).
+\end{proof}
+
+\begin{observation}[Children in grade one, \textsc{Computed}]
+Supports $\le 100$ produced by grade-one words with $D>0$:
+$3$ (word $(3)$), $11$ ($(4)$), $27$ ($(5)$), $33$ ($(1,7)$), $39$ ($(1,5)$), $57$ ($(1,1,1,7)$),
+$59$ ($(6)$). Every grade-one support $\le 1000$ comes from $r\le 6$. Among the native cycles found in
+Section~\ref{sec:windows}, $24$ are of grade one (e.g.\ $5n+289$: $(1,10)$; $5n+903$:
+$(1,1,1,1,1,13)$).
+\end{observation}
+
+So grade one, the analogue of the two settled channels, is settled for $5n+1$ in the same way as
+Steiner's theorem settles it for $3n+1$: one equation, one Diophantine inequality.
+
+\section{Step 4: rumination}\label{sec:rum}
+
+\begin{proposition}[Rumination, \textsc{Proved}]\label{prop:rum}
+For a word $Q$ and $m\ge 1$, $C(Q^m)=C(Q)\,D(Q^m)/D(Q)$. Hence $Q^m$ has the same start $x_0=C/D$ and the
+same support as $Q$.
+\end{proposition}
+
+\begin{proof}
+Reading $Q$ twice gives $C(Q^2)=5^{t}C(Q)+2^{k}C(Q)=C(Q)(5^t+2^k)$, and $D(Q^2)=2^{2k}-5^{2t}
+=D(Q)(2^k+5^t)$. Induction on $m$ gives $C(Q^m)/D(Q^m)=C(Q)/D(Q)$. The support of $C/D$ in lowest
+terms is unchanged.
+\end{proof}
+
+All censuses below therefore count \emph{primitive} words only, each cyclic class once.
+
+\section{Step 6: where the cycles sit}\label{sec:windows}
+
+\subsection{Census of all primitive words}
+
+\begin{observation}[\textsc{Computed}]\label{obs:census}
+All primitive cyclic words with $L\le 30$ were generated: $119{,}363$ with $D>0$ and $53{,}213$ with
+$D<0$. Support $1$ occurs exactly for
+\begin{center}
+\begin{tabular}{ccccccc}
+\toprule
+word & $L$ & $t$ & $k$ & $D$ & $C$ & grade\\
+\midrule
+$(2)$ & $3$ & $1$ & $2$ & $-1$ & $1$ & $1$ \quad (cycle $-1$)\\
+$(1,4)$ & $7$ & $2$ & $5$ & $7$ & $7$ & $1$ \quad (cycle $1$)\\
+$(1,1,5)$ & $10$ & $3$ & $7$ & $3$ & $39$ & $1$ \quad (cycle $13$)\\
+$(1,3,3)$ & $10$ & $3$ & $7$ & $3$ & $51$ & $2$ \quad (cycle $17\to43\to27\to17$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+No other word with $L\le 30$ has support $1$, positive or negative.
+\end{observation}
+
+\begin{observation}[Census by grade, \textsc{Computed}, $D>0$, $L\le 30$]
+\begin{center}
+\begin{tabular}{rrrrl}
+\toprule
+$m$ & words & min $\beta$ & at $L$ & word\\
+\midrule
+1 & 126 & 1 & 7 & $(1,4)$\\
+2 & 1{,}889 & 1 & 10 & $(1,3,3)$\\
+3 & 11{,}645 & 3 & 10 & $(2,2,3)$\\
+4 & 31{,}883 & 33 & 20 & $(1,2,1,3,5,2)$\\
+5 & 41{,}242 & 11 & 20 & $(1,2,3,2,4,2)$\\
+6 & 25{,}075 & 9 & 30 & $(1,1,4,2,3,4,1,3,2)$\\
+7 & 6{,}789 & 39 & 30 & $(1,1,4,4,3,2,2,2,2)$\\
+8 & 696 & 969 & 28 & $(2,2,2,3,2,3,3,3)$\\
+9 & 18 & 11{,}079 & 30 & $(2,2,2,2,4,2,2,2,3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The smallest support in a layer does not grow with the layer: $17$ at $L=28$, $9$ at $L=30$. Supports
+$\le 100$ reached: $1,3,7,9,11,13,17,19,21,23,27,33,39,43,57,59,69,73,77,79,89,91,97$. Values
+$\le 100$ coprime to $10$ not reached: $29,31,37,41,47,49,51,53,61,63,67,71,81,83,87,93,99$.
+\end{observation}
+
+As in $3n+1$, the layers keep producing small supports, so no argument of the form ``the support grows
+with the layer'' is available across all grades.
+
+\subsection{Birth window of grade two}
+
+A grade-two cyclic word is $(1^{r_1-1},1+v_1,1^{r_2-1},1+v_2)$.
+
+\begin{observation}[\textsc{Computed}]\label{obs:g2}
+All $449{,}759$ primitive grade-two cyclic words with $D>0$ and $L\le 110$ were enumerated (rotations
+and ruminations removed). The only word of support $1$ is $(3,1,3)$, a rotation of $(1,3,3)$, at
+$L=10$: the cycle $17$. Every support $\le 400$ is first reached at a layer $L\le 24$. The smallest
+support over the layers $\ge L_0$ is
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$L_0$ & 20 & 30 & 40 & 60 & 80 & 100\\
+\midrule
+$\log_2\min\beta$ & 4.5 & 10.3 & 18.4 & 25.9 & 41.0 & 47.9\\
+\bottomrule
+\end{tabular}
+\end{center}
+about half a bit per layer, the same rate as in $3n+1$.
+\end{observation}
+
+So grade two has a finite birth window ending near $L=24$, and the father's grade-two cycle is at
+$L=10$, at the bottom of it. Grade one has an even smaller window (all supports $\le 1000$ at
+$r\le 6$, i.e.\ $L\le 24$), and the father's grade-one cycles are at $L=3,7,10$.
+
+\subsection{The grade--layer band}
+
+\begin{theorem}[Band bounds, \textsc{Proved}]\label{thm:band}
+Let a cycle of $5n+c$ have $t$ letters, $k$ divisions, $L=t+k$, grade $m\ge 1$, slope $\kappa=k/t$, and
+let $\mu$ be the mean of $\vtwo(3x+c)$ over its $t$ elements. Then
+\[
+\sum_{x\in\text{cycle}}\vtwo(3x+c)=\sum_{i=1}^m\frac{r_i(r_i+1)}{2}
+\qquad\text{and}\qquad
+\frac{1+\kappa}{\kappa-1}\ \le\ \frac{L}{m}\ \le\ (1+\kappa)(2\mu-1).
+\]
+\end{theorem}
+
+\begin{proof}
+For a child the block law of Theorem~\ref{thm:block} applies with $b=c$, so runs are read from
+$z=3x+c$. Inside a block that starts with $\vtwo(z)=r$, the valuations of the successive elements are
+$r,r-1,\dots,1$ (proof of Theorem~\ref{thm:block}); summing gives the identity. Each block has
+$v_i\ge1$, so $m\le\sum v_i=k-t$, and $L/m\ge (k+t)/(k-t)=(1+\kappa)/(\kappa-1)$. From the identity,
+$\sum r_i^2=2\mu t-t=(2\mu-1)t$. By Cauchy--Schwarz, $t^2=(\sum r_i)^2\le m\sum r_i^2$, so
+$t/m\le 2\mu-1$, and $L=(1+\kappa)t$.
+\end{proof}
+
+\begin{corollary}[\textsc{Proved}]
+For cycles of $5n+1$ whose minimum is large, $\kappa\to\kz$ (Proposition~\ref{prop:kappa}) and the
+lower edge tends to $(1+\lf)/(\lf-1)=2.513$. For a random $2$-adic start $\mu=2$, and the upper edge
+at $\kz$ is $3(1+\lf)=9.97$. The maximum-entropy letter law with mean $\kappa$ is geometric with
+$P(q=1)=1/\kappa$, so $m/t=1-1/\kappa$ and $L/m=\kappa(1+\kappa)/(\kappa-1)$, which is $5.83$ at
+$\kz$ (against $7.00$ for $3n+1$).
+\end{corollary}
+
+\begin{observation}[\textsc{Computed}]\label{obs:children}
+For every $c\le 1000$ with $\gcd(c,10)=1$, all odd starts $\le 6000$ were followed under $5n+c$, cutting
+orbits that exceed $2^{60}$. This gives $796$ native cycles (support exactly $c$). The identity of
+Theorem~\ref{thm:band} holds exactly for every one, and both edges hold.
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+grade $m$ & cycles & mean $L/m$ & min & max & mean $\kappa$ & centre $\kappa(1+\kappa)/(\kappa-1)$\\
+\midrule
+1 & 24 & 11.33 & 4.00 & 24.00 & 4.18 & 7.00\\
+2 & 79 & 7.60 & 3.50 & 12.00 & 3.05 & 6.18\\
+3--5 & 342 & 5.66 & 3.33 & 10.00 & 2.53 & 5.88\\
+6--9 & 152 & 5.72 & 3.33 & 9.00 & 2.47 & 5.85\\
+10--19 & 129 & 5.70 & 4.00 & 8.36 & 2.41 & 5.84\\
+20--29 & 31 & 5.73 & 4.76 & 7.05 & 2.38 & 5.83\\
+30+ & 39 & 5.63 & 4.97 & 6.67 & 2.36 & 5.83\\
+\bottomrule
+\end{tabular}
+\end{center}
+The largest is a cycle of $5n+67$ with $m=106$ blocks, $L=560$, minimum $17$. The mean of $\mu$ is about
+$1.65$ in every grade range, below the random value $2$.
+\end{observation}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/5n1_band.png}
+\caption{$L/m$ against the grade for the $796$ native cycles of $5n+c$ ($c\le 1000$) and the three
+cycles of the father. The band narrows towards the maximum-entropy centre $5.83$ as $m$ grows; all
+points lie between the proved edges.}
+\label{fig:band}
+\end{figure}
+
+The band law found for $3n+1$ transfers to $5n+1$ with the centre moving from $7.00$ to $5.83$ and the
+lower edge from $4.42$ to $2.51$, exactly as the formulas predict (Figure~\ref{fig:band}).
+
+\section{Step 7: the entropy deficit}\label{sec:entropy}
+
+The number of words with $t$ letters and $k$ divisions is $\binom{k-1}{t-1}$, which is
+$2^{t\,h(\kappa)+O(\log t)}$ with
+\[
+h(\kappa)=\kappa\log_2\kappa-(\kappa-1)\log_2(\kappa-1).
+\]
+Since $|D|$ is of order $2^k=2^{\kappa t}$ away from $\kappa=\kz$, the \emph{deficit per division} is
+$\delta(\kappa)=1-h(\kappa)/\kappa$.
+
+\begin{proposition}[\textsc{Proved}]\label{prop:entropy}
+$\delta(\kappa)\ge 0$ with equality only at $\kappa=2$; $\delta$ decreases on $(1,2)$ and increases on
+$(2,\infty)$. Consequently:
+\begin{enumerate}[nosep]
+\item for $5n+1$, every cycle has $\kappa>\lf>2$ (Proposition~\ref{prop:kappa}), so on the whole cycle
+region $\delta(\kappa)\ge\delta(\lf)=0.0139$ bits per division;
+\item for $3n+1$, the cycle region $\kappa>\log_23$ contains $\kappa=2$, where $\delta=0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+$h'(\kappa)=\log_2\bigl(\kappa/(\kappa-1)\bigr)$, so
+$\frac{d}{d\kappa}\frac{h(\kappa)}{\kappa}=\frac{\kappa h'(\kappa)-h(\kappa)}{\kappa^2}
+=-\frac{\log_2(\kappa-1)}{\kappa^2}$, which is positive for $\kappa<2$, zero at $2$ and negative for
+$\kappa>2$. At $\kappa=2$, $h(2)=2$, so $h/\kappa$ has maximum $1$ there.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+$\kappa$ & $\log_23$ ($3n+1$) & $\lf$ ($5n+1$) & $2.5$ & $3$ & $4$\\
+\midrule
+$\delta(\kappa)$, bits/division & 0.0500 & 0.0139 & 0.0290 & 0.0817 & 0.1887\\
+\bottomrule
+\end{tabular}
+\end{center}
+At finite size, with $k=\lfloor t\lf\rfloor+1$, the exact value $(\log_2\binom{k-1}{t-1}-\log_2 D)/k$ is
+$-0.033$, $-0.018$, $-0.016$ for $t=100,400,1600$, approaching $-0.0139$ (\textsc{Computed}).
+
+\paragraph{Meaning.} In $3n+1$ the region near $\kappa=2$ has no entropy deficit. Cycles there would have
+small elements (Proposition~\ref{prop:kappa} for $a=3$), and they are excluded by the computer
+verification of small starts, not by counting. In $5n+1$ there is no such region: every possible cycle
+pays at least $0.0139$ bits per division.
+
+\begin{observation}[Heuristic count, \textsc{Computed}; heuristic, not a proof]
+Suppose each cyclic word of a pair $(t,k)$ with $D>0$ had support $1$ with chance about $1/D$. The
+expected number of father cycle words up to layer $L$ is then
+$\sum \binom{k-1}{t-1}/(tD)$:
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$L\le$ & 10 & 30 & 100 & 300 & 600 & 1200\\
+\midrule
+expected & 2.55 & 3.43 & 3.83 & 4.04 & 4.05 & 4.06\\
+\bottomrule
+\end{tabular}
+\end{center}
+The sum converges to about $4.06$. The actual number is $3$, all at $L\le 10$, where the heuristic puts
+most of its weight.
+\end{observation}
+
+\section{Step 8: the inheritance test}\label{sec:inherit}
+
+Each obstruction produced above was checked against the native cycles of the children
+(Observation~\ref{obs:children}):
+\begin{enumerate}[nosep]
+\item \textbf{Grade one, $|D|\le 2^v-1$} (Lemma~\ref{lem:gcd}). It uses $b=1$; a child needs only
+$|D|\le c(2^v-1)$, and the $24$ native grade-one cycles satisfy it. Passes.
+\item \textbf{The congruence of Proposition~\ref{prop:dual}} applies to children in the form
+$2^rs\equiv c\pmod 3$ and is satisfied by every native cycle (it only says that $x_0$ is an integer).
+Passes.
+\item \textbf{Grade-two window} (Observation~\ref{obs:g2}). It is a statement about where small supports
+are born, not a prohibition; every child grade-two support $\le 400$ lies inside it. Passes.
+\item \textbf{Band edges} (Theorem~\ref{thm:band}). They hold for all $796$ native cycles with their own
+$\kappa$ and $\mu$. Passes.
+\item \textbf{Entropy count.} For support $c$ the chance per word is about $c/D$, so children are
+expected to have more cycles than the father, which they do. Passes.
+\end{enumerate}
+No obstruction produced by the method forbids a known cycle.
+
+\section{What the calibration says about $3n+1$}\label{sec:lessons}
+
+\begin{enumerate}[nosep]
+\item The method finds every known cycle of $5n+1$ and places each at the bottom of its grade's birth
+window. That is where the method says cycles are born.
+\item The block law is universal (Theorem~\ref{thm:block}), with the fixed point $x^*=-b/(a-2)$. For
+$a\ne3$ the dual form needs a congruence modulo $a-2$ (Proposition~\ref{prop:dual}).
+\item The decisive difference between the two roots is Step~7. In $5n+1$ the entropy deficit is positive
+on the whole cycle region, and a finite, small cycle count is expected. In $3n+1$ the deficit vanishes
+at $\kappa=2$, and only the lower bound on the minimum moves a cycle to $\kappa\approx\log_23$, where the
+deficit is $0.050$ bits per division. An obstruction to cycles in $3n+1$ must therefore combine the
+minimum bound with the deficit. Entropy alone does not suffice.
+\item Both roots share the same qualitative structure: the smallest support of a layer does not grow,
+each grade closes after a finite window, and native cycles of children concentrate on the
+maximum-entropy centre of the band.
+\end{enumerate}
+
+\section{Open problems}
+
+\begin{problem}
+Give an explicit cutoff $r_0$ such that grade one of $5n+1$ has no solution with $r>r_0$, and close the
+gap $(10^{30},r_0]$.
+\end{problem}
+\begin{problem}
+Prove that grade two of $5n+1$ has no cycle beyond $17$ (computed to $L=110$), and that every grade has a
+finite birth window.
+\end{problem}
+\begin{problem}
+Prove the band law: $L/m$ tends to $\kappa(1+\kappa)/(\kappa-1)$ as $m$ grows, or at least bound $\mu$.
+\end{problem}
+\begin{problem}
+Decide whether $5n+1$ has any cycle beyond $1$, $13$, $17$ (none with $L\le 30$, and none of grade
+$\le 2$ with $L\le 110$).
+\end{problem}
+
+\paragraph{Reproducibility.} All computations use exact integer arithmetic (Python). Continued fraction
+of $\log_25$ with 300-digit decimal arithmetic. Census sizes and ranges are stated with each result.
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described.
+
+\begin{thebibliography}{9}
+\bibitem{Baker} A.~Baker and G.~W\"ustholz, Logarithmic forms and group varieties,
+\emph{J. Reine Angew. Math.} \textbf{442} (1993), 19--62.
+\bibitem{Lagarias1985} J.~C.~Lagarias, The $3x+1$ problem and its generalizations,
+\emph{Amer. Math. Monthly} \textbf{92} (1985), 3--23.
+\bibitem{Steiner1977} R.~P.~Steiner, A theorem on the Syracuse problem, \emph{Proc. 7th Manitoba
+Conference on Numerical Mathematics} (1977), 553--559.
+\bibitem{Terras1976} R.~Terras, A stopping time problem on the positive integers,
+\emph{Acta Arith.} \textbf{30} (1976), 241--252.
+\bibitem{Author3n1} A.~A.~Abdalsahib, The escaping word of the root system $3n+1$: Mersenne blocks,
+birth windows and an entropy deficit, manuscript, December 2026.
+\end{thebibliography}
+
+\end{document}

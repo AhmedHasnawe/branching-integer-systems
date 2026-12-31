@@ -1,0 +1,444 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\st}[1]{\textsc{#1}}
+
+\title{Algorithms for Cycles of Systems \texorpdfstring{$an+b$}{an+b}:\\
+What the Literature Has, What This Archive Uses,\\ and Where They Meet}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This article sets the algorithms used in this archive to find, count and exclude cycles of the systems
+$n\mapsto (an+b)/2^{v_2(an+b)}$ next to the published algorithms for the same task. On the literature side we
+review the cycle equation and rational cycles (B\"ohm--Sontacchi, Lagarias), lower bounds on cycle length from
+a verification bound and the continued fraction of $\log_2 3$ (Eliahou), the block or $m$-cycle results
+(Steiner; Simons--de Weger; Hercher), large-scale verification with residue sieves (Oliveira e Silva; Barina),
+the $3x+d$ and generalised maps (Belaga--Mignotte; Matthews--Watts), and the global results of Conway,
+Kurtz--Simon and Tao. On our side we describe the minimum search, the necklace search, the hybrid word tree,
+the divisor-first meet-in-the-middle search, the support sieve of sterility, the shared-relations injection for
+every divisor $h$, the word shape read from the divisors of the denominator, and the saw-knot structural cutoff.
+For each method we state what is already known and what is new here. In particular, the saw-knot cutoff is
+Eliahou's argument carried over to every system $an+b$: with Eliahou's verification bound $2^{40}$ our condition
+returns exactly his three smallest admissible lengths $17{,}087{,}915$, $17{,}389{,}909$ and $17{,}691{,}903$.
+What we believe to be new is the organisation of all systems $an+b$ around the root $a$ through the support
+$\beta$: one search tree and one sieve serve every $b$ at once, the injection relations extend to every $h$, and
+the condition $m\mid C$ becomes a closed phase walk whose visit histogram alone decides it.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Collatz problem; $3x+1$; generalized Collatz maps; $an+b$; cycles; algorithms;
+linear forms in logarithms; continued fractions; verification.
+
+\noindent\textbf{Status convention.} \st{Known}: proved or computed in the cited literature, not claimed here.
+\st{Proved}: proved in this archive (proof given there or here). \st{Computed}: complete within a stated range.
+\st{Open}: not settled. A method is called \emph{ours} when it was built for this archive; this does not mean
+that every ingredient is new, and Section~\ref{sec:verdict} says exactly which parts are.
+
+\tableofcontents
+
+\section{The common setting}\label{sec:setting}
+
+\paragraph{Systems.} Throughout, $a\ge3$ and $b$ are odd, and the accelerated map acts on odd integers,
+\[
+T(n)=\frac{an+b}{2^{\,v_2(an+b)}} .
+\]
+Following the archive rules, only \emph{pure No-MM} systems are studied: for $h=2$ this means $a\equiv b\pmod 2$
+and $\gcd(a,b)=1$, because a common factor $p$ of $a$ and $b$ only scales the cycles,
+\[
+\mathrm{Cycles}(a,b)=p\cdot\mathrm{Cycles}\!\left(a,\tfrac{b}{p}\right).
+\]
+For a general divisor $h$ the pure class is: No-MM ($h=2$ and $a\equiv b \bmod 2$, or $h\mid a$ and $h\mid b$),
+and every prime dividing both $a$ and $b$ divides $h$ \cite{AuthorNoMM}.
+
+\paragraph{Words.} A cycle with $t$ odd elements is read as a word $Q=(q_0,\dots,q_{t-1})$, $q_i\ge1$, of
+division counts. Put
+\[
+k=\sum_{i=0}^{t-1}q_i,\qquad L=t+k,\qquad d_0=0,\quad d_i=q_0+\dots+q_{i-1},
+\]
+\[
+D=2^{k}-a^{t},\qquad C=\sum_{i=0}^{t-1}a^{\,t-1-i}\,2^{\,d_i}.
+\]
+\paragraph{Cycle equation.} The start $n_0$ of a cycle on $Q$ satisfies
+\[
+n_0\,D=b\,C,\qquad\text{so}\qquad n_0=\frac{b\,C}{D}.
+\]
+For $3x+1$ this formula is due to B\"ohm and Sontacchi \cite{BohmSontacchi}, and every word gives exactly one
+rational periodic point; Lagarias studied the whole set of these rational cycles \cite{Lagarias1990}
+(\st{Known}). The archive works in the \emph{cycle-equation space}: positive side $D>0$ and $C>D$, inside the
+middle channel (the two extreme words $d_i=i$ and $d_i=k-t+i$ are handled by their own closed formulas).
+
+\paragraph{Support.} The \emph{support} of a word is
+\[
+\beta(Q)=\frac{|D|}{\gcd(|D|,C)} .
+\]
+It depends on the root $a$ and the word only, never on $b$.
+
+\section{Published algorithms}\label{sec:lit}
+
+\subsection{Cycle equation and rational cycles}
+\st{Known.} B\"ohm and Sontacchi \cite{BohmSontacchi} wrote a cycle of $3x+1$ as the solution of a linear
+equation in the parity pattern and observed that each length has only finitely many integer cycles, with a
+finite (inefficient) procedure to find them. Lagarias \cite{Lagarias1990} studied the rational cycles of
+$3x+1$ with odd denominator: a rational cycle with denominator $k$ is the same thing as an integer cycle of
+$3x+k$. He counted the possible cycles of each length on the $2$-adic side and formulated conjectures on the
+set of cycles for each $k$. The general survey is \cite{Lagarias1985}.
+
+\emph{Algorithmic content:} enumerate parity patterns (words), compute the unique rational periodic point,
+keep those that are integers.
+
+\subsection{Length bounds from verification and continued fractions (Eliahou)}
+\st{Known.} If $n_0,\dots,n_{t-1}$ are the odd elements of a cycle of $3x+1$, multiplying the steps gives
+\[
+2^{k}=\prod_{i=0}^{t-1}\Big(3+\frac{1}{n_i}\Big).
+\]
+If every element exceeds a verified bound $B$, then $2^{k}$ is squeezed just above $3^{t}$, so $k/t$ is a very
+good upper approximation of $\log_2 3$, and only lengths built from the convergents of the continued fraction of
+$\log_2 3$ survive. Eliahou \cite{Eliahou1993} used the verification of the conjecture below $2^{40}$ and proved
+that the period of any nontrivial cycle of the map $x\mapsto(3x+1)/2$ or $x/2$ has the form
+\[
+p=301{,}994\,A+17{,}087{,}915\,B+85{,}137{,}581\,C,\qquad A,B,C\ge0,\ B\ge1,\ AC=0,
+\]
+so $p\ge17{,}087{,}915$. In that map one step is one division, so $p$ is our $k$.
+
+\emph{Algorithmic content:} verification bound $\Rightarrow$ one-sided Diophantine window on $(t,k)$
+$\Rightarrow$ scan of convergents and semiconvergents.
+
+\subsection{Block cycles and linear forms in logarithms (Steiner, Simons--de Weger, Hercher)}
+\st{Known.} Steiner \cite{Steiner1977} considered a \emph{circuit}: one block of consecutive odd steps followed by
+one block of divisions. Its cycle equation is an exponential Diophantine equation, and Steiner showed, using
+Baker's theory of linear forms in logarithms \cite{Baker1975}, that the only circuit is the trivial cycle.
+An \emph{$m$-cycle} has $m$ local minima, that is $m$ such blocks. Simons and de Weger \cite{SimonsdeWeger2005}
+combined bounds from linear forms in logarithms with computation and excluded all $m$-cycles with $m\le 68$.
+Hercher \cite{Hercher2023} raised this to $m\le 91$, using bounds on the elements after each local minimum,
+continued-fraction estimates near $\log_2 3$ and Barina's verification bound, and also derived a lower bound for
+the number of odd elements of a nontrivial cycle.
+
+\emph{Algorithmic content:} group the word into $m$ blocks; for fixed $m$ the cycle equation is a linear form
+in $\log 2,\log 3$ whose smallness is bounded below; the remaining finite range is searched.
+
+\subsection{Large-scale verification (Oliveira e Silva, Barina)}
+\st{Known.} Oliveira e Silva \cite{OliveiraeSilva1999,OliveiraeSilva2010} verified the $3x+1$ conjecture to
+large bounds and recorded maximum excursions and stopping times. Barina \cite{Barina2021,Barina2025} reached
+$2^{71}$. The main ideas, in Barina's description: a sieve on residues modulo $2^{k}$ ($2^{34}$ on CPU, $2^{24}$
+on GPU) that removes every residue class whose first $k$ steps already fall below the start or join a smaller
+number; a further sieve modulo $3^{2}$; early stopping once the orbit falls below its start; several steps merged
+by counting trailing zeros; native 128-bit integers with multiprecision fallback; and GPU kernels.
+The residue-class fact behind the $2^{k}$ sieve is Terras's: the first $k$ parity bits of $n$ are fixed by
+$n \bmod 2^{k}$ and every pattern occurs once \cite{Terras1976}.
+
+\emph{Algorithmic content:} prove that every $n\le B$ reaches $1$; cycles are a by-product (any new cycle must
+have all elements above $B$).
+
+\subsection{Systems $3x+d$ and generalized maps}
+\st{Known.} Belaga and Mignotte \cite{BelagaMignotte1998} studied $3x+d$ on the positive integers and proved,
+with the Baker--W\"ustholz bound \cite{BakerWustholz}, that there is an absolute effective constant $c$ such that
+$3x+d$ has at most $d\,k^{c}$ periodic orbits containing at most $k$ odd integers. Matthews and Watts
+\cite{MatthewsWatts1984} generalised Hasse's form of the Syracuse algorithm to maps that act by a different affine
+rule on each residue class modulo $d$, and studied them on the $d$-adic integers with measure-theoretic and
+ergodic tools.
+
+\subsection{Global results}
+\st{Known.} Conway \cite{Conway1972} showed that iteration problems of the same shape (affine on residue classes)
+can simulate computation, so that no general procedure decides their behaviour. Kurtz and Simon
+\cite{KurtzSimon2007} proved that the generalised Collatz problem is $\Pi^0_2$-complete. Tao \cite{Tao2022} proved
+that almost all orbits of the Collatz map (in logarithmic density) attain almost bounded values. None of these
+excludes a cycle of a given system; Conway's result says that no single algorithm can do so for all generalised
+maps, which is why every method below either works in a bounded range or reduces to an open core.
+
+\section{Algorithms of this archive}\label{sec:ours}
+
+\subsection{Minimum search (\texttt{cyc.c})}
+Read every cycle from its smallest element $m$. The product identity of Section~2.2, written for $an+b$, gives
+the \emph{window} (\st{Proved} in \cite{AuthorSawKnot}):
+\[
+2^{k}=\prod_{i=0}^{t-1}\Big(a+\frac{b}{n_i}\Big)
+\qquad\Longrightarrow\qquad
+m\;\le\;\frac{b}{2^{k/t}-a}\quad(D>0).
+\]
+The program takes the largest such bound $M$ over all $(t,k)$ with $L\le L_{\max}$, walks each odd start
+$x\le M$ with $\gcd(x,a)=1$, and stops when the orbit returns to $x$ (a cycle with minimum $x$), drops below $x$,
+or leaves the layer range. Arithmetic is 128-bit; a walk that passes $2^{120}$ is reported and the run is then
+marked incomplete.
+
+\emph{Relation to the literature.} The stopping rule ``drop below the start'' is the early stopping of the
+verification projects; the bound on the minimum is the same inequality Eliahou uses, read in the other
+direction. What is specific here is that it is applied to every system $an+b$, both signs, with the bound
+$M$ computed from the layer limit, so that a finished run is a complete list of cycles with $L\le L_{\max}$.
+
+\subsection{Necklace search (\texttt{neck.c})}
+\st{Proved} rotation law: if $Q'$ is $Q$ rotated by one letter,
+\[
+2^{\,q_0}\,C(Q')=a\,C(Q)+D ,
+\]
+so all rotations of a word give the same cycle and the support $\beta$ is the same on every rotation. The program
+generates only primitive necklaces (Lyndon words) of $t$ positive letters with sum $k$, by the standard
+Fredricksen--Kessler--Maiorana recursion with the sum fixed, carrying $C \bmod N$ by Horner's rule
+$C\leftarrow aC+2^{d_j}$. Two modes: for one system, test $N=|D|/\gcd(|D|,b)$ dividing $C$; for a census, record
+$\beta$ of every necklace, which answers \emph{every} $b$ at once (a word is a cycle of $an+b$ for every multiple
+$b$ of $\beta$). The number of necklaces per layer is smaller than the number of words by a factor of about
+$0.276\,L$ (\st{Computed}).
+
+\emph{Relation to the literature.} Enumerating parity vectors is B\"ohm--Sontacchi's procedure; necklace
+generation is standard combinatorics. The census by support, serving all $b$ in one pass, is ours.
+
+\subsection{Hybrid word tree (\texttt{hyb.c})}
+Build the word letter by letter from the minimum. A prefix with $d$ divisions fixes the start to one residue
+class modulo $2^{d+1}$ (Terras's correspondence, \st{Known}). With $z=x/b$ the letters of $x$ under $an+b$ are the
+letters of $z$ under the root map $(az+1)/2^{v}$, and all bounds become bounds on $z$ without $b$ (\st{Proved}):
+\[
+x_i\ge x_0\iff x_0\le\frac{b\,c_i}{2^{d}-a^{i}}\quad(2^{d}>a^{i}),\qquad
+z_0\le\max_{t>i}\frac{1}{2^{k_t/t}-a}.
+\]
+So one tree serves a whole range of $b$. A node whose class contains at most one admissible number is not split
+further; that number is walked directly with exact big integers. Every cycle with $L\le L_{\max}$ is found once,
+at its minimum (\st{Proved} for the program's rules; \st{Computed} agreement with the other methods on hundreds
+of systems).
+
+\emph{Relation to the literature.} The $2^{k}$ residue tree is the verification sieve of Oliveira e Silva and
+Barina; the identification of cycles of $an+b$ with rational cycles of $an+1$ of denominator dividing $b$ is
+Lagarias's picture for $3x+k$. Using the tree as an exact cycle search for a whole family of $b$, with the
+minimum window as the pruning rule, is ours.
+
+\subsection{Divisor first, meet in the middle (\texttt{inv.c}, relation-injection scanner)}
+A cycle on $Q$ exists exactly when $C\equiv0 \pmod N$, $N=|D|/\gcd(|D|,b)$. Splitting $Q=PR$,
+\[
+C(PR)=a^{\,t_R}\,C(P)+2^{\,k_P}\,C(R),
+\]
+so left halves are stored by residue modulo $N$ and each right half is looked up. Only pairs $(t,k)$ that pass
+the lattice condition $2^{k}\equiv a^{t}\pmod{\beta}$ for some admissible $\beta\mid b$ and the window are scanned,
+and only rotations whose first letter is the largest are read. Cost about $2^{L/2}$ instead of $2^{L}$
+(\st{Computed}: $5n+27$ at $L=44$ in $0.12$ s instead of $11$ s).
+
+\emph{Relation to the literature.} Meet in the middle is a standard technique; we have not found it used for
+cycle words of $an+b$. Its use of the support as the target modulus is ours.
+
+\subsection{Support sieve of sterility}
+\st{Proved} \cite{AuthorSieve}: $an+b$ has a cycle on $Q$ if and only if $\beta(Q)\mid b$, and the cycle is
+\emph{native} (not a multiple of a cycle of a smaller system) if and only if $\beta(Q)=b$. Hence, with
+$S_a$ the set of supports of the root $a$,
+\[
+an+b\ \text{is totally sterile on a sign}\iff\text{no divisor of } b \text{ lies in } S_a .
+\]
+The smallest generators are the fixed-point supports $|2^{k}-a|$. \st{Computed}: on $20{,}268$ system--sign cases
+($a=17,\dots,65$, $b\le999$, $L\le300$), $14{,}765$ are totally sterile, $595$ natively fertile and $4{,}908$
+fertile only through a smaller support; the sieve's predictions held for $280$ systems to $L=3000$.
+
+\emph{Relation to the literature.} ``Cycle iff $\beta\mid b$'' is a restatement of the cycle equation, and it is
+implicit in Lagarias's identification of rational cycles of denominator $b$ with cycles of $3x+b$. Belaga and
+Mignotte bound the number of cycles of $3x+d$ with few odd elements. Organising all $b$ of one root as a sieve of
+supports, and using it to predict sterility, is ours.
+
+\subsection{Shared-relations injection for every $h$}
+For a branching system $(hA,hB,h)$ the cycles are those of the reduced map $U(n)=(An+B)/h^{e}$, $e\ge0$, with
+\[
+\Delta=h^{K}-A^{t},\qquad \hat C=\sum_{i}A^{\,t-1-i}h^{\,s_i},\qquad n=\frac{B\hat C}{\Delta}.
+\]
+\st{Proved} \cite{AuthorInjection}: three branches fixed by $A,B,h$ alone (coprime, blocked, shared); in the coprime
+branch every binary relation has an analogue, with one new condition from runs of zero letters; and the length law
+\[
+G_0=\gcd(h-1,A-1)\quad\Longrightarrow\quad\frac{G_0}{\gcd(G_0,B)}\ \Big|\ t .
+\]
+\emph{Relation to the literature.} We know of no published counterpart for these relations for $h\ge3$; the maps
+are of the Matthews--Watts type, but their work is measure-theoretic and does not treat cycle supports.
+
+\subsection{Word shape from the divisors of the denominator}
+\st{Proved} \cite{AuthorWordShape}: for an odd $m$ prime to $a$,
+\[
+m\mid C\iff\sum_{i=0}^{t-1}a^{-i}\,2^{\,d_i}\equiv0\pmod m .
+\]
+For $m=p^{e}$ with primitive root $g$, the letters drive a closed \emph{phase walk}
+\[
+x_i=d_i\,\mathrm{ind}_g2-i\,\mathrm{ind}_g a\pmod{\varphi(m)},\qquad x_{i+1}-x_i=q_i\,\mathrm{ind}_g 2-\mathrm{ind}_g a,
+\]
+and only the visit counts $N_r$ matter; opposite points cancel. With $M_r=N_r-N_{r+\varphi(m)/2}$,
+\[
+m\mid C\iff\sum_{r=0}^{\varphi(m)/2-1}M_r\,g^{\,r}\equiv0\pmod m .
+\]
+Example ($a=3$, $m=7$): $7\mid C\iff M_0+3M_1+2M_2\equiv0\pmod 7$. Within one layer, moving one multiplication
+changes $\hat C$ by $(h-1)A^{\,t-1-j}h^{\,s_j}$, which fixes $s_j$ modulo $\mathrm{ord}_p(h)$ for each prime $p$
+once the other positions are given. All checked on millions of words with no failure (\st{Computed}).
+
+\emph{Relation to the literature.} The congruence itself is elementary. We have not found the phase-walk
+histogram description of $m\mid C$ in the literature on $3x+1$ cycles.
+
+\subsection{The saw-knot structural cutoff}
+Fix a bound $B$. \st{Proved} \cite{AuthorSawKnot}: every new (primitive) cycle has either
+\begin{enumerate}[label=(\roman*)]
+\item a minimum $m\le B$; all such starts are traced to a cycle or a drop, which settles them at every layer; or
+\item all elements $>B$, and then
+\[
+0\;<\;k-t\log_2 a\;<\;t\log_2\!\Big(1+\frac{b}{aB}\Big),
+\]
+a condition on the layer alone, satisfied only near convergents of $\log_2 a$.
+\end{enumerate}
+\textbf{This is Eliahou's argument} \cite{Eliahou1993}, extended from $3x+1$ to every $an+b$ and to both signs
+(for the negative side $(a-b/B)^{t}<2^{k}<a^{t}$). We state this plainly: the saw-knot is not a new principle.
+
+\begin{observation}[\st{Computed}, this article]\label{obs:eliahou}
+For $3n+1$, positive side, with $B=2^{40}$ (Eliahou's verification bound), the first five pairs allowed by (ii)
+are
+\begin{align*}
+(t,k)=\ &(10{,}781{,}274,\ 17{,}087{,}915),\quad (10{,}971{,}811,\ 17{,}389{,}909),\quad (11{,}162{,}348,\ 17{,}691{,}903),\\
+&(11{,}352{,}885,\ 17{,}993{,}897),\quad (11{,}543{,}422,\ 18{,}295{,}891).
+\end{align*}
+The values of $k$ are exactly Eliahou's smallest admissible periods $17{,}087{,}915$, $17{,}389{,}909$,
+$17{,}691{,}903$, and consecutive values differ by $301{,}994$, his first generator.
+With $B=10^{10}$ (the archive's own traced bound) the first pair is $(190{,}537,\ 301{,}994)$, $L=492{,}531$; for
+$3n+17$ it is $(47{,}468,\ 75{,}235)$, $L=122{,}703$, as in \cite{AuthorSawKnot}.
+\end{observation}
+
+What the archive adds is only the use of the same split as a \emph{cutoff layer} for systems other than $3n+1$:
+with all starts $m\le10^{10}$ traced (128-bit, none unresolved), the fertile layers of $3n+17$ below
+$L=122{,}703$ are exactly $3,9,49$, and those of $3n+1$ are $\{3\}$ (positive, $L<492{,}531$) and $\{2,5,18\}$
+(negative, $L<287{,}453$). For $3n+1$ these ranges are far weaker than the literature, since Barina's bound $2^{71}$
+pushes case (ii) much further; for $a\ge5$ case (i) has no stopping rule, because typical orbits grow (\st{Open}).
+
+\section{Side-by-side comparison}\label{sec:table}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.0cm}}
+\toprule
+Method here & Literature counterpart & Same / different & Scope\\
+\midrule
+Minimum search & Verification early stopping; Eliahou window & Same inequality; here per system $an+b$, both signs, complete up to $L_{\max}$ & one system, $L$ in thousands\\
+Necklace search & B\"ohm--Sontacchi enumeration & Same idea; Lyndon words and census by $\beta$ for all $b$ at once are ours & $L\lesssim 50$\\
+Hybrid tree & $2^{k}$ sieve (Oliveira e Silva, Barina); Lagarias rational cycles & Tree as exact cycle search, one tree for all $b$ & $L$ to $10^{4}$\\
+Divisor first & none found & Meet in the middle modulo $|D|/\gcd(|D|,b)$ & $L\lesssim 60$\\
+Support sieve & Lagarias (denominator $=b$); Belaga--Mignotte counts & Criterion known in substance; sieve over $b$ and sterility census ours & all $b$ of a root\\
+Injection, any $h$ & Matthews--Watts maps (ergodic) & Exact cycle relations for $h\ge3$ ours & every $h$\\
+Word shape & none found & Phase-walk histogram for $m\mid C$ ours & any odd $m$\\
+Saw knot & Eliahou 1993 & Identical argument, extended to $an+b$ & $a=3$ fully; $a\ge5$ open\\
+--- & Steiner; Simons--de Weger; Hercher & Block ($m$-cycle) exclusion via linear forms: not used here & $3x+1$\\
+--- & Barina GPU verification & Not used here; we quote its bound & $3x+1$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{What is known and what is new}\label{sec:verdict}
+
+\paragraph{Known (not claimed).}
+The cycle equation $n_0D=bC$ and one rational periodic point per word; the identification of cycles of $3x+b$
+with rational cycles of $3x+1$; the residue-class tree of parity patterns; early stopping; the window
+$2^{k}=\prod(a+b/n_i)$ and its use with convergents to bound cycle length (Eliahou); block results by linear forms
+in logarithms; the bound on the number of cycles of $3x+d$ with few odd elements; undecidability of the general
+problem; Tao's almost-all theorem.
+
+\paragraph{New in this archive (to our knowledge).}
+\begin{enumerate}[label=(\arabic*)]
+\item The support $\beta=|D|/\gcd(|D|,C)$ as the organising object for all $b$ of one root: cycle iff
+$\beta\mid b$, native iff $\beta=b$, and total sterility as avoidance of the sieve $S_a$, with census numbers.
+\item One search (hybrid tree or necklace census) serving every $b$ at once, and the divisor-first
+meet-in-the-middle search keyed to the support.
+\item The pure No-MM class for every $h$ and the injection relations for $h\ge3$, including the three branches and
+the length law $G_0/\gcd(G_0,B)\mid t$.
+\item The phase-walk description of $m\mid C$ and the position law within a layer.
+\end{enumerate}
+We searched for counterparts of (1)--(4) in the works cited here and did not find them, but we do not claim an
+exhaustive search of the literature.
+
+\paragraph{Not new.} The saw-knot cutoff (Eliahou's argument); the minimum bound; the residue tree.
+
+\paragraph{What the literature has and we do not use.} Linear forms in logarithms (Baker, Baker--W\"ustholz) to
+exclude whole families of words, as in Steiner and Simons--de Weger; GPU verification at scale.
+
+\begin{problem}
+Combine the support sieve with the block method: for a root $a\ge5$, can linear forms in $\log2,\log a$ exclude
+all $m$-cycles of support $\beta$ for small $m$, uniformly in $b$? This would give for $a\ge5$ the stopping rule that
+case (i) of the saw knot lacks.
+\end{problem}
+
+\begin{problem}
+Give a closed form for the shared part of the support in the shared branch $\gcd(A,h)>1$.
+\end{problem}
+
+\paragraph{Reproducibility.} The values in Computational result~\ref{obs:eliahou} come from a direct scan of
+$t\le6\times10^{7}$ with the window inequality (double precision, margin far above rounding error at these $t$).
+All other figures are quoted from the archive notes and their programs:
+\begin{itemize}[nosep]
+\item \texttt{analyses/cutoff\_layer/cyc.c}, \texttt{analyses/necklace\_explorer/neck.c};
+\item \texttt{analyses/hybrid\_explorer/hyb.c};
+\item \texttt{analyses/relation\_injection\_scanner/}, \texttt{analyses/sterility/};
+\item \texttt{analyses/injection/}, \texttt{analyses/word\_shape/};
+\item \texttt{analyses/sterile\_survey/}\allowbreak\texttt{saw\_knot\_structural\_cutoff.md}.
+\end{itemize}
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described, and every bibliographic entry was checked
+against a publisher, index or author record.
+
+\begin{thebibliography}{99}
+\bibitem{Baker1975} A.~Baker, \emph{Transcendental Number Theory}, Cambridge University Press, 1975.
+\bibitem{BakerWustholz} A.~Baker and G.~W\"ustholz, Logarithmic forms and group varieties,
+\emph{J. Reine Angew. Math.} \textbf{442} (1993), 19--62.
+\bibitem{Barina2021} D.~Barina, Convergence verification of the Collatz problem, \emph{J. Supercomput.}
+\textbf{77} (2021), 2681--2688. doi:10.1007/s11227-020-03368-x.
+\bibitem{Barina2025} D.~Barina, Improved verification limit for the convergence of the Collatz
+conjecture, \emph{J. Supercomput.} \textbf{81} (2025), Article 810. doi:10.1007/s11227-025-07337-0.
+\bibitem{BelagaMignotte1998} E.~G.~Belaga and M.~Mignotte, Embedding the $3x+1$ conjecture in a $3x+d$ context,
+\emph{Experiment. Math.} \textbf{7} (1998), no.~2, 145--151. doi:10.1080/10586458.1998.10504364.
+\bibitem{BohmSontacchi} C.~B\"ohm and G.~Sontacchi, On the existence of cycles of given length in integer
+sequences like $x_{n+1}=x_n/2$ if $x_n$ even, and $x_{n+1}=3x_n+1$ otherwise, \emph{Atti Accad. Naz.
+Lincei Rend.} \textbf{64} (1978), 260--264.
+\bibitem{Conway1972} J.~H.~Conway, Unpredictable iterations, in \emph{Proc. 1972 Number Theory Conference},
+University of Colorado, Boulder, 1972, 49--52.
+\bibitem{Eliahou1993} S.~Eliahou, The $3x+1$ problem: new lower bounds on nontrivial cycle lengths,
+\emph{Discrete Math.} \textbf{118} (1993), 45--56.
+\bibitem{Hercher2023} C.~Hercher, There are no Collatz $m$-cycles with $m\le91$,
+\emph{J. Integer Seq.} \textbf{26} (2023), Article 23.3.5.
+\bibitem{KurtzSimon2007} S.~A.~Kurtz and J.~Simon, The undecidability of the generalized Collatz problem, in
+\emph{Theory and Applications of Models of Computation (TAMC 2007)}, Lecture Notes in Comput. Sci.
+\textbf{4484}, Springer, 2007, 542--553. doi:10.1007/978-3-540-72504-6\_49.
+\bibitem{Lagarias1985} J.~C.~Lagarias, The $3x+1$ problem and its generalizations,
+\emph{Amer. Math. Monthly} \textbf{92} (1985), 3--23.
+\bibitem{Lagarias1990} J.~C.~Lagarias, The set of rational cycles for the $3x+1$ problem,
+\emph{Acta Arith.} \textbf{56} (1990), 33--53. doi:10.4064/aa-56-1-33-53.
+\bibitem{MatthewsWatts1984} K.~R.~Matthews and A.~M.~Watts, A generalization of Hasse's generalization of the
+Syracuse algorithm, \emph{Acta Arith.} \textbf{43} (1984), 167--175. doi:10.4064/aa-43-2-167-175.
+\bibitem{OliveiraeSilva1999} T.~Oliveira e Silva, Maximum excursion and stopping time record-holders for the
+$3x+1$ problem: computational results, \emph{Math. Comp.} \textbf{68} (1999), no.~225, 371--384.
+doi:10.1090/S0025-5718-99-01031-5.
+\bibitem{OliveiraeSilva2010} T.~Oliveira e Silva, Empirical verification of the $3x+1$ and related conjectures,
+in J.~C.~Lagarias (ed.), \emph{The Ultimate Challenge: The $3x+1$ Problem}, Amer. Math. Soc., 2010, 189--207.
+\bibitem{SimonsdeWeger2005} J.~L.~Simons and B.~M.~M.~de~Weger, Theoretical and computational bounds for
+$m$-cycles of the $3n+1$ problem, \emph{Acta Arith.} \textbf{117} (2005), 51--70. doi:10.4064/aa117-1-3.
+\bibitem{Steiner1977} R.~P.~Steiner, A theorem on the Syracuse problem, in \emph{Proc. 7th Manitoba Conference on
+Numerical Mathematics and Computing} (Winnipeg, 1977), Congress. Numer. \textbf{20} (1978), 553--559.
+\bibitem{Tao2022} T.~Tao, Almost all orbits of the Collatz map attain almost bounded values,
+\emph{Forum Math. Pi} \textbf{10} (2022), e12. doi:10.1017/fmp.2022.8.
+\bibitem{Terras1976} R.~Terras, A stopping time problem on the positive integers,
+\emph{Acta Arith.} \textbf{30} (1976), 241--252.
+\bibitem{AuthorNoMM} A.~A.~Abdalsahib, No-MM selection conditions for branching systems, manuscript, December 2026.
+\bibitem{AuthorSieve} A.~A.~Abdalsahib, Totally sterile systems $an+b$: the support sieve of the root,
+manuscript, December 2026.
+\bibitem{AuthorInjection} A.~A.~Abdalsahib, Shared-relations injection for every divisor $h$, manuscript,
+December 2026.
+\bibitem{AuthorWordShape} A.~A.~Abdalsahib, Word shape from the divisors of the denominator, archive note
+\texttt{analyses/word\_shape/}, December 2026.
+\bibitem{AuthorSawKnot} A.~A.~Abdalsahib, The structural link between $C$ and $D$ that fixes the last fertile
+layer, archive note \texttt{analyses/sterile\_survey/saw\_knot\_structural\_cutoff.md}, December 2026.
+\end{thebibliography}
+
+\end{document}

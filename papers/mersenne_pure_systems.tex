@@ -1,0 +1,329 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Pure Mersenne Systems $an+b$, $a=2^{r}-1$:\\
+Self-Similarity, the Peak Tracer, and the Law of Fertile Layers}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We apply the tools of our programme (support sieve, relations injection, word shape, saw-knot split,
+hybrid search) to the pure Mersenne systems $T(n)=(an+b)/2^{v_2(an+b)}$ with $a=2^{r}-1$, $h=2$, $b$ odd,
+$\gcd(a,b)=1$. The single fact $a+1=2^{r}$ gives an exact self-similarity
+$a(b+2^{r}u)+b=2^{r}(au+b)$. From it we prove: the letter of $n$ is the length of the common binary
+suffix of $n$ and the periodic $2$-adic word $\dots bbb$; only one residue class modulo $2^{r}$ can fall,
+so every cycle maximum lies in it; on the ray $k=rt$ every cycle straddles $b$. This yields a new exact
+algorithm, the \emph{peak tracer}, which lists all cycles with maximum $\le B$ at every layer and always
+terminates. On all $587$ pure systems with $r\le7$, $b\le255$, both signs, it agrees cycle by cycle with
+the hybrid census to $L=1000$ ($1{,}985$ cycles). We give a closed form for the support of two-letter ray
+words, a signed-binary rule for the primes of $2^{r}+1$, and the law of fertile layers:
+every positive layer has the form $L=t(r+1)+e$ with $e$ in a proved window, so band $t$ moves up by
+exactly $t$ when $r$ grows by one, and the first fertile layer is always $r+1$.
+Labels: \textbf{Proved} (all layers), \textbf{Computed} (exact, complete in the stated range), \textbf{Open}.
+No probability argument is used.
+\end{abstract}
+
+\section{Setting}
+A word $Q=(q_0,\dots,q_{t-1})$, $q_i\ge1$, has $k=\sum q_i$ divisions, layer $L=t+k$, partial sums
+$d_0=0$, $d_i=q_0+\dots+q_{i-1}$, and
+\[
+C=\sum_{i=0}^{t-1}a^{\,t-1-i}\,2^{\,d_i},\qquad D=2^{k}-a^{t},\qquad
+\beta=\frac{|D|}{\gcd(|D|,C)},\qquad n=\frac{b\,C}{D}.
+\]
+The system $an+b$ has a cycle following $Q$ if and only if $\beta\mid b$; the cycle is native iff
+$\beta=b$ (support sieve). Positive cycles live in the cycle-equation space $D>0$, $C>D$; negative
+cycles ($x=|n|$, map $(ax-b)/2^{q}$) have $D<0$.
+
+\textbf{Purity.} With $h=2$ and $a,b$ odd, condition (P1) holds; (P2) is $\gcd(a,b)=1$. A common factor
+$g$ is removed by $\mathrm{Cycles}(a,b)=g\cdot\mathrm{Cycles}(a,b/g)$. We study
+\[
+a=2^{r}-1,\quad r=2,\dots,7\ (a=3,7,15,31,63,127),\qquad b\ \text{odd},\ 1\le b\le255,\ \gcd(a,b)=1,
+\]
+which gives $85+110+68+124+73+127=587$ pure systems, each on both signs.
+
+\section{The Mersenne identity}
+\begin{lemma}[Proved]\label{lem:id}
+For every integer $u$,
+\[
+a\,(b+2^{r}u)+b=2^{r}\,(a\,u+b).
+\]
+Hence, if $n\equiv b\pmod{2^{r}}$ and $n=b+2^{r}u$,
+\[
+T(n)=\frac{a\,u+b}{2^{\,v_2(au+b)}},\qquad q(n)=r+v_2(a\,u+b),
+\]
+and if $v_2(n-b)=j<r$, $n=b+2^{j}w$ with $w$ odd,
+\[
+a\,n+b=2^{j}\left(a\,w+2^{\,r-j}b\right),\qquad q(n)=j,\qquad T(n)=a\,w+2^{\,r-j}b .
+\]
+\end{lemma}
+\begin{proof}
+$a\cdot2^{r}u=2^{r}au$ and $ab+b=(a+1)b=2^{r}b$. The second case is the same computation with $2^{j}w$,
+and $aw+2^{r-j}b$ is odd because $aw$ is odd and $r-j\ge1$.
+\end{proof}
+So a step on $n=b+2^{r}u$ is a step of the \emph{same} system on the smaller number $u\approx n/2^{r}$:
+the system is self-similar at scale $2^{r}$.
+
+\begin{corollary}[Letter law and binary picture, Proved]
+\[
+q(n)=v_2(n-b)\quad\text{if } v_2(n-b)<r,\qquad q(n)\ge r\quad\text{if } n\equiv b\pmod{2^{r}}.
+\]
+In general $q(n)=v_2(an+b)=v_2(n-n^{*})$ with the $2$-adic point $n^{*}=-b/a$, and for Mersenne $a$
+\[
+n^{*}=\frac{b}{1-2^{r}}=b\left(1+2^{r}+2^{2r}+\cdots\right).
+\]
+For $b<2^{r}$ the binary expansion of $n^{*}$ is the $r$-bit block of $b$ repeated forever, so
+the letter of $n$ is the number of final binary digits that $n$ shares with $\dots b\,b\,b$.
+\end{corollary}
+For a general odd $a$ the expansion of $-1/a$ has period $\mathrm{ord}_a2$ with block $(2^{e}-1)/a$;
+Mersenne $a$ is exactly the case of the shortest period, whose block is $b$ itself.
+
+\section{Rise, fall, and the cycle maximum}
+\begin{proposition}[Proved]\label{prop:fall}
+Positive side: $T(n)<n\Rightarrow n\equiv b\pmod{2^{r}}$; for $n>b$ the converse also holds.
+A letter $q<r$ always rises, by a factor $T(n)/n>2-2^{1-r}$.
+Negative side ($x=|n|$): $T(x)<x\Rightarrow x\equiv-b\pmod{2^{r}}$ or $x<b/(2^{r-1}-1)$.
+\end{proposition}
+\begin{proof}
+$T(n)<n\iff2^{q}>a+b/n$. If $q\le r-1$ then $2^{q}\le2^{r-1}<a$, impossible; so $q\ge r$, i.e.\
+$2^{r}\mid an+b$, i.e.\ $n\equiv b$ since $a\equiv-1\pmod{2^{r}}$. If $n>b$ and $q\ge r$ then
+$2^{q}\ge a+1>a+b/n$. Negative side: $T(x)<x\iff2^{q}>a-b/x$; for $q\le r-1$ this needs
+$b/x>2^{r-1}-1$; otherwise $q\ge r$, i.e.\ $2^{r}\mid ax-b$, i.e.\ $x\equiv-b$.
+\end{proof}
+\begin{corollary}
+Every cycle maximum lies in the falling class: $M\equiv b\pmod{2^{r}}$ (positive), and
+$M\equiv-b\pmod{2^{r}}$ or $M<b/(2^{r-1}-1)$ (negative).
+\end{corollary}
+
+\section{The ray theorem}
+Every cycle satisfies $2^{k}=\prod_{i}(a+b/n_i)$ (product of the $t$ odd steps). Put
+\[
+\lambda=\log_2\!\Big(1+\frac1a\Big),\qquad \frac1\lambda=2.41,\ 5.19,\ 10.74,\ 21.83,\ 44.01,\ 88.38
+\quad(r=2,\dots,7).
+\]
+\begin{theorem}[Proved]\label{thm:ray}
+For a positive cycle, since $a+1=2^{r}$,
+\[
+k\ge rt\ \Longrightarrow\ \min_i n_i\le b,\qquad k\le rt\ \Longrightarrow\ \max_i n_i\ge b .
+\]
+On the ray $k=rt$ every cycle straddles $b$, with equality only for the fixed point $n=b$.
+Positive cycles need $k>t\log_2a=rt-t\lambda$, so for $t<1/\lambda$ only $k\ge rt$ occurs and every
+positive cycle with $t<1/\lambda$ has minimum $\le b$.
+\end{theorem}
+\begin{proof}
+If all $n_i>b$ then $\prod(a+b/n_i)<(a+1)^{t}=2^{rt}$; if all $n_i<b$ then the product exceeds $2^{rt}$.
+\end{proof}
+
+\section{The peak tracer}
+Our saw-knot split reads a cycle from its \emph{minimum}; for $a\ge5$ the minimum tracer does not stop,
+because typical orbits grow. Proposition~\ref{prop:fall} gives a Mersenne alternative.
+
+\begin{theorem}[Peak tracer, Proved]
+For each candidate maximum $M\le B$ in the falling class (and $a\nmid M$), walk from $M$ while the values
+stay $\le M$. A return to $M$ gives a cycle with maximum $M$; a value $>M$ shows $M$ is no cycle maximum;
+a value on an earlier cycle stops the walk. The walk is bounded by $M$, so it terminates, and the list of
+cycles with maximum $\le B$ is complete at every layer, with no limit on $L$. Only a fraction $2^{1-r}$ of
+the odd starts are needed.
+\end{theorem}
+
+\begin{observation}[Computed]
+Hybrid census to $L=1000$ ($a=3$: $L=300$), all $587$ pure systems, both signs:
+
+\begin{center}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$a$ & sign & systems & fertile & natively fertile & cycles & native\\
+\midrule
+3 & $+$ & 85 & 85 & 85 & 537 & 242\\
+3 & $-$ & 85 & 85 & 25 & 396 & 94\\
+7 & $+$ & 110 & 110 & 31 & 257 & 51\\
+7 & $-$ & 110 & 65 & 24 & 247 & 73\\
+15 & $+$ & 68 & 68 & 11 & 90 & 17\\
+15 & $-$ & 68 & 21 & 8 & 31 & 12\\
+31 & $+$ & 124 & 124 & 9 & 161 & 11\\
+31 & $-$ & 124 & 26 & 7 & 28 & 8\\
+63 & $+$ & 73 & 73 & 5 & 81 & 9\\
+63 & $-$ & 73 & 7 & 5 & 7 & 5\\
+127 & $+$ & 127 & 127 & 5 & 143 & 8\\
+127 & $-$ & 127 & 7 & 6 & 7 & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every one of the $1{,}985$ cycles was rebuilt from its word and checked against Lemma~\ref{lem:id},
+Proposition~\ref{prop:fall} and Theorem~\ref{thm:ray}: $0$ failures. For $a\ge7$ no cycle has
+$300<L\le1000$. The peak tracer with $B=10^{7}$ (both signs) and $B=10^{9}$ (positive, $a\ge7$) returns
+exactly the same cycles. The largest cycle maximum is $223{,}997$ ($a=7$), then $2{,}519$, $20{,}869$,
+$2{,}111$, $8{,}319$ for $a=15,31,63,127$.
+\end{observation}
+
+\begin{corollary}[Computed + Proved]
+For each of the $512$ pure systems with $a\in\{7,15,31,63,127\}$, $b\le255$, every positive cycle with
+$L\le1000$ or with maximum $\le10^{9}$ is in our list. A further positive cycle needs both $L>1000$ and
+maximum $>10^{9}$.
+\end{corollary}
+
+\section{The support sieve}
+\textbf{Positive side.} The word $(r)$ has $D=2^{r}-a=1$, $\beta=1$: $n=b$ is a fixed point of every
+$an+b$. No Mersenne system is positively sterile; the question is native cycles.
+
+\textbf{Negative side.} Words with $t=1$ have $|D|=a-2^{j}$, giving the generators
+\[
+\beta=2^{r}-1-2^{j}\qquad(1\le j\le r-1),
+\]
+that is $5,3$ for $a=7$; $13,11,7$ for $a=15$; $29,27,23,15$ for $a=31$; $61,59,55,47,31$ for $a=63$;
+$125,123,119,111,95,63$ for $a=127$.
+\begin{observation}[Computed, $b\le255$]
+Minimal negative supports:
+\begin{itemize}[nosep]
+\item $a=7$: $3,5,11,17,29,41,43,47,167,223$;
+\item $a=15$: $7,11,13,97,193$;
+\item $a=31$: $15,23,27,29,119,141,235$;
+\item $a=63$ and $a=127$: only the $t=1$ generators.
+\end{itemize}
+So for $a=63,127$ negative fertility is exactly ``$b$ is a multiple of some $2^{r}-1-2^{j}$''.
+\end{observation}
+
+\section{Native cycles on the ray}
+Positive natives with $a\ge7$, $b\le255$: $104$; $54$ lie on the ray $k=rt$, $15$ more are fixed points
+$t=1$, $k>r$, with $b=2^{k}-2^{r}+1$.
+\begin{proposition}[Proved]
+For the two-letter ray word $(q,\,2r-q)$, $1\le q\le2r-1$:
+\[
+D=2^{2r}-a^{2}=2^{r+1}-1,\qquad C=a+2^{q},\qquad
+\beta=\frac{2^{\,r+1}-1}{2^{\gcd(r+1,\;q+1)}-1}.
+\]
+\end{proposition}
+\begin{proof}
+$(a+1)^{2}-a^{2}=2a+1$. Modulo $2^{r+1}-1=2a+1$ we have $2C=2a+2^{q+1}\equiv2^{q+1}-1$, and
+$\gcd(2^{r+1}-1,2^{q+1}-1)=2^{\gcd(r+1,q+1)}-1$.
+\end{proof}
+This explains every two-letter ray native in the census: $7n+5,\,15$; $15n+31$; $31n+9,\,21,\,63$;
+$63n+127$; $127n+17,\,85,\,255$ (checked for $r\le15$, all $q$). It is the exact reason why the
+``strict resonant'' family is $b\mid2^{r+1}-1$.
+
+\section{Injection relations, specialised}
+$\gcd(D,2a)=1$ and $\gcd(C,a)=1$ are automatic, and since $2^{r}\equiv1\pmod a$,
+\[
+D\equiv2^{\,k\bmod r}\pmod a,\qquad C\equiv2^{\,d_{t-1}\bmod r}\pmod a .
+\]
+\begin{proposition}[Proved; checked on $10{,}271{,}398$ words, $r\le5$, $t\le7$]
+For $m\mid2^{r}+1$ we have $a\equiv-2\pmod m$ and
+\[
+m\mid D\iff2^{k}\equiv(-2)^{t}\pmod m,\qquad (2^{r}+1)\mid D\iff k\equiv t+r\,[t\ \text{odd}]\pmod{2r},
+\]
+\[
+m\mid C\iff\sum_{i=0}^{t-1}(-1)^{i}\,2^{\,d_i-i}\equiv0\pmod m,\qquad d_i-i=\sum_{j<i}(q_j-1).
+\]
+\end{proposition}
+The phase walk for these primes is a signed binary sum of the excess letters.
+
+\section{The law of fertile layers}
+A fertile layer is a layer that holds a new (primitive) cycle.
+\begin{theorem}[Proved]\label{thm:bands}
+Write the layer of a positive cycle as
+\[
+L=t\,(r+1)+e,\qquad e=k-r\,t .
+\]
+Then
+\[
+-t\lambda<e\le t\mu,\qquad \mu=\log_2\!\Big(1+\frac{b-1}{2^{r}}\Big).
+\]
+In particular:
+\begin{enumerate}[label=(\alph*)]
+\item the first positive fertile layer of every pure Mersenne system is exactly $r+1$ (the fixed point $n=b$);
+\item if $t(\lambda+\mu)<1$ then $e=0$ and $L=t(r+1)$: such fertile layers are multiples of $r+1$;
+\item for fixed $b$ and $e$, band $t$ moves up by exactly $t$ when $r$ grows by one.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+From $2^{k}=\prod(a+b/n_i)$ and $1\le n_i$: $t\log_2a<k\le t\log_2(a+b)$. Subtract $rt$ and use
+$\log_2a=r-\lambda$, $\log_2(a+b)=r+\mu$. For (a): $t=1$ forces $k\ge r$, so $L\ge r+1$, and $n=b$ has
+$L=r+1$.
+\end{proof}
+
+\begin{observation}[Computed, positive, union over pure $b\le255$]
+All $1{,}269$ positive cycles satisfy Theorem~\ref{thm:bands}. Bands (base $t(r+1)$, excesses $e$):
+\begin{center}
+\begin{tabular}{rrlllp{4.8cm}}
+\toprule
+$r$ & $a$ & $t=1$ & $t=2$ & $t=3$ & fertile layers\\
+\midrule
+2 & 3 & $3+\{0..6\}$ & $6+\{0..4,6\}$ & $9+\{-1..3,5\}$ & 85 layers, from 3 to 251\\
+3 & 7 & $4+\{0..5\}$ & $8+\{0,1,2,4\}$ & $12+\{0,1,2,4\}$ & 4--10, 12--14, 16, 21, 23--25, 32, 37, 38, 42, 46, 50\\
+4 & 15 & $5+\{0..4\}$ & $10+\{0,2\}$ & $15+\{0,3\}$ & 5--10, 12, 15, 18, 20, 25\\
+5 & 31 & $6+\{0..3\}$ & $12+\{0,2\}$ & $18$ & 6--9, 12, 14, 18\\
+6 & 63 & $7+\{0,1,2\}$ & $14+\{0,2\}$ & -- & 7, 8, 9, 14, 16\\
+7 & 127 & $8+\{0,1\}$ & $16$ & -- & 8, 9, 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+Band $t=1$ starts at $3,4,5,6,7,8$; band $t=2$ at $6,8,\dots,16$; band $t=3$ at $9,12,15,18$.
+The share of positive cycles on the ray ($e=0$) is $27\%,64\%,90\%,96\%,96\%,99\%$ for $r=2,\dots,7$.
+For a fixed $b$ (e.g.\ $b=11,19,23,37,47$) only the layer $r+1$ survives from $r=5$ on, apart from the
+ray births $L=2(r+1)$ of Section~7 (e.g.\ $127n+17$ at $L=16$).
+\end{observation}
+On the negative side there is no such law: the first fertile layer is $k+1$ for the smallest $k<r$ with
+$(2^{r}-1-2^{k})\mid b$, and many $b$ are negatively sterile.
+
+\section{Literature tools on the same systems}
+\textbf{Eliahou's condition} (all elements $>B$): for Mersenne $a$,
+\[
+k=rt-\lfloor t\lambda\rfloor,\qquad \{t\lambda\}<t\log_2\!\Big(1+\frac{b}{aB}\Big),
+\]
+which fails for all $t<1/\lambda$ as soon as $B\ge b$. First allowed $t$ with $B=10^{9}$:
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$a$ & 7 & 15 & 31 & 63 & 127\\
+\midrule
+$b=1$ & 91{,}313 & 92{,}053 & 257{,}643 & 322{,}138 & 448{,}684\\
+$b=255$ & 2{,}964 & 11{,}610 & 14{,}191 & 12{,}632 & 27{,}043\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Blocks ($m$-cycles).} Rising letters are exactly $q<r$. In the census, for $a\ge31$ every cycle is a
+1-cycle, and positive cycles have at most two rising letters (at most one for $a=127$).
+
+\section{Summary}
+\textbf{Proved:} the Mersenne identity and self-similarity; the letter law and the binary picture
+$n^{*}=\dots bbb$; one falling class, hence every cycle maximum is in it (both signs); the ray theorem;
+termination and completeness of the peak tracer; $n=b$ always a cycle; negative generators
+$2^{r}-1-2^{j}$; the closed form of $\beta$ on two-letter ray words; the $2^{r}+1$ lattice and
+signed-binary rule; the band law $L=t(r+1)+e$ with its window, and the first fertile layer $r+1$.
+
+\textbf{Computed:} the census ($1{,}985$ cycles, $0$ failures); agreement of peak tracer and hybrid;
+minimal supports; band table; Eliahou thresholds.
+
+\begin{problem}[The saw-knot for Mersenne systems]
+The peak tracer closes ``small maximum''; Eliahou's condition closes ``all elements large''. What remains
+is a cycle that starts small and climbs high: minimum $\le B'$ and maximum $>B$. Excluding it beyond
+$L_{\max}$ is the exact open form of the saw-knot for pure Mersenne systems.
+\end{problem}
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described.
+
+\medskip\noindent\small Data and code: \path{analyses/mersenne_pure/} (census, \path{maxtrace.c},
+check scripts) and \path{analyses/mersenne_scanner/} (Windows scanner).
+\end{document}

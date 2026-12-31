@@ -1,0 +1,426 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\title{Shared-Relations Injection for Every Divisor $h$:\\
+Denominators, Supports and the Cycle Criterion of Pure No-MM Systems}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A branching system $(a,b,h)$ sends $n$ to $n/h$ when $h\mid n$ and to $an+b$ otherwise. For $h\ge3$ every No-MM
+system has $a=hA$, $b=hB$, and it is pure when every prime dividing both $a$ and $b$ divides $h$. The relations
+that the archive injects into every analysis (the root numerator, the denominator, the support $\beta$, its
+necklace invariance and the criterion ``cycle $\iff\beta\mid b$'') were proved so far only for the binary family
+$h=2$, $a,b$ odd. Here we derive their analogues for every $h$. The cycles of $(hA,hB,h)$ are those of the reduced
+map $U(n)=(An+B)/h^{e}$ with $e\ge0$; the factor $h^{t}$ of the denominator always cancels, leaving
+\[
+\Delta=h^{K}-A^{t},\qquad \hat C=\sum_{i}A^{t-1-i}h^{s_i},\qquad n=\frac{B\hat C}{\Delta}.
+\]
+The systems split into three branches fixed by $A,B,h$ alone. In the coprime branch $\gcd(A,h)=1$ every binary
+relation has an exact analogue, with one new condition coming from zero letters. In the blocked branch only one
+trivial fixed point exists. In the shared branch only the part of the support prime to $\gcd(A,h)$ is invariant
+under rotation. We also prove a length law with no binary counterpart:
+$G_0=\gcd(h-1,A-1)$ forces $\dfrac{G_0}{\gcd(G_0,B)}\mid t$. All statements were checked on about 1.2 million words
+exhaustively and 40,000 long random words, with no exception.
+\end{abstract}
+
+\noindent\textbf{Keywords:} generalized Collatz maps; $an+b$; No-MM; divisor $h$; shared relations; support; necklace.
+
+\noindent\textbf{Status convention.} Every statement is labelled \textsc{Proved} (with proof here),
+\textsc{Computed} (exhaustive within a stated range, or random as stated) or \textsc{Open}.
+
+\section{Why this article}
+
+The companion article \emph{Which Systems Are No-MM?} proves that the No-MM condition has two branches,
+$h=2$ with $a\equiv b\pmod2$, or $h\mid a$ and $h\mid b$, and defines the pure class for every $h$. Its Open
+Problem asks for the implied relations when $h\ge3$. This article answers that problem, except for one part of the
+shared branch (Section~\ref{sec:open}). The binary relations are recovered as the special case in which zero
+letters cannot occur.
+
+\section{Setting and the reduced map}
+
+\begin{definition}
+Let $h\ge2$ and $a=hA$, $b=hB$ with $A\neq0$, $B\neq0$, such that every prime dividing both $a$ and $b$ divides $h$
+(the pure branch (ii)). Write
+\[
+S(n)=\begin{cases}\dfrac{n}{h}, & h\mid n,\\[2mm] an+b, & h\nmid n.\end{cases}
+\]
+\end{definition}
+
+\begin{lemma}[\textsc{Proved}: reduced map]\label{lem:U}
+For $h\nmid n$ the step $an+b$ is always followed by at least one division, and
+\[
+\frac{an+b}{h}=An+B .
+\]
+Hence the cycles of $S$, after removing the points divisible by $h$, are exactly the cycles of
+\[
+U(n)=\frac{An+B}{h^{\,e}},\qquad e=v_h(An+B)\ge0,
+\]
+on the integers $n$ with $h\nmid n$, where $v_h(x)$ is the largest $e$ with $h^{e}\mid x$.
+\end{lemma}
+\begin{proof}
+$an+b=h(An+B)$. After the forced division the next state is $An+B$; it is divided again exactly while $h$ divides
+it. The points with $h\nmid n$ on an $S$-cycle are therefore the consecutive values of $U$.
+\end{proof}
+
+The \emph{extra division} letter $e$ may be zero; in the original letters $q_i=1+e_i\ge1$, so No-MM is untouched.
+This is the one structural difference from the binary branch, where every letter is at least $1$.
+
+\section{Word, denominator and root numerator}
+
+\begin{definition}
+A word is $w=(e_0,\dots,e_{t-1})$ with $e_i\ge0$. Put
+\[
+K=\sum_{i=0}^{t-1}e_i,\qquad s_0=0,\qquad s_i=e_0+\dots+e_{i-1},
+\]
+so $0=s_0\le s_1\le\dots\le s_{t-1}\le K$ (repetitions allowed). Define
+\[
+\Delta(w)=h^{K}-A^{t},\qquad
+\hat C(w)=\sum_{i=0}^{t-1}A^{\,t-1-i}\,h^{\,s_i},\qquad
+\hat\beta(w)=\frac{|\Delta(w)|}{\gcd\big(|\Delta(w)|,\hat C(w)\big)}\quad(\Delta\neq0).
+\]
+\end{definition}
+
+\begin{theorem}[\textsc{Proved}: cycle equation and exact cancellation]\label{thm:cyc}
+If $n_0\mapsto n_1\mapsto\dots\mapsto n_t=n_0$ is a $U$-cycle with letters $e_i=v_h(An_i+B)$, then
+\[
+\Delta(w)\,n_0=B\,\hat C(w),\qquad n_0=\frac{B\,\hat C(w)}{\Delta(w)} .
+\]
+In the original variables ($k=t+K$ divisions, $d_i=i+s_i$ divisions before the $i$-th multiplication)
+\[
+D=h^{k}-a^{t}=h^{t}\,\Delta,\qquad
+\bar C=\sum_{i=0}^{t-1}a^{\,t-1-i}h^{\,d_i}=h^{\,t-1}\,\hat C,\qquad
+\frac{b\,\bar C}{D}=\frac{hB\cdot h^{t-1}\hat C}{h^{t}\Delta}=\frac{B\hat C}{\Delta}.
+\]
+So the factor $h^{t}$ of $D$ is always cancelled exactly, and only $\Delta$ carries information.
+\end{theorem}
+\begin{proof}
+By induction, $h^{s_i}n_i=A^{i}n_0+B\sum_{j<i}A^{i-1-j}h^{s_j}$; at $i=t$ this is
+$h^{K}n_0=A^{t}n_0+B\hat C$. For the original variables, $a^{t-1-i}h^{d_i}=h^{t-1-i}A^{t-1-i}h^{i+s_i}
+=h^{t-1}A^{t-1-i}h^{s_i}$, and $h^{k}-a^{t}=h^{t}(h^{K}-A^{t})$.
+\end{proof}
+
+\begin{lemma}[\textsc{Proved}: rotation law]\label{lem:rot}
+With $\operatorname{rot}w=(e_1,\dots,e_{t-1},e_0)$,
+\[
+h^{\,e_0}\,\hat C(\operatorname{rot}w)=A\,\hat C(w)+\Delta(w),
+\]
+and $\Delta(\operatorname{rot}w)=\Delta(w)$. On a cycle, $n_i=B\hat C(\operatorname{rot}^{i}w)/\Delta$.
+\end{lemma}
+\begin{proof}
+Substitute $n_0=B\hat C(w)/\Delta$ and $n_1=B\hat C(\operatorname{rot}w)/\Delta$ into $h^{e_0}n_1=An_0+B$; the
+identity is polynomial in $A$ and $h$, so it holds for every word, not only for cycles.
+\end{proof}
+
+\begin{proposition}[\textsc{Proved}: product identity and window]\label{prop:window}
+For every $U$-cycle
+\[
+\prod_{i=0}^{t-1}\left(A+\frac{B}{n_i}\right)=h^{K}.
+\]
+For a positive cycle with $A,B>0$,
+\[
+A^{t}<h^{K}\le(A+B)^{t},\qquad t\log_h A<K\le t\log_h(A+B).
+\]
+\end{proposition}
+\begin{proof}
+$(An_i+B)/n_i=h^{e_i}n_{i+1}/n_i$, and the product of $n_{i+1}/n_i$ around the cycle is $1$. With $n_i\ge1$,
+$A<A+B/n_i\le A+B$.
+\end{proof}
+
+\section{Relations that always hold}
+
+\begin{proposition}[\textsc{Proved}]\label{prop:rel}
+Let $r$ be one plus the number of leading zero letters of $w$ (so $s_i=0$ exactly for $i<r$). Then
+\[
+\hat C\equiv h^{\,s_{t-1}}\pmod{A},\qquad
+\hat C\equiv A^{\,t-r}\left(1+A+\dots+A^{\,r-1}\right)\pmod{h},
+\]
+\[
+\gcd(\Delta,A)=\gcd(h^{K},A),\qquad
+\gcd(\Delta,h)=\gcd(A^{t},h)\quad(K\ge1).
+\]
+Consequently, when $K\ge1$, every prime of $\Delta$ is either prime to $hA$ or divides $\gcd(A,h)$.
+\end{proposition}
+\begin{proof}
+Modulo $A$ only the term $i=t-1$ survives. Modulo $h$ only the terms with $s_i=0$, that is $i<r$, survive, and
+$\sum_{i<r}A^{t-1-i}=A^{t-r}(1+\dots+A^{r-1})$. The two gcd formulas follow from
+$\Delta=h^{K}-A^{t}$. A prime $p\mid\Delta$ with $p\mid A$ divides $h^{K}$, hence $h$; a prime $p\mid\Delta$ with
+$p\mid h$ divides $A^{t}$, hence $A$.
+\end{proof}
+
+\section{The three branches}
+
+\begin{definition}
+A pure system $(hA,hB,h)$ is in the
+\begin{itemize}[nosep]
+\item \emph{coprime branch} if $\gcd(A,h)=1$;
+\item \emph{blocked branch} if some prime $p$ divides $A$ and $h$ but not $B$;
+\item \emph{shared branch} otherwise: $\gcd(A,h)>1$ and every prime of $\gcd(A,h)$ divides $B$.
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[\textsc{Proved}: cycles without extra divisions]\label{prop:K0}
+If $|A|\ge2$, the only $U$-cycle with $K=0$ is the fixed point
+\[
+x=\frac{B}{1-A}=\frac{b}{h-a},
+\]
+present exactly when $(1-A)\mid B$ and $h\nmid x$. For $A=1$ there is none; for $A=-1$ every $n$ with
+$h\nmid n$ and $h\nmid B-n$ lies on the $2$-cycle $n\leftrightarrow B-n$.
+\end{proposition}
+\begin{proof}
+With $K=0$ the map is $n\mapsto An+B$, so $n_t=A^{t}n_0+B\frac{A^{t}-1}{A-1}$ and $n_t=n_0$ gives
+$(A^{t}-1)\big(n_0-\frac{B}{1-A}\big)=0$. For $|A|\ge2$, $A^{t}\neq1$. The cases $A=\pm1$ are direct.
+\end{proof}
+
+\subsection{The coprime branch: the full analogue of the binary relations}
+
+\begin{theorem}[\textsc{Proved}]\label{thm:coprime}
+Let $\gcd(A,h)=1$ and $K\ge1$. Then
+\[
+\gcd(\Delta,hA)=1,\qquad \gcd(\hat C,A)=1,\qquad \gcd(n_i,A)=1\ \text{for every cycle element},
+\]
+and $\hat\beta$ is constant on the necklace of $w$. Let $z$ be the longest cyclic run of zero letters in $w$. Then
+\[
+\boxed{\;\text{$w$ carries a $U$-cycle}\iff
+\hat\beta(w)\mid B\quad\text{and}\quad
+h\nmid B\left(1+A+\dots+A^{m-1}\right)\ \text{ for } 1\le m\le z+1.\;}
+\]
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:rel}, $\gcd(\Delta,A)=\gcd(h^K,A)=1$, $\gcd(\Delta,h)=\gcd(A^t,h)=1$ and
+$\gcd(\hat C,A)=\gcd(h^{s_{t-1}},A)=1$. Purity and $\gcd(A,h)=1$ give $\gcd(A,B)=1$ (a common prime would divide
+$h$). From $h^{e_i}n_{i+1}=An_i+B$ and $\gcd(A,h)=1$, $\gcd(n_{i+1},A)\mid\gcd(B,A)=1$.
+
+Necklace invariance: since $\gcd(\Delta,h)=1$ and $\gcd(\Delta,A)=1$, Lemma~\ref{lem:rot} gives
+\[
+\gcd\big(\Delta,\hat C(\operatorname{rot}w)\big)=\gcd\big(\Delta,h^{e_0}\hat C(\operatorname{rot}w)\big)
+=\gcd\big(\Delta,A\hat C(w)+\Delta\big)=\gcd\big(\Delta,\hat C(w)\big).
+\]
+
+Criterion. ($\Rightarrow$) $n_0=B\hat C/\Delta\in\mathbb Z$ means $\hat\beta\mid B$; and $h\nmid n_i$ for every
+$i$. ($\Leftarrow$) $\hat\beta\mid B$ makes $n_0$ an integer. If $n_i$ is an integer, then
+$h^{e_i}n_{i+1}=An_i+B$ is an integer and $\Delta n_{i+1}=B\hat C(\operatorname{rot}^{i+1}w)$ is an integer, so
+the denominator of $n_{i+1}$ divides both $h^{e_i}$ and $\Delta$, which are coprime: $n_{i+1}\in\mathbb Z$. Next,
+$\Delta$ is invertible modulo $h$, so $h\mid n_i\iff h\mid B\hat C(\operatorname{rot}^{i}w)$, and by
+Proposition~\ref{prop:rel}, with $A$ a unit modulo $h$, this is $h\mid B(1+\dots+A^{m-1})$ where $m$ is one plus
+the number of zeros at the start of $\operatorname{rot}^{i}w$. As $i$ runs over all rotations, $m$ runs over
+$1,\dots,z+1$. Finally $An_i+B=h^{e_i}n_{i+1}$ with $h\nmid n_{i+1}$ means $v_h(An_i+B)=e_i$ exactly (and
+$An_i+B\neq0$), so the orbit of $n_0$ follows $w$ and returns.
+\end{proof}
+
+\begin{remark}
+The second condition is new. In the binary branch it is invisible because no letter is zero, $z=0$, and the
+condition reduces to $2\nmid b$. It is not empty: in the exhaustive test of Section~\ref{sec:comp}, $665$ words
+had $\hat\beta\mid B$ and no cycle because of it. In particular, if $h\mid B$ then no cycle with $K\ge1$ exists in
+the coprime branch.
+\end{remark}
+
+\subsection{The blocked branch}
+
+\begin{theorem}[\textsc{Proved}]\label{thm:blocked}
+If a prime $p$ divides $A$ and $h$ but not $B$, every letter is $0$, and the only cycle is the fixed point of
+Proposition~\ref{prop:K0} (when it exists).
+\end{theorem}
+\begin{proof}
+$An+B\equiv B\not\equiv0\pmod p$, so $p\nmid An+B$, hence $h\nmid An+B$ and $e=0$ at every step. Apply
+Proposition~\ref{prop:K0}.
+\end{proof}
+
+\subsection{The shared branch}
+
+\begin{theorem}[\textsc{Proved}]\label{thm:shared}
+Let $K\ge1$ and write $\hat\beta=\hat\beta_{\mathrm{free}}\cdot\hat\beta_{\mathrm{sh}}$, where
+$\hat\beta_{\mathrm{sh}}$ collects the primes of $\gcd(A,h)$. Then $\hat\beta_{\mathrm{free}}$ is constant on the
+necklace, and
+\[
+\text{$w$ carries a $U$-cycle}\iff
+\hat\beta(\operatorname{rot}^{i}w)\mid B\ \text{ and }\ h\nmid\frac{B\hat C(\operatorname{rot}^{i}w)}{\Delta}
+\quad\text{for every } i=0,\dots,t-1 .
+\]
+\end{theorem}
+\begin{proof}
+A prime $q\mid\Delta$ not dividing $\gcd(A,h)$ is prime to $hA$ (Proposition~\ref{prop:rel}); the computation in
+the proof of Theorem~\ref{thm:coprime}, done $q$-adically, gives
+$v_q\gcd(\Delta,\hat C(\operatorname{rot}w))=v_q\gcd(\Delta,\hat C(w))$. The criterion is the definition of a
+cycle, using Lemma~\ref{lem:rot} for $n_i$ and the exactness argument of Theorem~\ref{thm:coprime}; the
+condition $h\nmid n_i$ also excludes orbits reaching $An+B=0$, which can happen here because $A\mid B$ is allowed.
+\end{proof}
+
+\begin{remark}
+One rotation is not enough in the shared branch: $\hat\beta_{\mathrm{sh}}$ can change with the rotation. In the
+exhaustive test, $2{,}076$ words had $\hat\beta(w)\mid B$ but $\hat\beta(\operatorname{rot}^{i}w)\nmid B$ for some
+$i$.
+\end{remark}
+
+\begin{proposition}[\textsc{Proved}: resonance]\label{prop:res}
+If $|A|^{t}=h^{K}$ with $A^{t}>0$, then $\Delta(w)=0$ for every word of that size. A cycle on such a word needs
+$\hat C(w)=0$, and then every $n$ whose orbit follows $w$ is a cycle point. Resonance occurs only in the shared
+branch.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{thm:cyc} gives $0\cdot n_0=B\hat C$ with $B\neq0$. If $\hat C=0$ the composed map along $w$ is
+$n\mapsto(A^{t}n+B\hat C)/h^{K}=n$. $|A|^{t}=h^{K}$ forces $A$ and $h$ to have the same primes, which excludes
+the coprime branch; in the blocked branch $K=0$ and $\Delta=1-A^{t}\neq0$.
+\end{proof}
+
+\begin{example}
+$(h,A,B)=(27,-9,162)$, $w=(0,1,1,0,1,1)$, $t=6$, $K=4$: $27^{4}=9^{6}=3^{12}$ and $\hat C(w)=0$, so this word
+carries infinitely many cycles, for instance $2\mapsto144\mapsto-42\mapsto20\mapsto-18\mapsto12\mapsto2$.
+\end{example}
+
+\section{A relation with no binary counterpart: the length law}
+
+\begin{theorem}[\textsc{Proved}]\label{thm:length}
+Let $G_0=\gcd(h-1,\,A-1)$. For every word,
+\[
+G_0\mid\Delta(w),\qquad \hat C(w)\equiv t\pmod{G_0},
+\]
+and therefore every cycle satisfies
+\[
+\frac{G_0}{\gcd(G_0,B)}\ \Big|\ t .
+\]
+\end{theorem}
+\begin{proof}
+$h\equiv A\equiv1\pmod{G_0}$ gives $\Delta\equiv1-1=0$ and $\hat C\equiv\sum_{i<t}1=t$. From
+$\Delta n_0=B\hat C$ we get $G_0\mid B\hat C$, and $B\hat C\equiv Bt\pmod{G_0}$, so $G_0\mid Bt$.
+\end{proof}
+
+\begin{remark}
+In the binary branch $h-1=1$, so the law is invisible. For $h\ge3$ it removes whole lengths before any word is
+examined: in the exhaustive test it excluded $224{,}360$ words.
+\end{remark}
+
+\section{Reduction and the lattice of primes}
+
+\begin{proposition}[\textsc{Proved}]
+(i) If $p\mid A$, $p\mid B$ and $\gcd(p,h)=1$, then
+$\mathrm{Cycles}(hA,hB,h)=p\cdot\mathrm{Cycles}(hA,hB/p,h)$ (the companion article, Lemma on reduction for every
+$h$). Primes of $h$ are structural and stay.
+
+(ii) For a prime $q\nmid hA$,
+\[
+q\mid\Delta\iff h^{K}\equiv A^{t}\pmod q,
+\]
+a lattice in the $(t,K)$ plane. Along a ray $(jt_0,jK_0)$ with $q\mid\Delta_0$ and $q$ odd,
+\[
+v_q\!\left(h^{jK_0}-A^{jt_0}\right)=v_q(\Delta_0)+v_q(j).
+\]
+\end{proposition}
+\begin{proof}
+(ii) is lifting the exponent for $x=h^{K_0}$, $y=A^{t_0}$, $q\mid x-y$, $q\nmid xy$, $q$ odd.
+\end{proof}
+
+\section{Worked examples}
+
+\begin{example}[$(15,3,3)$: $A=5$, $B=1$, coprime]
+The cycle $4\mapsto7\mapsto4$ has $5\cdot4+1=21=3\cdot7$ and $5\cdot7+1=36=3^{2}\cdot4$, so $w=(1,2)$, $t=2$, $K=3$:
+\[
+\Delta=3^{3}-5^{2}=2,\qquad \hat C=5+3^{1}=8,\qquad n_0=\frac{1\cdot8}{2}=4,\qquad \hat\beta=1 .
+\]
+Here $G_0=\gcd(2,4)=2$ and $B=1$, so Theorem~\ref{thm:length} says every cycle has even length.
+\end{example}
+
+\begin{example}[$(14,35,7)$: $A=2$, $B=5$, coprime]
+The fixed point $-5=B/(1-A)$ has $K=0$. The cycle $1$ has $w=(1)$: $\Delta=7-2=5$, $\hat C=1$, $n=1$. The cycle
+$5\mapsto15\mapsto5$ has a zero letter, $w=(0,1)$:
+\[
+\Delta=7-2^{2}=3,\qquad \hat C=2+1=3,\qquad n_0=\frac{5\cdot3}{3}=5,
+\]
+and the zero-run condition ($z=1$) asks $7\nmid5$ and $7\nmid5(1+2)=15$, both true.
+\end{example}
+
+\begin{example}[$(6,30,6)$: $A=1$, $B=5$, coprime]
+The cycle $2\mapsto7\mapsto2$ has $w=(0,1)$:
+\[
+\Delta=6-1=5,\qquad \hat C=1+1=2,\qquad n_0=\frac{5\cdot2}{5}=2 .
+\]
+\end{example}
+
+\section{Computational verification}\label{sec:comp}
+
+All runs use exact integer arithmetic. The code is in the archive at\\ \texttt{analyses/injection/injection\_general\_h\_tests.py}.
+
+\begin{observation}[\textsc{Computed}]
+\begin{enumerate}[nosep]
+\item Raw map $S$ against reduced map $U$: $317$ random pure systems, all starts $|n|\le150$: identical cycle sets.
+\item Census: $3{,}000$ random pure systems ($1{,}500$ coprime, $925$ blocked, $575$ shared) with
+$h\in\{2,\dots,13,15,16,18,20,21,25,27,30,36,49,60,64,81,100,210\}$, $2\le|A|\le60$, $0<|B|\le400$, both signs;
+all starts $|n|\le301$. Cycles found: $345$ coprime, $268$ shared, $66$ blocked, plus $487$ resonant. Every
+relation of Theorems~\ref{thm:cyc}--\ref{thm:length} and Propositions~\ref{prop:window}--\ref{prop:rel} held.
+\item Exhaustive ``if and only if'' test: $600$ pure systems, every word with $t\le5$, $K\le8$:
+$1{,}196{,}237$ words, $960$ cycles; prediction equal to direct simulation in every case, for all three branches
+and for $K=0$.
+\item Long words: $40{,}000$ random words with $t\le14$, $K\le4t$, $|A|\le200$, $B$ a multiple of the supports:
+$27{,}234$ real cycles, no mismatch.
+\item $A=\pm1$: $3{,}689{,}280$ words, $7{,}402$ cycles, no mismatch.
+\item Invariance of $\hat\beta_{\mathrm{free}}$: $596{,}398$ words, no change under rotation. Length law: $71$
+cycles in the systems where it applies, all obey it. Ray rule: $126{,}924$ cases, no failure.
+\end{enumerate}
+\end{observation}
+
+\section{Comparison with the binary family}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\toprule
+relation & $h=2$, $a,b$ odd & $a=hA$, $b=hB$, coprime branch\\
+\midrule
+letters & $q_i\ge1$ & $e_i\ge0$ (zeros allowed)\\
+denominator & $D=2^{k}-a^{t}$ & $\Delta=h^{K}-A^{t}=D/h^{t}$\\
+root numerator & $\bar C$ odd, $\gcd(\bar C,a)=1$ & $\gcd(\hat C,A)=1$\\
+coprimality & $\gcd(D,2a)=1$ & $\gcd(\Delta,hA)=1$\\
+support & $\beta\mid b$, necklace invariant & $\hat\beta\mid B$, necklace invariant\\
+extra condition & none & $h\nmid B(1+\dots+A^{m-1})$, $m\le z+1$\\
+cycle elements & $\gcd(x,a)=1$ & $\gcd(n_i,A)=1$\\
+length law & none & $\frac{G_0}{\gcd(G_0,B)}\mid t$, $G_0=\gcd(h-1,A-1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Workflow for any divisor}
+\begin{enumerate}[nosep]
+\item Reduce: remove every prime $p\nmid h$ common to $a$ and $b$. Write $a=hA$, $b=hB$.
+\item Branch: blocked $\Rightarrow$ only $B/(1-A)$. Resonant sizes $|A|^{t}=h^{K}$ are treated apart.
+\item Filter sizes: $\frac{G_0}{\gcd(G_0,B)}\mid t$ and the window $A^{t}<h^{K}\le(A+B)^{t}$.
+\item For each necklace: coprime $\Rightarrow$ $\hat\beta\mid B$ and the zero-run condition; shared $\Rightarrow$
+every rotation.
+\end{enumerate}
+
+\section{What remains open}\label{sec:open}
+\begin{problem}[\textsc{Open}]
+A closed form for $v_p(\hat C)$, $p\mid\gcd(A,h)$, that would give a one-rotation test in the shared branch.
+\end{problem}
+\begin{problem}[\textsc{Open}]
+As in the binary case, the relations say which words can carry a cycle; they do not decide whether a given system
+has a word with $\hat\beta\mid B$ at a given length. For $B=\pm1$ this is $\hat C\equiv0\pmod{|\Delta|}$, the open
+core of the programme.
+\end{problem}
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described.
+
+\end{document}

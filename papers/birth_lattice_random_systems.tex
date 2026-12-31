@@ -1,0 +1,426 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\vtwo}{v_2}
+\newcommand{\Enat}{E_{\mathrm{nat}}}
+\newcommand{\Llat}{L_{\mathrm{lat}}}
+
+\title{The Birth Lattice of Native Cycles:\\
+Seven Hundred Random Systems $an+b$, Sorted and Tested}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We drew systems $an+b$ at random inside the No-MM framework ($h=2$, $a,b$ odd, $\gcd(a,b)=1$),
+with a fixed seed and a sampling rule recorded before the draw. For each system we enumerated every
+cyclic word of layer $L\le 30$ and computed its support exactly. Native cycles (support $b$) were kept
+apart from inherited ones (support a proper divisor of $b$). We then sorted the systems by every natural
+candidate quantity in search of a hidden pattern. The quantities that depend on $a$ alone ($a/h^2$,
+the entropy deficit, the band centre) can only regroup seven values of $a$, and the size of $b$ sorts
+nothing. The pattern is arithmetic. We prove that a native cycle of $an+b$ with $t$ odd steps and $k$
+divisions requires $b\mid 2^k-a^t$. So native cycles can be born only on a lattice $\Lambda_b$ in the
+$(t,k)$ plane, whose index is the order of the subgroup $\langle 2,a\rangle$ of $(\mathbb Z/b\mathbb Z)^*$.
+A count restricted to this lattice, $\Enat$, was formulated on a first draw of $100$ systems, confirmed
+on an independent second draw, then frozen and tested on $500$ new systems. All six frozen predictions
+held. Among systems with $\Enat<0.1$, $342$ of $343$ have no native cycle with $L\le30$; among systems
+with $\Enat>1$, $68$ of $75$ have one. For $b=1$ the lattice is the whole plane, so the pattern
+separates children from one another but gives no obstruction for the root $3n+1$. This is what the
+inheritance test requires.
+\end{abstract}
+
+\noindent\textbf{Keywords:} generalized Collatz maps; native cycles; support; birth lattice;
+multiplicative order; pre-registered prediction; inheritance.
+
+\noindent\textbf{Status convention.} Every statement is labelled \textsc{Proved} (with proof here),
+\textsc{Known} (proved in the cited literature or the author's earlier work), \textsc{Computed}
+(complete within a stated range), \textsc{Search} (orbit search, not complete), \textsc{Heuristic}
+(probabilistic, not a proof) or \textsc{Open}. A heuristic formula chosen after seeing data is marked
+\textsc{Post hoc} until it has been tested on data it was not built from.
+
+\section{Introduction}
+
+The author's earlier papers studied single roots: $3n+1$ \cite{Author3n1}, $5n+1$ \cite{Author5n1} and,
+blind, $13n+1$ \cite{Author13n1}. Each paper fixed $a$ and looked at the children $an+c$ through the
+inheritance test. This paper reverses the view. We sample many systems at random, with $a$ and $b$ both
+varying, sort them by every quantity the eight-step method produces, and ask whether some ordering
+exposes a regularity that single-system studies hide.
+
+The protocol was:
+\begin{enumerate}[nosep]
+\item fix the sampling rule and the seed, and write predictions from the equations, before drawing;
+\item draw $100$ systems, compute, sort and look for a pattern;
+\item test any pattern on an independent draw of $100$ systems;
+\item freeze the resulting rule and its predictions in writing, then test them on $500$ new systems.
+\end{enumerate}
+
+\section{Setting}\label{sec:setup}
+
+On odd integers (positive and negative) we use the accelerated map
+$T(x)=(ax+b)/2^{q}$, $q=\vtwo(ax+b)\ge1$, with $a,b$ odd and $\gcd(a,b)=1$. A word $Q=(q_1,\dots,q_t)$ has
+$k=q_1+\dots+q_t$ divisions and layer $L=t+k$. With $d_0=0$, $d_j=q_1+\dots+q_j$,
+\[
+C=\sum_{j=0}^{t-1}a^{\,t-1-j}2^{d_j},\qquad D=2^k-a^t,\qquad \beta=\frac{|D|}{\gcd(|D|,C)} .
+\]
+The grade $m$ of a cyclic word is the number of letters $q_i\ge2$; $\mu$ is the mean of
+$\vtwo((a-2)x+b)$ over the elements of a cycle (the mean run length of the block law,
+\cite[Thm.~5.1]{Author5n1}).
+
+\begin{proposition}[Cycle equation, \textsc{Known}]\label{prop:cycle}
+A primitive periodic word $Q$ is the word of a cycle of $an+b$ if and only if $\beta(Q)\mid b$; the
+cycle passes through $x_0=bC/D$, positive when $D>0$ and negative when $D<0$.
+\end{proposition}
+
+\begin{definition}[Native and inherited]
+A cycle of $an+b$ whose word has $\beta=b$ is \emph{native}. A cycle with $\beta\mid b$, $\beta<b$, is
+\emph{inherited}: it is the native cycle of the child $an+\beta$, multiplied by $b/\beta$. For $b=1$ every
+cycle is native, and the system is its own root.
+\end{definition}
+
+\begin{lemma}[Support is rotation invariant, \textsc{Proved}]\label{lem:rot}
+All rotations of a primitive word have the same support.
+\end{lemma}
+
+\begin{proof}
+If $x_0=bC/D$ in lowest terms has denominator $\beta$, then $x_1=(ax_0+b)/2^{q_1}$ has the same
+denominator, since $a$ and $2$ are invertible modulo $\beta$ (because $\beta\mid D=2^k-a^t$).
+\end{proof}
+
+\section{Protocol}\label{sec:protocol}
+
+\paragraph{Sampling rule (fixed before drawing).} $a$ uniform on $\{3,5,7,9,11,13,15\}$; $b$ uniform on
+the odd integers $1,\dots,999$; a pair is rejected if $\gcd(a,b)>1$ or if it was already drawn; stop at
+the required number of distinct pairs. Generator: \texttt{numpy.random.default\_rng(seed)}, one call
+\texttt{choice} for $a$ and $b=2\cdot\texttt{integers}(0,500)+1$ per draw.
+
+\begin{center}
+\begin{tabular}{lccl}
+\toprule
+draw & seed & systems & role\\
+\midrule
+1 & 20261224 & 100 & exploration\\
+2 & 20261225 & 100 & replication of what draw 1 suggested\\
+3 & 20261226 & 500 & test of frozen predictions\\
+\bottomrule
+\end{tabular}
+\end{center}
+The three draws are independent; $37$ pairs of draw 3 also occur in draws 1--2.
+
+\paragraph{Computation per system.}
+\begin{enumerate}[nosep]
+\item \emph{Exact census.} For each $a$, every composition with $L\le30$ ($1{,}346{,}268$ words per $a$)
+was generated with $C$ built letter by letter and $\beta$ computed with exact integers. Primitive
+(Lyndon) words with $\beta\le999$ were stored. By Proposition~\ref{prop:cycle} the cycles of $an+b$
+with $L\le30$ are exactly the stored words with $\beta\mid b$. This list is complete (\textsc{Computed}).
+\item \emph{Orbit search.} Every odd start with $|x|\le1001$ was followed until it repeated, passed
+$2^{64}$ in absolute value, or took $3000$ steps (\textsc{Search}; finds longer cycles but is not
+complete).
+\item \emph{Quantities.} $a/h^2$; $\kappa_0=\log_2a$; the entropy deficit
+$\delta=1-h(\kappa_0)/\kappa_0$ with $h(\kappa)=\kappa\log_2\kappa-(\kappa-1)\log_2(\kappa-1)$; the band
+centre $\kappa_0(1+\kappa_0)/(\kappa_0-1)$; $b$; the number of divisors of $b$; $\mu$; the native and
+total cycle counts; and the arithmetic quantities of Section~\ref{sec:lattice}.
+\end{enumerate}
+The census was checked against known cycles: it returns $1,-1,-5,-17$ for $3n+1$ and $1,13,17,-1$ for
+$5n+1$.
+
+\section{Predictions written before the first draw}\label{sec:pred}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright}p{0.6cm}>{\raggedright\arraybackslash}p{13.6cm}}
+\toprule
+& Prediction (as written)\\
+\midrule
+P1 & $a/h^2$, $\kappa_0$, $\delta$, band centre and drift depend on $a$ only and cannot sort within a group;
+$\delta$ is not monotone in $a$ (minimum at $a=4$), ordering $5<3<7<9<\dots$\\
+P2 & Every support is odd and coprime to $a$ ($\beta\mid 2^k-a^t$)\\
+P3 & Native fixed point iff $b=|2^q-a|$ for some $q$\\
+P4 & Total cycles of $an+b$ $=\sum_{d\mid b}$ native cycles of $an+d$\\
+P5 & Counts grow with $b$ and fall with $\delta$; $a=3,5$ richest\\
+P6 & $a=3$ behaves differently; most systems with $a\ge9$ have no native cycle\\
+P7 & $\mu<2$ for native cycles, falling with $a$\\
+P8 & A heuristic count $E=\sum\binom{k-1}{t-1}t^{-1}\min(1,b/|D|)$ beats every single key\\
+\bottomrule
+\end{tabular}
+\end{center}
+One number written with P1 was wrong: $\delta$ at $a=7$ is $0.0605$, not $0.0517$. The order it
+supported is right.
+
+\section{The first draw}\label{sec:draw1}
+
+\begin{observation}[Draw 1, \textsc{Computed} for $L\le30$]\label{obs:d1}
+The $100$ systems have $470$ cycles with $L\le30$, $61$ of them native. $74$ systems have no native
+cycle with $L\le30$; $11$ have no cycle at all, census and search together. By $a$:
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\toprule
+$a$ & systems & $\delta$ & native, $L\le30$ & systems with one & native incl.\ search & all, $L\le30$\\
+\midrule
+3 & 12 & 0.0500 & 20 & 6 & 49 & 81\\
+5 & 16 & 0.0139 & 17 & 5 & 33 & 155\\
+7 & 17 & 0.0605 & 7 & 4 & 9 & 97\\
+9 & 11 & 0.1006 & 7 & 4 & 8 & 33\\
+11 & 14 & 0.1325 & 2 & 2 & 3 & 32\\
+13 & 23 & 0.1582 & 7 & 4 & 7 & 60\\
+15 & 7 & 0.1794 & 1 & 1 & 1 & 12\\
+\bottomrule
+\end{tabular}
+\end{center}
+The mean $\mu$ of native cycles is $1.87,1.68,1.40,1.23,1.68,1.15,1.00$ for $a=3,\dots,15$ (the value at
+$a=11$ rests on $3$ cycles).
+\end{observation}
+
+P2 holds as a theorem. P3 held in $100$ of $100$ systems. P4 held exactly for $L\le30$ in $100$ of $100$;
+with search-found cycles added it failed in $9$ systems, only because the search is incomplete.
+
+\paragraph{Sorting.} Table~\ref{tab:rank} gives the Spearman rank correlation of each key with the native
+count and with the total count, for all three draws. In draw 1 the pre-registered $E$ of P8 reached only
+$0.18$ against the native count: P8 failed in the form written. The keys that depend on $a$ alone sort the
+\emph{total} count (more cycles for small $a$) but barely the native count, and the size of $b$ sorts
+neither.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{native cycles, $L\le30$} & \multicolumn{3}{c}{all cycles, $L\le30$}\\
+key & draw 1 & draw 2 & draw 3 & draw 1 & draw 2 & draw 3\\
+\midrule
+$a$ ($=4\cdot a/h^2$) & $-0.24$ & $-0.28$ & $-0.14$ & $-0.59$ & $-0.64$ & $-0.62$\\
+$\delta$ & $-0.21$ & $-0.25$ & $-0.15$ & $-0.61$ & $-0.65$ & $-0.62$\\
+band centre & $0.02$ & $0.04$ & $-0.07$ & $-0.30$ & $-0.29$ & $-0.23$\\
+$b$ & $-0.38$ & $-0.28$ & $-0.29$ & $0.11$ & $-0.04$ & $0.03$\\
+divisors of $b$ & $-0.10$ & $-0.01$ & $0.05$ & $0.48$ & $0.52$ & $0.50$\\
+$|\langle2,a\rangle\bmod b|$ & $-0.56$ & $-0.40$ & $-0.39$ & $-0.15$ & $-0.29$ & $-0.17$\\
+$\Enat$ (Def.~\ref{def:enat}) & $\mathbf{0.77}$ & $\mathbf{0.74}$ & $\mathbf{0.67}$ & $0.35$ & $0.36$ & $0.28$\\
+$E_{\mathrm{all}}$ (Def.~\ref{def:enat}) & $0.36$ & $0.43$ & $0.35$ & $\mathbf{0.975}$ & $\mathbf{0.964}$ & $\mathbf{0.964}$\\
+\bottomrule
+\end{tabular}
+\caption{Spearman rank correlation of each sort key with the cycle counts. Draw 1 suggested the last
+three rows; draw 2 replicated them; draw 3 tested them with the rule frozen.}
+\label{tab:rank}
+\end{table}
+
+The best single key in draw 1 was the size of the subgroup generated by $2$ and $a$ modulo $b$. That
+points to the arithmetic of $b$, not its size.
+
+\section{The birth lattice}\label{sec:lattice}
+
+\begin{theorem}[Birth lattice, \textsc{Proved}]\label{thm:lattice}
+If $an+b$ has a native cycle with $t$ odd steps and $k$ divisions, then $b\mid 2^k-a^t$. Equivalently,
+$(t,k)$ lies in
+\[
+\Lambda_b=\{(t,k)\in\mathbb Z^2:\ 2^k\equiv a^t\pmod b\}.
+\]
+\end{theorem}
+
+\begin{proof}
+Native means $\beta=b$, and $\beta=|D|/\gcd(|D|,C)$ divides $D=2^k-a^t$.
+\end{proof}
+
+\begin{proposition}[Structure of $\Lambda_b$, \textsc{Proved}]\label{prop:index}
+Let $G_b=\langle 2,a\rangle\subseteq(\mathbb Z/b\mathbb Z)^*$. Then $\Lambda_b$ is a subgroup of
+$\mathbb Z^2$ of index $|G_b|$. In particular $\Lambda_1=\mathbb Z^2$.
+\end{proposition}
+
+\begin{proof}
+$\gcd(a,b)=1$ and $b$ is odd, so $2$ and $a$ are units modulo $b$. The map
+$\phi(t,k)=2^k a^{-t}$ is a homomorphism from $\mathbb Z^2$ onto $G_b$, and $\Lambda_b=\ker\phi$. So
+$\mathbb Z^2/\Lambda_b\cong G_b$.
+\end{proof}
+
+\begin{definition}\label{def:llat}
+The \emph{lattice minimum} $\Llat(a,b)$ is the least $t+k$ with $t,k\ge1$ and $(t,k)\in\Lambda_b$.
+\end{definition}
+
+\begin{corollary}[\textsc{Proved}]\label{cor:llat}
+Every native cycle of $an+b$ has layer $L\ge\Llat(a,b)$. If $\Llat>30$ then $an+b$ has no native cycle
+with $L\le30$.
+\end{corollary}
+
+So the size of $b$ is the wrong variable. What controls where native cycles may be born is how $2$ and
+$a$ generate a subgroup modulo $b$. A large $G_b$ makes $\Lambda_b$ sparse and pushes $\Llat$ up.
+
+\begin{remark}[Fixed points and exact differences]
+For $t=1$, Theorem~\ref{thm:lattice} with $|D|=b$ is prediction P3. More generally, if
+$|2^k-a^t|=b$ for a pair with a primitive word $Q$ with $\gcd(C(Q),b)=1$, then $Q$ is a native cycle.
+In draws 1--2, $17$ systems have such an exact pair with $L\le30$, and all but one have a native
+cycle. The exception, $7n+335$ (drawn twice), has only the pair $(3,3)$, which carries only the word
+$(1,1,1)$, a rumination of $(1)$; it has no primitive word.
+\end{remark}
+
+\begin{definition}[Lattice count, \textsc{Heuristic}]\label{def:enat}
+\[
+\Enat(a,b)=\sum_{\substack{(t,k)\in\Lambda_b\\ t+k\le30}}\binom{k-1}{t-1}\frac1t\cdot\frac{b}{|D|},
+\qquad
+E_{\mathrm{all}}(a,b)=\sum_{t+k\le30}\binom{k-1}{t-1}\frac1t\cdot\frac{\gcd(|D|,b)}{|D|}.
+\]
+\end{definition}
+The factor $\binom{k-1}{t-1}/t$ counts cyclic words of the pair. On a lattice pair, a word is native
+when $|D|/b$ divides $C$, which has chance about $b/|D|$ if $C$ behaves like a random residue modulo
+$|D|$. For any pair, $\beta\mid b$ means $|D|/\gcd(|D|,b)$ divides $C$, with chance about
+$\gcd(|D|,b)/|D|$. Both formulas were chosen after draw 1 (\textsc{Post hoc}).
+
+\begin{observation}[Draws 1 and 2, \textsc{Computed}]\label{obs:d12}
+In draws 1 and 2 together ($200$ systems):
+\begin{enumerate}[nosep]
+\item no native cycle violates Theorem~\ref{thm:lattice}, and the first native layer is never below
+$\Llat$; it equals $\Llat$ in $31$ of the $76$ systems that have a native cycle (census or search). For
+example $3n+703$ has $\Llat=54$ and its first native cycle is at $L=54$;
+\item by $\Llat$: $18$ of $36$ systems with $\Llat\le10$ have a native cycle with $L\le30$, $27$ of $70$
+with $10<\Llat\le20$, $3$ of $39$ with $20<\Llat\le30$, and $0$ of $55$ with $\Llat>30$ (as
+Corollary~\ref{cor:llat} requires);
+\item by $\Enat$:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+$\Enat$ & systems & with a native cycle, $L\le30$\\
+\midrule
+$<0.1$ & 127 & 0\\
+$0.1$--$0.5$ & 22 & 3\\
+$0.5$--$1$ & 10 & 6\\
+$>1$ & 41 & 39\\
+\bottomrule
+\end{tabular}
+\end{center}
+\item over the $124$ native cycles with $L\le30$, $|D|=b$ in $34$; the next most common ratios $|D|/b$
+are $5$ ($13$ cycles), $7$ and $111$ ($9$ each), $11$ and $23$ ($7$ each), with a tail up to $29179$.
+\end{enumerate}
+\end{observation}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/native_vs_Enat.png}
+\caption{Native cycles with $L\le30$ against $\Enat$ for draws 1 and 2 ($200$ systems). Values of
+$\Enat$ at or below $0.001$, including $0$, are drawn at the left edge with a small spread; points with
+no native cycle are spread slightly in height. The dotted line marks $\Enat=1$.}
+\label{fig:enat}
+\end{figure}
+
+\section{The frozen test: 500 systems}\label{sec:500}
+
+Before draw 3 the rule of Definition~\ref{def:enat} and six predictions were written to a separate file
+and not changed afterwards:
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright}p{0.6cm}>{\raggedright}p{6.4cm}>{\raggedright}p{5.4cm}>{\raggedright\arraybackslash}p{1.4cm}}
+\toprule
+& Frozen prediction & Result (draw 3) & Verdict\\
+\midrule
+Q1 & every native has $b\mid D$; first native $\ge\Llat$ & $0$ violations ($605$ natives, $160$ systems) & match\\
+Q2 & $\Llat>30\Rightarrow$ no native with $L\le30$ & $136$ systems, $0$ with one & match\\
+Q3 & $\Enat<0.1\Rightarrow$ no native, in $\ge97\%$ & $342$ of $343$ & match\\
+Q4 & $\Enat>1\Rightarrow$ a native, in $\ge90\%$ & $68$ of $75$ & match\\
+Q5 & $\rho(\Enat,\text{native})\in[0.65,0.85]$; $\rho(E_{\mathrm{all}},\text{all})>0.95$ & $0.673$; $0.964$ & match\\
+Q6 & $|\rho|<0.4$ for $a$, $\delta$, band centre, $b$ & $0.14$, $0.15$, $0.07$, $0.29$ & match\\
+\bottomrule
+\end{tabular}
+\end{center}
+Q1 and Q2 are theorems and serve as a check of the code. Q3--Q6 are the real test.
+
+\begin{observation}[Draw 3, \textsc{Computed} for $L\le30$]\label{obs:d3}
+The $500$ systems have $a=3,5,\dots,15$ in $54,82,75,61,99,90,39$ cases and $605$ native cycles in all
+($397$ with $L\le30$).
+\begin{enumerate}[nosep]
+\item The single exception to Q3 is $13n+223$: $\Enat=0.034$, yet it has a native cycle at $L=22$ with
+word $(1,1,3,2,5,4)$, $t=6$, $k=16$ and $D=-21351\,b$. A ratio $|D|/b$ that large carries a chance of
+about $1/21351$ per word; the cycle is a genuine rare event, not a failure of the lattice.
+\item The seven misses of Q4 all have $\Enat$ between $1.03$ and $1.59$, just above the threshold.
+\item In the band $0.1\le\Enat\le1$, $21$ of $82$ systems have a native cycle.
+\item The first native layer equals $\Llat$ in $63$ of the $160$ systems with a native cycle.
+\item The divisor identity P4 holds for $L\le30$ in $500$ of $500$ systems.
+\end{enumerate}
+\end{observation}
+
+\section{Predictions against results}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright}p{0.6cm}>{\raggedright}p{9.6cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+& Found & Verdict\\
+\midrule
+P1 & $a$-only keys regroup seven values; band centre near $0$ against native count & match\\
+P2 & theorem & match\\
+P3 & $100$ of $100$ & match\\
+P4 & exact for $L\le30$ in $600$ of $600$ systems checked (draws 1 and 3) & match\\
+P5 & counts fall with $a$; do not grow with $b$ ($\rho$ between $-0.38$ and $0.11$) & partial: $b$ part fails\\
+P6 & $42$ of $55$ systems with $a\ge9$ have no native; $29$ of $49$ native cycles of $a=3$ lie beyond $L=30$ & match\\
+P7 & $\mu$ falls with $a$ except $a=11$ ($3$ cycles) & match\\
+P8 & pre-registered $E$: $0.18$; replaced by $\Enat$, which then held blind & fails as written\\
+Q1--Q6 & see Section~\ref{sec:500} & all match\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{What the lattice says about the root $3n+1$}
+
+Theorem~\ref{thm:lattice} uses $b$, and Proposition~\ref{prop:index} gives $\Lambda_1=\mathbb Z^2$. So
+for a root there is no lattice constraint at all: every pair $(t,k)$ is admissible. The birth lattice
+explains why children of the same father differ from one another (each $b$ has its own lattice), but
+it says nothing about whether $3n+1$ has a cycle other than $1$. This is the inheritance test of
+\cite{Author3n1} seen from the other side. That test says an obstruction for the father must use $b=1$.
+The lattice is an obstruction for children that \emph{vanishes} at $b=1$. Any argument for the root has
+to come from the remaining condition $|D|\mid C$, which the lattice does not touch.
+
+The experiment also clarifies which variables matter. The entropy deficit and the regime $a$ against
+$h^2$ control how many cycles a family $an+c$ has in total (Table~\ref{tab:rank}, right half). Where
+the native ones of a given $c$ can appear is controlled by $\langle2,a\rangle\bmod c$.
+
+\section{Open problems}
+
+\begin{problem}
+Prove a quantitative form: the number of native words of $an+b$ on $\Lambda_b$ up to layer $L$ is
+$\Enat$ up to a bounded factor, or at least that it is $0$ with high frequency when $\Enat\to0$.
+\end{problem}
+\begin{problem}
+When $\Enat>1$, is the first native layer within a bounded distance of $\Llat$? It is equal in $31$ of
+$76$ (draws 1--2) and $63$ of $160$ (draw 3).
+\end{problem}
+\begin{problem}
+Extend the census beyond $L=30$ for $a=3$, where most native cycles of the sample are longer.
+\end{problem}
+
+\paragraph{Reproducibility.} Exact integer arithmetic (Python). Seeds, sampling rule and predictions are
+recorded in the files \texttt{00\_protocol\_and\_predictions.md} and \texttt{500\_preregistration.md},
+written before the corresponding draws; per-system tables for all three draws and the full cycle list of
+draw 1 accompany this paper.
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described.
+
+\begin{thebibliography}{9}
+\bibitem{Lagarias1985} J.~C.~Lagarias, The $3x+1$ problem and its generalizations,
+\emph{Amer. Math. Monthly} \textbf{92} (1985), 3--23.
+\bibitem{Author3n1} A.~A.~Abdalsahib, The escaping word of the root system $3n+1$: Mersenne blocks,
+birth windows and an entropy deficit, manuscript, December 2026.
+\bibitem{Author5n1} A.~A.~Abdalsahib, An eight-step method for root systems $an+b$, calibrated on the
+supercritical root $5n+1$, manuscript, December 2026.
+\bibitem{Author13n1} A.~A.~Abdalsahib, Predicting before computing: the eight-step method applied blind
+to the root system $13n+1$, manuscript, December 2026.
+\end{thebibliography}
+
+\end{document}

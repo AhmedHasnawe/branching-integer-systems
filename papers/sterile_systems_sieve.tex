@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Totally Sterile Systems $an+b$:\\
+The Support Sieve of the Root and the Exact Cause of Fertility}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A system $an+b$ (odd $a\ge 3$, odd $b$) acting on odd integers by $n\mapsto (an+b)/2^{\,v_2(an+b)}$ is
+\emph{totally sterile} on a sign if it has no cycle of that sign at all, native or inherited.
+Most systems are sterile, and we ask what exactly separates them from the fertile ones. We prove that the
+answer is a single divisibility condition that belongs to the root multiplier $a$ alone. For a word $w$ with
+denominator $D=2^k-a^t$ and numerator $C$ (which does not contain $b$), let the support be
+$\beta(w)=|D|/\gcd(|D|,C)$. Then $an+b$ has a cycle following $w$ if and only if $\beta(w)\mid b$, and the cycle
+is native if and only if $\beta(w)=b$. Hence $an+b$ is totally sterile on a sign exactly when no divisor of $b$ is
+a support of a word of the root $a$: the minimal supports act as the primes of a sieve, and the sterile values of
+$b$ are those that pass through it. The smallest generators of the sieve are the numbers $|2^k-a|$.
+On the complete census of $20{,}268$ system--sign cases ($a=17,\dots,65$, $b\le 999$, layers $L\le 300$) every one
+of the $5{,}010$ native cycles has support exactly $b$; $595$ cases are natively fertile, $4{,}908$ are fertile
+only through a smaller support dividing $b$, and $14{,}765$ are totally sterile. A deep search confirms the prediction: $180$ predicted-sterile systems have no cycle up to $L=3000$, $57$ of them (including $45$ roots $an+1$) up to $L=10{,}000$, while $100$ fertile controls keep their cycles. Of the $397$ generators,
+$206$ are exactly $|2^k-a|$. We separate what is proved, what is computed, and what remains open: proving that a
+given $b$ avoids the sieve at every length is the same as proving that $an+b$ has no cycle.
+\end{abstract}
+
+\noindent\textbf{Keywords:} generalized Collatz maps; $an+b$; cycles; sterility; support of a word; sieve.
+
+\noindent\textbf{Status convention.} Every statement is labelled \textsc{Proved} (with proof here),
+\textsc{Known} (proved in the cited literature; not claimed as new), \textsc{Computed} (complete within a
+stated range) or \textsc{Open}.
+
+\section{Introduction}
+In earlier parts of this archive the systems $an+b$ were sorted into fertile systems, which have cycles, and
+sterile ones, which have none. A counting law predicted that sterility is the usual case: in the census of
+$11{,}283$ new systems, $19{,}601$ system--sign cases had an expected count below $0.05$, and only $17$ of them had
+a native cycle. The question raised here is the converse one: \emph{if we knew the exact cause of total
+sterility, fertility would be the absence of that cause.} We show that such a cause exists, that it is exact
+(not statistical), and that it lives entirely in the root multiplier $a$, in agreement with the principle of this
+programme that children inherit their properties from the root generator.
+
+\section{Setting}\label{sec:setting}
+Let $a,b$ be odd, $a\ge 3$, and $T(n)=(an+b)/2^{v_2(an+b)}$ on odd integers.
+A \emph{word} is $w=(q_0,\dots,q_{t-1})$ with $q_i\ge 1$; put $k=\sum q_i$, $L=t+k$, $d_0=0$,
+$d_j=q_0+\dots+q_{j-1}$, and
+\[
+ D(w)=2^k-a^t,\qquad C(w)=\sum_{i=0}^{t-1}a^{t-1-i}\,2^{d_i}.
+\]
+$C(w)$ is odd (its $i=0$ term is $a^{t-1}$ and every other term is even) and does not depend on $b$.
+The sign of a word is the sign of $D(w)$.
+
+\begin{definition}
+The \emph{support} of $w$ is $\beta(w)=|D(w)|/\gcd(|D(w)|,C(w))$. For a sign $s\in\{+,-\}$ let
+$S_a^{s}$ be the set of supports of all words of sign $s$. A cycle of $an+b$ is \emph{native} if its elements are
+coprime to $b$, and \emph{inherited} otherwise.
+\end{definition}
+
+Since $D\equiv 2^k\pmod a$ and $D$ is odd, every support is coprime to $2a$.
+
+\section{The fertility criterion}\label{sec:criterion}
+
+\begin{lemma}[\textsc{Proved}; rotation identity]\label{lem:rot}
+Let $w_1=(q_1,\dots,q_{t-1},q_0)$ be the rotation of $w$. Then $D(w_1)=D(w)$ and
+$a\,C(w)+D(w)=2^{q_0}\,C(w_1)$.
+\end{lemma}
+\begin{proof}
+$aC(w)=a^t+\sum_{i\ge 1}a^{t-i}2^{d_i}$, so $aC(w)+D(w)=\sum_{i\ge1}a^{t-i}2^{d_i}+2^k$.
+Every exponent here is at least $d_1=q_0$; dividing by $2^{q_0}$ gives
+$\sum_{j=0}^{t-2}a^{t-1-j}2^{d_{j+1}-q_0}+a^0\,2^{k-q_0}$, which is $C(w_1)$, because the partial sums of $w_1$
+are $d_{j+1}-q_0$ for $j\le t-2$ and $k-q_0$ for the last letter.
+\end{proof}
+
+\begin{theorem}[\textsc{Proved}; fertility criterion]\label{thm:main}
+Let $w$ be a word with $D(w)\neq 0$, and $n=b\,C(w)/D(w)$.
+\begin{enumerate}[label=(\roman*)]
+\item $an+b$ has a cycle following $w$ if and only if $\beta(w)\mid b$; the cycle then starts at $n$.
+\item That cycle is native if and only if $\beta(w)=b$.
+\item $an+b$ is totally sterile on sign $s$ if and only if no element of $S_a^{s}$ divides $b$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Every cycle following $w$ satisfies the cycle equation $n\,D=b\,C$, so it can only start at $n=bC/D$.
+
+(i) Write $g=\gcd(|D|,C)$. Then $n=\pm (C/g)\,(b/\beta)$ with $\gcd(C/g,\beta)=1$, so $n$ is an integer if and only if
+$\beta\mid b$. Conversely, let $n$ be an integer. By Lemma~\ref{lem:rot},
+\[
+ a n+b=\frac{b\,(aC+D)}{D}=2^{q_0}\cdot\frac{b\,C(w_1)}{D}.
+\]
+The number $n_1=b\,C(w_1)/D$ is a rational with odd denominator and also equals the integer $an+b$ divided by a
+power of two; hence $n_1$ is an integer, and it is odd because $b$, $C(w_1)$ and $D$ are odd. Therefore
+$v_2(an+b)=q_0$ exactly and $T(n)=n_1$. The same argument applied to $w_1,w_2,\dots$ shows that the orbit of $n$
+follows $w$ and returns to $n$ after $t$ odd steps.
+
+(ii) From $n=\pm(C/g)(b/\beta)$ and $\gcd(C/g,\beta)=1$: if $\beta=b$ then $\gcd(n,b)=\gcd(C/g,\beta)=1$; if
+$\beta<b$ then $b/\beta>1$ divides both $n$ and $b$. The same holds for every element of the cycle, since each is
+$bC(w_j)/D$ for a rotation $w_j$ and the support is the same for all rotations
+($C(w_{j+1})\equiv aC(w_j)2^{-q_j}\pmod{|D|}$ with $a,2$ invertible modulo $|D|$).
+
+(iii) is (i) taken over all words of sign $s$.
+\end{proof}
+
+\begin{corollary}[\textsc{Proved}]\label{cor}
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Native gate.} A native cycle on $w$ forces $b\mid D(w)$.
+\item \emph{Inheritance.} If $b'\mid b$ and $an+b'$ has a cycle $\{n_j\}$, then $\{(b/b')n_j\}$ is a cycle of $an+b$
+with the same word. Every cycle of $an+b$ arises this way from exactly one native cycle of some $an+b'$, $b'\mid b$,
+namely $b'=\beta(w)$.
+\item \emph{Sieve.} Let $G_a^{s}$ be the minimal elements of $S_a^{s}$ under divisibility. Then $an+b$ is fertile on
+sign $s$ if and only if some $g\in G_a^{s}$ divides $b$. The generators $G_a^s$ depend on $a$ only.
+\item \emph{First generators ($t=1$).} $C=1$, so $|2^k-a|\in S_a^{\operatorname{sign}(2^k-a)}$ for every $k\ge1$, and every
+$b$ divisible by $2^k-a$ has the fixed point $n=b/(2^k-a)$.
+\item \emph{Universal fertility.} $1\in S_a^{s}$ if and only if $an+1$ has a cycle of sign $s$; then every $an+b$ is
+fertile on that sign. This happens for $a=2^j-1$ (positive, $n=1$), $a=2^j+1$ (negative, $n=-1$), and for $a=3,5$
+on both signs ($3n+1$: $1$ and $-1$; $5n+1$: $1$ and $-1$). Hence no system $3n+b$ or $5n+b$ is ever sterile.
+\item \emph{Second generators ($t=2$).} The words are $(q,k-q)$, $1\le q\le k-1$, with $C=a+2^{q}$; their supports
+are $|2^k-a^2|/\gcd(|2^k-a^2|,a+2^q)$, an explicit finite list for each $k$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) $\beta\mid D$. (b) The first claim is $a(b/b')n+b=(b/b')(an+b')$; the second follows from Theorem~\ref{thm:main}(i),(ii)
+with $b'=\beta(w)$ and the cycle $n/(b/\beta)$ of $an+\beta$. (c) is Theorem~\ref{thm:main}(iii). (d) and (f) are direct
+computations of $C$. (e) is (b) with $b'=1$; for $a=2^j\mp1$ take $t=1$, $k=j$, $|D|=1$.
+\end{proof}
+
+\begin{remark}
+Example of (d): $2^5-17=15$, so every $17n+b$ with $15\mid b$ is positively fertile; for $b=45$ the fixed point is
+$n=3$, since $17\cdot 3+45=96=2^5\cdot 3$. The whole question ``why does $an+b$ have a cycle'' is thus reduced to
+``which odd numbers are supports of the root $a$'', a property of $a$ alone; $b$ only asks whether one of its
+divisors belongs to that set.
+\end{remark}
+
+\section{Test on the complete census}\label{sec:census}
+We reused the native-mode census of the hybrid explorer from the counting-law study: every odd $a$ from $17$ to $65$,
+every odd $b\le 999$ coprime to $a$, both signs, complete for $L\le 300$.
+
+\begin{observation}[\textsc{Computed}, $L\le 300$]\label{obs:census}
+\begin{enumerate}[label=(\arabic*)]
+\item All $5{,}010$ native cycles have support exactly $b$ (Theorem~\ref{thm:main}(ii)); $0$ violations.
+\item Every $|2^k-a|\le 999$ of each sign occurs as a native $b$ (Corollary~\ref{cor}(d)); $0$ missing.
+\item Of $20{,}268$ system--sign cases: $595$ are natively fertile, $4{,}908$ are fertile only by inheritance
+(a smaller support divides $b$), and $14{,}765$ are totally sterile. So $89\%$ of fertile cases are fertile
+because $b$ is a multiple of a generator.
+\item There are $397$ generators $\le 999$ in all. By the smallest word length $t$ that produces them:
+$t=1$: $206$; $t=2$: $113$; $t=3$: $36$; $t=4$: $25$; $t=5$: $10$; $t=6$: $3$; $t=7$: $1$; $t=8$: $3$.
+All $206$ generators with $t=1$ are exactly $|2^k-a|$.
+\item Universal fertility (Corollary~\ref{cor}(e)) is seen for $a=31,63$ (positive) and $a=17,33,65$ (negative):
+$G=\{1\}$ and no case is sterile.
+\end{enumerate}
+\end{observation}
+
+Table~\ref{tab:gen} lists the generators for a few multipliers; the full list is in
+the file \texttt{generators\_by\_system.csv} (folder \texttt{analyses/sterility}). Figure~\ref{fig:sieve} shows, for each $a$, the share of
+systems in each class.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rcrrrp{7.2cm}@{}}
+\toprule
+$a$ & sign & native & inherited only & sterile & generators $\le 999$ \\
+\midrule
+17 & $+$ & 19 & 47 & 405 & 15, 35, 47, 111, 145, 147, 223, 239, 637, 771, 783, 801, 831, 865\\
+17 & $-$ & 23 & 448 & 0 & 1\\
+19 & $+$ & 21 & 84 & 369 & 13, 29, 33, 43, 45, 89, 109, 151, 237, 241, 291, 381, \dots\\
+19 & $-$ & 23 & 246 & 205 & 3, 5, 11, 17, 47, 163, 233, 239, 283, 307, 353, 577, \dots\\
+29 & $+$ & 15 & 165 & 303 & 3, 35, 61, 217, 227, 827, 931, 995\\
+65 & $+$ & 5 & 5 & 360 & 63, 191, 391, 447, 959\\
+\bottomrule
+\end{tabular}
+\caption{Sieve generators (minimal supports) for selected multipliers, $L\le 300$, odd $b\le 999$ coprime to $a$.
+For $17^{+}$: $15=2^5-17$, $47=2^6-17$, $111=2^7-17$, $239=2^8-17$ come from $t=1$.}
+\label{tab:gen}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/sterility_sieve.png}
+\caption{Share of systems $an+b$ (odd $b\le 999$ coprime to $a$) with a native cycle (support $=b$), with a cycle
+only by inheritance (a smaller support divides $b$), and totally sterile, for positive (a) and negative (b) cycles.
+Census complete for $L\le 300$; $20{,}268$ system--sign cases in all.}
+\label{fig:sieve}
+\end{figure}
+
+The picture is that of a sieve. Small generators remove many values of $b$: for $a=29$ positive, the generator
+$3=2^5-29$ alone makes every $b$ divisible by $3$ fertile. Where $2^k$ falls far from $a$ (as for $65$ positive,
+smallest generator $63$), almost every $b$ passes the sieve and is sterile.
+
+\section{Deep confirmation with the cycle search}\label{sec:deep}
+The census of Section~\ref{sec:census} stops at $L=300$. To test the prediction far beyond it we ran the hybrid
+explorer \texttt{hyb.c} on single systems, searching \emph{all} cycles (native and inherited) by the minimum-bound
+method, which is exhaustive in the stated range of $L$ (every cycle is found once, at its smallest element).
+
+\textbf{Sample} (fixed before the runs). For each odd $a=17,\dots,65$ and each sign: the four smallest values of $b$
+that the sieve (built from $L\le 300$) declares totally sterile, the smallest natively fertile $b$ and the smallest
+$b$ fertile only by inheritance. This gives $180$ predicted-sterile and $100$ fertile control systems
+(fewer sterile ones where a sign has $G=\{1\}$). Among the sterile ones are the $45$ roots $an+1$ that the sieve
+declares sterile.
+
+\begin{observation}[\textsc{Computed}]\label{obs:deep}
+\begin{enumerate}[label=(\arabic*)]
+\item $L\le 3000$, all $280$ systems: every one of the $180$ predicted-sterile systems has no cycle at all, and
+every one of the $100$ controls has its cycles. All control cycles have $L\le 13$, so no new cycle appeared between
+$L=300$ and $L=3000$.
+\item $L\le 10{,}000$: $57$ distinct predicted-sterile systems, including all $45$ roots $an+1$ declared sterile
+($a=17,\dots,65$, the signs on which $1\notin S_a^s$), have no cycle at all; $9$ controls run to the same depth
+keep their cycles and gain none.
+\item No run left an unresolved walk (\texttt{over}$=0$ throughout), so each range is complete.
+\end{enumerate}
+\end{observation}
+
+Thus the sieve built at $L\le 300$ predicted sterility and fertility without a single error up to $L=3000$ on
+$280$ systems, and up to $L=10{,}000$ on $57$ sterile systems. The cost of the search grows quickly with $b$ (the
+minimum bound is proportional to $b$), which is why the deepest runs use small $b$. Run lists and outputs are in
+\texttt{analyses/sterility/deep}.
+
+\section{Why sterility is the usual case}\label{sec:count}
+A support $\beta\mid b$ at a pair $(t,k)$ needs $\beta\mid D$ and $C(w)\equiv 0\pmod{|D|/\beta}$: one residue class
+out of $|D|/\beta$, while the pair has only $\binom{k-1}{t-1}$ words. Near the line $k\approx t\log_2 a$ the
+number of words grows like $2^{kH(t/k)}$ with $H<1$ for $a\ge 5$, while $|D|$ grows like $2^k$ up to a factor that
+Baker's theorem on linear forms in logarithms keeps polynomial \cite{Baker1975} (\textsc{Known}).
+
+\begin{observation}[\textsc{Computed}]
+For $300<L\le 2000$ and $b$ up to $999$, the sum over all pairs of $\binom{k-1}{t-1}\cdot 999/|D|$ is
+$6.4\times10^{-13}$ ($a=17$, positive), $7.0\times10^{-13}$ ($17$, negative), $3.7\times10^{-14}$ ($19^{+}$),
+$3.3\times10^{-14}$ ($19^{-}$), $3.0\times10^{-20}$ ($33^{+}$), $7.0\times10^{-20}$ ($33^{-}$),
+$2.7\times10^{-25}$ ($65^{+}$) and $6.9\times10^{-26}$ ($65^{-}$); no single pair exceeds $2^{-42}$.
+\end{observation}
+
+This is a statement about counts: beyond $L=300$ the words of each pair are far fewer than the residues they would
+have to hit. It is \emph{not} a proof that no word hits the residue; turning it into one is the open step below.
+
+\section{Summary and open problems}
+The exact cause of total sterility is: \emph{no divisor of $b$ is a support $|2^k-a^t|/\gcd(2^k-a^t,C(w))$ of a word
+of the root $a$} (Theorem~\ref{thm:main}). Fertility is the opposite: $b$ is a multiple of such a support.
+The supports are generated by the root alone, and the simplest of them are the numbers $|2^k-a|$.
+
+\begin{problem}
+For a given $a$ and $b$, decide whether $b$ has a divisor in $S_a^{s}$ at \emph{all} lengths. This is equivalent to
+deciding whether $an+b$ has any cycle of sign $s$, so no finite computation settles it in general. For example,
+$1\notin S_{13}^{+}$ for $L\le 10{,}000$, and $1\notin S_{17}^{+}$ for $L\le 10{,}000$ (Section~\ref{sec:deep}).
+\end{problem}
+
+\begin{problem}
+Describe $S_a^{s}$ structurally beyond $t=1,2$: which odd numbers coprime to $a$ are supports? Is every odd
+number coprime to $2a$ a multiple of some support (which would mean no system is sterile at all lengths), or do
+sterile values of $b$ exist for every $a\ge 7$?
+\end{problem}
+
+\paragraph{Reproducibility.} Supports were computed with exact integer arithmetic in Python from the cycle words
+printed by the hybrid explorer (\texttt{analyses/hybrid\_explorer/hyb.c}, native mode, $L\le 300$). Script:
+\texttt{analyses/sterility/sterility.py}; report: \texttt{analyses/sterility/sterility\_cause.md}.
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described.
+
+\begin{thebibliography}{9}
+\bibitem{Baker1975} A.~Baker, \emph{Transcendental Number Theory}, Cambridge University Press, 1975.
+\end{thebibliography}
+
+\end{document}

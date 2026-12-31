@@ -1,0 +1,269 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\vtwo}{v_2}
+
+\title{A Pure Native Cycle Born Late:\\
+the System $7n+61$ and the Prime Children of $7n+1$ between $60$ and $100$}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For $a=7=2^3-1$ every system $7n+b$ inherits the cycle $n=b$ from the fixed point $1$ of its father
+$7n+1$, so a system with no inherited cycle does not exist. The closest one can come is a prime $b$,
+which inherits that cycle and nothing else. We survey the eight primes $b$ between $60$ and $100$ and
+analyse the richest of them with every tool of the programme. Exactly three of the eight have native
+cycles with $L\le3000$: $7n+79$ (three cycles at $L=9$, forced by $2^7-7^2=79$), $7n+89$ (one at
+$L=32$) and $7n+61$, whose single native cycle is Atomic and is born late, at $L=50$, with
+$13$ odd steps and $37$ divisions and minimum $41$. We prove that every native cycle of $7n+61$ has
+$k\equiv49t\pmod{60}$, hence $L\equiv0\pmod{10}$, and we show by an exhaustive search that $7n+61$ has
+no other cycle with $L\le4000$. The counting law predicts these births well: summed over the eight
+systems it expects $5.1$ native cycles and $5$ are found, and in each system with a birth, the birth
+falls at the pair that carries the largest expectation of that system ($0.142$ of the total $0.265$ for
+$7n+61$). A prime-by-prime count of the residue $0$ at the lattice pairs of $7n+61$ shows no bias either
+way (mean ratio $1.006$), and it gives a counterexample to a regularity suggested by our study of
+$7n+45$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} generalized Collatz maps; $7n+61$; native cycles; birth lattice; counting
+law; saw-knot; cutoff layer.
+
+\noindent\textbf{Status convention.} \textsc{Proved} (proof given here), \textsc{Known} (proved in the
+cited literature or in the author's earlier notes), \textsc{Computed} (complete within the stated range,
+exact integers), \textsc{Heuristic} (counting argument, not a proof), \textsc{Open}.
+Unlike \cite{Author13n1,Author7n45}, the system was chosen here \emph{after} a quick survey, so the
+statements about $7n+61$ itself are not blind predictions; only the depth tests (Section~\ref{sec:deep})
+were run after the counting law was written down.
+
+\section{No system $7n+b$ is free of inheritance}
+
+On odd integers let $T(x)=(7x+b)/2^{\vtwo(7x+b)}$, $b$ odd and prime to $7$. A cyclic word
+$Q=(q_0,\dots,q_{t-1})$ has $k=\sum q_i$, $L=t+k$, $D=2^k-7^t$,
+$C=\sum_{j}7^{t-1-j}2^{d_j}$ and support $\beta=|D|/\gcd(|D|,C)$; it is a cycle of $7n+b$ iff
+$\beta\mid b$, native iff $\beta=b$ \cite{Author7n45}.
+
+\begin{proposition}[\textsc{Proved}]
+For every odd $b$, $n=b$ is a fixed point of $7n+b$; it is the fixed point $1$ of $7n+1$ scaled by $b$.
+If $b$ is prime, the cycles of $7n+b$ are this one and the native cycles of $7n+b$, and nothing else.
+\end{proposition}
+\begin{proof}
+$7b+b=8b$, so $T(b)=b$. The divisors of a prime $b$ are $1$ and $b$; the only cycle of $7n+1$ with
+$L\le10{,}000$ is $1$ \cite{Author7n45}, and in general any cycle of $7n+1$ scaled by $b$ is the
+inherited part.
+\end{proof}
+
+The reason is that $7=2^3-1$ is a Mersenne number: $7\cdot1+1=2^3$. The same holds for every
+$a=2^r-1$. For $a$ not of this form (such as $5$, $9$, $11$) a prime $b$ can give a system with no
+inherited cycle at all.
+
+\section{Survey of the eight primes}
+
+\begin{observation}[\textsc{Computed}, $L\le3000$, both signs]\label{obs:survey}
+Native cycles of $7n+b$ for the primes $60<b<100$:
+\begin{center}\small
+\begin{tabular}{rrlrr}
+\toprule
+$b$ & native cycles & where & expected (counting law) & largest single pair\\
+\midrule
+61 & 1 & $41$, $(t,k)=(13,37)$, $L=50$, Atomic & 0.29 & $(13,37)$: 0.142\\
+67 & 0 & & 0.10 & $(13,35)^-$: 0.045\\
+71 & 0 & & 0.22 & $(2,12)$: 0.086\\
+73 & 0 & & 0.23 & $(8,24)$: 0.200\\
+79 & 3 & $9,11,15$ at $(2,7)$, $L=9$, Composite & 3.51 & $(2,7)$: 2.962\\
+83 & 0 & & 0.40 & $(1,8)$: 0.329\\
+89 & 1 & $31$ at $(8,24)$, $L=32$, Composite & 0.27 & $(8,24)$: 0.245\\
+97 & 0 & & 0.07 & $(14,41)$: 0.054\\
+\midrule
+all & 5 & & 5.08 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+No negative native cycle occurs. A minus sign marks a negative pair.
+\end{observation}
+
+The counting law is $\sum P(t,k)\,b/|D|\cdot(1-1/b)$ over pairs with $b\mid D$, where $P(t,k)$ is the
+number of primitive necklaces (the factor $1-1/b$ asks for $\beta=b$ exactly, the correction found in
+\cite{Author7n45}). It is a heuristic, but here it does more than give the right total: in all three
+systems with a birth, the birth sits at the single pair with the largest expected value
+(Figure~\ref{fig:main}). For $7n+79$ the case is trivial: $D(2,7)=128-49=79=b$, so every one of the three
+primitive words $(1,6),(2,5),(3,4)$ closes, and each is a native cycle. They are Composite: each splits
+into blocks of smaller support.
+
+\section{The birth lattice of $7n+61$}
+
+\begin{theorem}[\textsc{Proved}]\label{thm:lattice}
+$61\mid 2^k-7^t$ if and only if $k\equiv49t\pmod{60}$. Hence every native cycle of $7n+61$ has
+$L=t+k\equiv50t\pmod{60}$, in particular $L\equiv0\pmod{10}$.
+\end{theorem}
+\begin{proof}
+$2$ is a primitive root modulo $61$ (its order is $60$), and $2^{49}\equiv7\pmod{61}$. So
+$2^k\equiv7^t=2^{49t}$ iff $k\equiv49t\pmod{60}$. Then $L=t+k\equiv50t\pmod{60}$, a multiple of $10$.
+\end{proof}
+
+For each $t$ exactly one class of $k$ modulo $60$ is allowed. Since positive cycles need
+$k>t\log_27$, the first allowed positive pair for each $t$ is the least $k>t\log_27$ with
+$k\equiv49t\pmod{60}$; for $t=13$ this is $k=37$, just above $13\log_27=36.50$.
+
+\begin{proposition}[Fixed points, \textsc{Proved}]
+The only fixed point of $7n+61$ is $61$ (inherited).
+\end{proposition}
+\begin{proof}
+$x(2^q-7)=61$ needs $2^q-7\in\{\pm1,\pm61\}$; only $2^3-7=1$ works.
+\end{proof}
+
+\section{The native cycle and the search}\label{sec:deep}
+
+\begin{observation}[\textsc{Computed}]
+The cycles of $7n+61$ with $L\le4000$ (both signs) and with $L\le10{,}000$ (positive) are exactly
+$61$ (inherited, $L=4$) and the native cycle
+\[
+\begin{aligned}
+&41\to87\to335\to1203\to4241\to7437\to6515\to22833\\
+&\to39973\to4373\to1917\to1685\to741\to41
+\end{aligned}
+\]
+with word $(2,1,1,1,2,3,1,2,6,4,3,4,7)$ read from the minimum, $t=13$, $k=37$, $L=50$,
+\[
+D=2^{37}-7^{13}=40{,}549{,}943{,}065=5\cdot61\cdot132{,}950{,}633,\qquad C=27{,}254{,}879{,}765,\qquad
+\beta=61 .
+\]
+No negative cycle exists in the range.
+\end{observation}
+
+\paragraph{Checks.} Hybrid explorer \cite{AuthorHybrid} for the full range (positive $L\le4000$ in
+$42$\,s, negative in $17$\,s); necklace explorer, every primitive word with $L\le54$ (no minimum bound);
+effective-nuclei scanner, positive $L\le400$; the native minimum search \texttt{cyc.c}, $L\le1000$. All
+four give the same cycles.
+
+\paragraph{Structure.} Grade $m=9$ (nine letters $\ge2$), slope $\kappa=37/13=2.846$,
+$\varepsilon=k-t\log_27=0.504$ ($\varepsilon/t=0.039$). Block law: runs of the letter $1$ are read from
+$\vtwo(5x+61)$, around the $2$-adic point $x^*=-61/5$; it holds on the cycle, with mean run valuation
+$\mu=1.54$ (below the random value $2$, as for the cycles of $7n+45$ and $13n+c$). The cycle is Atomic:
+no rotation splits into two or more blocks of support below $61$. The smallest block supports are $1$
+(the letter $3$), $3$ (the letter $2$), $5$ (runs of $1$) and $9$ (the letter $4$), and no cut of the word
+into such blocks covers it. In the bundle's channels it is intermediate and in the all-above region
+$D\le bC_{\min}$. So it is a pure native cycle in the sense used in this project: not inherited, not a
+repetition and not glued from smaller cycles.
+
+\paragraph{Off the best approximations.} The cycles of $7n+45$ were all born at record pairs, where
+$|\varepsilon|$ is smaller than at every shorter pair \cite{Author7n45}. $(13,37)$ is not such a pair:
+$\varepsilon=0.504$, while $(11,31)$ already has $0.119$. The birth is forced off the records by the
+lattice: the allowed $k$ for $t=13$ is $37$, and among all allowed pairs $(13,37)$ carries the largest
+expected count of native cycles. The counting weight, not the closeness of $k/t$ to
+$\log_27$ alone, decides where a birth can happen.
+
+\section{The saw-knot wedge for $7n+61$}
+
+At $(13,37)$ there are $P=96{,}282{,}900$ primitive necklaces and the closure modulus is
+$M=D/61=664{,}753{,}165$. The expected number of native cycles there is
+$P/M\cdot(1-1/61)=0.142$; exactly one necklace reaches residue $0$ modulo $M$.
+
+\begin{observation}[Residue $0$ prime by prime, \textsc{Computed}]
+For all pairs with $61\mid D$ and $L\le90$ ($31$ pairs) and every prime $p\le40{,}000$ of $|D|/61$,
+all $\binom{k-1}{t-1}$ words were counted by $C\bmod p$. Over the $121$ cases with at least $5$ expected
+hits, the ratio (hits at $0$)/(words$/p$) has mean $1.006$, median $1.000$, minimum $0.35$, and is above
+$1$ in $42\%$ of cases. When no shorter pair has $p\mid D'$ ($17$ cases), the mean is $0.975$, the
+minimum $0.73$ and $47\%$ are above $1$.
+\end{observation}
+
+\begin{remark}
+In $7n+45$ the $41$ cases with no shorter pair all had ratio at least $1$, and we asked whether this is a
+rule \cite[Open problem 2]{Author7n45}. $7n+61$ answers no: $9$ of its $17$ such cases are below $1$.
+What both systems agree on is that residue $0$ is not avoided prime by prime. At $(13,37)$ itself the
+small prime $5$ of $M$ is hit at exactly the chance rate ($250{,}335{,}358$ words against
+$250{,}335{,}540$ expected); the large prime $132{,}950{,}633$ carries almost all of the condition.
+\end{remark}
+
+\section{Cutoff layer}
+
+\begin{observation}[\textsc{Computed}]
+Last native birth of $7n+61$: $L^*=50$. Nothing new for $50<L\le10{,}000$ (positive) and
+$L\le4000$ (negative).
+\end{observation}
+
+The counting law gives $0.012$ expected positive native cycles beyond $L=50$ and $0.002$ negative ones
+(\textsc{Heuristic}): after the single heavy pair $(13,37)$ the expectation of $7n+61$ is spent
+(Figure~\ref{fig:main}b). The earlier heavy pair $(4,16)$ at $L=20$ ($0.106$) stayed empty.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/7n61_fig.png}
+\caption{(a) Native cycles of $7n+b$, $b$ prime in $(60,100)$, both signs: expected by the counting law
+(open) and found with $L\le3000$ (filled). (b) $7n+61$: expected native cycles at each lattice pair
+($61\mid D$), by layer; filled: $D>0$, open squares: $D<0$. Only pairs with expectation at least
+$10^{-4}$ and $L\le200$ are drawn. The pair $(13,37)$ at $L=50$ carries the largest weight and holds the
+only native cycle.}
+\label{fig:main}
+\end{figure}
+
+\section{What this study adds}
+
+\begin{enumerate}[nosep]
+\item For $a=2^r-1$ no system escapes inheritance: $n=b$ is always a cycle. A prime $b$ is the purest
+case.
+\item The counting law, with the ``exactly $b$'' factor, predicted the total over eight systems ($5.08$
+expected, $5$ found) and, in each of the three systems with a birth, the pair where it happened.
+\item $7n+61$ has a pure (native, Atomic, primitive) cycle born at $L=50$, deeper than $L=42$ in $7n+5$
+(the cutoff census for $a=7$, $b\le599$, has deeper ones, such as $7n+433$ at $L=69$ and a negative cycle
+of $7n+85$ at $L=120$; it listed the layer $50$ of $7n+61$ but not its structure). Its lattice forces
+$L\equiv0\pmod{10}$.
+\item Residue $0$ is not avoided prime by prime, in this system as in $7n+45$; the apparent rule
+``ratio $\ge1$ without a shorter pair'' from $7n+45$ does not hold here.
+\end{enumerate}
+
+\section{Open problems}
+
+\begin{problem}
+Prove that $7n+61$ has no native cycle other than $41$ (computed: $L\le4000$, positive $L\le10{,}000$).
+\end{problem}
+\begin{problem}
+Explain why, in each system of the survey, the birth falls on the heaviest pair of the counting law,
+or find a system where it does not.
+\end{problem}
+\begin{problem}
+Repeat the survey for $a=5,9,11$ with prime $b$, where systems with no inherited cycle exist.
+\end{problem}
+
+\paragraph{Reproducibility.} Files in \texttt{analyses/7n+61/}: survey table, cycle table, features,
+residue-$0$ counts by prime, the counting-law script and \texttt{make\_figure.py}. Programs as in
+\cite{Author7n45}; all arithmetic is exact.
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described.
+
+\begin{thebibliography}{9}
+\bibitem{Author13n1} A.~A.~Abdalsahib, Predicting before computing: the eight-step method applied blind to
+$13n+1$, manuscript, December 2026.
+\bibitem{Author7n45} A.~A.~Abdalsahib, All tools on one new system: the composite child $7n+45$ and its six
+parents, manuscript, December 2026.
+\bibitem{AuthorHybrid} A.~A.~Abdalsahib, Hybrid cycle explorer (minimum bound and word tree), project
+notes, December 2026.
+\bibitem{AuthorMersenne} A.~A.~Abdalsahib, Mersenne systems and the saw-knot, manuscript, December 2026.
+\bibitem{Lagarias1990} J.~C.~Lagarias, The set of rational cycles for the $3x+1$ problem,
+\emph{Acta Arith.} \textbf{56} (1990), 33--53.
+\end{thebibliography}
+
+\end{document}

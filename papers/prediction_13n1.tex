@@ -1,0 +1,444 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\vtwo}{v_2}
+\newcommand{\kz}{\kappa_0}
+\newcommand{\lt}{\log_2 13}
+
+\title{Predicting Before Computing: the Eight-Step Method\\
+Applied Blind to the Root System $13n+1$}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The eight-step method for root systems $an+b$ was calibrated on $5n+1$, whose cycles were known in
+advance. Here we test it blind. We choose the root $13n+1$, which appears neither in the author's earlier
+work nor in the systems studied with the method, write down twelve predictions from the equations
+alone, and only then compute. The main prediction comes from the entropy deficit, which is
+$\delta(\log_2 13)=0.158$ bits per division (against $0.050$ for $3n+1$ and $0.014$ for $5n+1$): the
+expected number of cycle words is about $0.2$ positive and $0.3$ negative once fixed points are settled,
+so $13n+1$ should have no cycle at all. We prove that $13n+1$ has no fixed point and no grade-one
+cycle with run length $r\le 10^{30}$. We prove a bound on the minimum of a cycle in terms of
+$(t,k)$, and with it an exhaustive search shows that $13n+1$ has no cycle, positive or negative,
+with layer $L\le 10{,}000$. Of the twelve predictions, ten match, one matches partly and one cannot
+be tested; none fails. The partial miss is informative. The band centre $6.44$ is close to the
+observed $L/m$ of $119$ native cycles of the children $13n+c$, but the mean run valuation of these
+cycles is $\mu\approx1.19$, far below the random value $2$ (it was $1.65$ for $5n+c$). This suggests
+that cycles prefer short Mersenne blocks more strongly as $a$ grows.
+\end{abstract}
+
+\noindent\textbf{Keywords:} generalized Collatz maps; $13n+1$; cycles; blind prediction; entropy
+deficit; Mersenne blocks; inheritance.
+
+\noindent\textbf{Status convention.} Every statement is labelled \textsc{Proved} (with proof here),
+\textsc{Known} (proved in the cited literature or in the author's earlier work; not claimed as new),
+\textsc{Computed} (complete within a stated range), \textsc{Heuristic} (probabilistic, not a proof)
+or \textsc{Open}.
+
+\section{Introduction}
+
+A method that only recovers what was known when it was built has not yet been tested. The eight-step
+method \cite{Author5n1} was built on $3n+1$ \cite{Author3n1} and calibrated on $5n+1$, where the three
+positive cycles $1$, $13$, $17$ were known. This paper is the first blind test. The protocol was:
+\begin{enumerate}[nosep]
+\item choose a root $an+b$ with $b=1$ that was not studied before;
+\item apply the eight steps and write every prediction down, with numbers, before any orbit is
+followed or any word is enumerated;
+\item compute, and compare item by item.
+\end{enumerate}
+We chose $a=13$: it is prime, the system is far into the supercritical side ($13>h^2=4$), and its
+entropy deficit is large, so the method makes a sharp, falsifiable statement. The predictions were
+saved in a separate file before the computation started; they are reproduced in
+Table~\ref{tab:pred} exactly as written.
+
+\section{Setting}\label{sec:setup}
+
+We work on odd integers (positive and negative) with the accelerated map
+\[
+T(x)=\frac{13x+1}{2^{q}},\qquad q=\vtwo(13x+1)\ge 1 .
+\]
+The \emph{word} of an orbit is $Q=(q_1,q_2,\dots)$. For $t$ letters put $k=q_1+\dots+q_t$, $L=t+k$,
+$d_0=0$, $d_j=q_1+\dots+q_j$ and
+\[
+C=\sum_{j=0}^{t-1}13^{\,t-1-j}\,2^{d_j},\qquad D=2^k-13^t,\qquad \beta=\frac{|D|}{\gcd(|D|,C)} .
+\]
+The \emph{grade} $m$ of a cyclic word is the number of letters $q_i\ge2$, and $\kappa=k/t$ is its slope.
+
+\begin{proposition}[Cycle equation, \textsc{Known}]\label{prop:cycle}
+A periodic word $Q$ is the word of a cycle of $13n+c$ through $x_0$ if and only if $x_0=cC/D$. For
+$c=1$ this happens exactly when $\beta=1$; for general $c$ exactly when $\beta\mid c$.
+\end{proposition}
+
+The proof is the induction $2^{d_{j+1}}x_{j+1}=2^{d_j}(13x_j+c)$, as in \cite{Author5n1}.
+
+\section{The predictions}\label{sec:pred}
+
+Table~\ref{tab:pred} lists what the eight steps say before any computation. Each line is derived in
+the sections that follow; here we only record what was predicted.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{>{\raggedright}p{0.6cm}>{\raggedright}p{3.4cm}>{\raggedright\arraybackslash}p{9.8cm}}
+\toprule
+& Item & Prediction (written before computing)\\
+\midrule
+P1 & Root, inheritance & $b=1$, own root; children $13n+c$, $\gcd(c,26)=1$, inherit every father cycle times $c$\\
+P2 & Regime & $13>4$: supercritical; $\kz=\lt=3.70044$; drift $+1.70$ bits per step\\
+P3 & Fixed points & none: $x(2^q-13)=1$ needs $2^q-13=\pm1$\\
+P4 & Grade one & no cycle, positive or negative ($r\le3000$ exact; convergents beyond)\\
+P5 & Block law & runs of the letter $1$ read from $\vtwo(11x+1)$; fixed point $x^*=-1/11$\\
+P6 & Slope window & positive cycles: $\lt<\kappa\le\lt+\log_2(1+1/(13x_{\min}))$\\
+P7 & Band & lower edge $1.741$; max-entropy centre $6.441$; upper edge $14.10$ at $\mu=2$\\
+P8 & Entropy deficit & $\delta(\kz)=0.1582$ bits per division\\
+P9 & Heuristic count & expected cycle words: positive $0.548$, negative $0.715$\\
+P10 & Same, $t\ge2$ & positive $\approx0.21$, negative $\approx0.31$\\
+P11 & Birth layers & positive weight at $L=6,10,19$; negative at $L=8,9,14$\\
+P12 & Overall & most likely no cycle at all; children keep native cycles near $L/m\approx6.4$\\
+\bottomrule
+\end{tabular}
+\caption{The twelve predictions for $13n+1$, as written before the computation.}
+\label{tab:pred}
+\end{table}
+
+\section{Steps 1--2: root and classification}\label{sec:class}
+
+\begin{proposition}[Inheritance, \textsc{Proved}]\label{prop:inherit}
+For $\gcd(c,26)=1$, the orbit of $cy$ under $13n+c$ is $c$ times the orbit of $y$ under $13n+1$. A
+cycle of a child is \emph{native} when its word has support exactly $c$.
+\end{proposition}
+
+\begin{proof}
+$\vtwo(13cy+c)=\vtwo(c(13y+1))=\vtwo(13y+1)$ since $c$ is odd.
+\end{proof}
+
+\begin{proposition}[\textsc{Proved}]\label{prop:drift}
+For random odd starts the letters are independent with $P(q=j)=2^{-j}$ (mean $2$), and the mean
+change of $\log_2|x|$ per step is $\lt-2=+1.700$.
+\end{proposition}
+
+The proof is that of \cite[Prop.~4.1]{Author5n1}: the starts reading a prefix of total $k$ form one
+residue class modulo $2^{k+1}$.
+
+\begin{observation}[\textsc{Computed}]
+Over all odd starts $x_0\le 20{,}000$ and $200$ steps each, the mean growth was $1.70000$ bits per step
+and the smallest was $1.34$; no start ended below where it began. The letter frequencies for
+$q=1,\dots,6$ were $0.4996$, $0.2502$, $0.1252$, $0.0624$, $0.0313$, $0.0156$, with mean $2.0004$.
+\end{observation}
+
+\begin{proposition}[Fixed points, \textsc{Proved}]
+$13n+1$ has no fixed point.
+\end{proposition}
+
+\begin{proof}
+A fixed point satisfies $x(2^q-13)=1$, so $2^q-13=\pm1$, i.e.\ $2^q\in\{12,14\}$, which is impossible.
+\end{proof}
+
+\begin{proposition}[Slope window and minimum bound, \textsc{Proved}]\label{prop:min}
+Let a cycle of $13n+1$ have $t$ letters and $k$ divisions.
+\begin{enumerate}[nosep]
+\item If it is positive with minimum $x_{\min}$, then $\lt<\kappa\le\lt+\log_2(1+1/(13x_{\min}))$ and
+\[
+x_{\min}\le X^+(t,k)=\frac{1}{13\bigl((2^k/13^t)^{1/t}-1\bigr)} .
+\]
+\item If it is negative and $y_{\min}$ is the smallest absolute value of its elements, then
+$2^k<13^t$ and
+\[
+y_{\min}\le X^-(t,k)=\frac{1}{13\bigl(1-(2^k/13^t)^{1/t}\bigr)} .
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Around the cycle, $2^{q_i}=(13x_i+1)/x_{i+1}$, so $2^k=13^t\prod_i(1+1/(13x_i))$. If all $x_i>0$,
+each factor lies in $(1,\,1+1/(13x_{\min})]$, so $2^k/13^t\le(1+1/(13x_{\min}))^t$, which gives both
+claims of~1. If all $x_i=-y_i<0$, each factor is $1-1/(13y_i)\in[1-1/(13y_{\min}),\,1)$, so
+$2^k/13^t\ge(1-1/(13y_{\min}))^t$, which gives~2.
+\end{proof}
+
+\section{Step 5: blocks around $x^*=-1/11$}
+
+\begin{proposition}[Block law for $13n+c$, \textsc{Proved}]\label{prop:block}
+Let $x$ be odd, $z=11x+c\ne0$, $r=\vtwo(z)$, $z=2^rs$. The next $r$ letters of $x$ under $13n+c$ are
+$(1^{r-1},q_r)$ with $q_r=1+\vtwo(13^rs-c)\ge2$, and the block ends at $x'=(13^rs-c)/(11\cdot2^{q_r-1})$.
+Inside the block the valuations $\vtwo(11x_j+c)$ are $r,r-1,\dots,1$.
+\end{proposition}
+
+This is the general block law of \cite[Thm.~5.1]{Author5n1} with $a=13$ and $\vtwo(a-2)=0$. The run
+length measures the $2$-adic closeness of $x$ to the fixed point $x^*=-c/11$ of $x\mapsto(13x+c)/2$,
+which is a $2$-adic integer but not a rational integer.
+
+\begin{lemma}[Block numerator, \textsc{Proved}]
+A block of $r$ letters entered at exponent $d$ contributes $2^d(13^r-2^r)/11$ to $C$.
+\end{lemma}
+
+\begin{proof}
+$\sum_{i=0}^{r-1}13^{r-1-i}2^{d+i}=2^d(13^r-2^r)/(13-2)$.
+\end{proof}
+
+\section{Step 3: grade one}\label{sec:grade1}
+
+A grade-one cyclic word is $(1^{r-1},1+v)$ with $t=r$, $k=r+v$, $D=2^{r+v}-13^r$ and, from the start of
+the run, $C=(13^r-2^r)/11$.
+
+\begin{lemma}[Gcd identity and dual form, \textsc{Proved}]\label{lem:gcd}
+$D+(13^r-2^r)=2^r(2^v-1)$. Hence $\gcd(D,C)\mid\gcd(D,2^v-1)$, and $\beta=1$ forces $|D|\le2^v-1$.
+At the start of a grade-one cycle, $11x_0+1=2^rs$ with $Ds=2^v-1$ and $2^rs\equiv1\pmod{11}$.
+\end{lemma}
+
+\begin{proof}
+The identity is direct. $\gcd(D,C)$ divides $\gcd(D,13^r-2^r)=\gcd(D,2^v-1)$ since $D$ is odd. Next,
+$11x_0+1=(11C+D)/D=(13^r-2^r+2^{r+v}-13^r)/D=2^r(2^v-1)/D$. The congruence says that
+$x_0=(2^rs-1)/11$ is an integer.
+\end{proof}
+
+\begin{theorem}[Grade one, \textsc{Proved} for $r\le10^{30}$]\label{thm:grade1}
+$13n+1$ has no grade-one cycle, positive or negative, with run length $r\le10^{30}$. For all $r$ the
+number of grade-one cycles is finite.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:gcd}, $0<|2^k-13^r|\le2^v-1$. From $2^k\le13^r+2^v$ and $2^v=2^k/2^r$ we get
+$2^v(1-2^{-r})\le(13/2)^r$, so $|2^k/13^r-1|\le2^v/13^r\le2\cdot2^{-r}$ and, for $r\ge3$,
+$\|r\lt\|\le|k-r\lt|<4\cdot2^{-r}$.
+
+\emph{Small $r$.} Every $r\le3000$ and every $k$ adjacent to $r\lt$ was checked with exact integers,
+computing $\beta$ from $C$ (not only $D\mid2^v-1$, because of the congruence). No word has $\beta=1$.
+
+\emph{Large $r$.} For $r\ge6$, $4\cdot2^{-r}<1/(2r)$, so by Legendre's theorem $r$ is a convergent
+denominator of $\lt$. The $47$ convergent denominators in $(3000,10^{30}]$, computed with $400$-digit
+arithmetic, all have $\|r\lt\|\ge5.37\cdot10^{-31}$, while $4\cdot2^{-r}<2^{-2998}$ there.
+
+\emph{All $r$.} Baker's theory \cite{Baker} gives an effective lower bound for $|k\log2-r\log13|$ of
+the form $\exp(-C_0\log r)$, which beats $4\cdot2^{-r}\ln2$ for large $r$. An explicit cutoff
+above $10^{30}$ was not computed (\textsc{Open}).
+\end{proof}
+
+\section{Step 6: there is no cycle with $L\le10{,}000$}\label{sec:nocycle}
+
+\begin{observation}[Size of the minimum bounds, \textsc{Computed}]
+Over all pairs $(t,k)$ with $t+k\le10{,}000$: $X^+(t,k)\le136{,}925$, with the maximum at
+$(t,k)=(227,840)$, $L=1067$, and its multiples; $X^-(t,k)\le83{,}111$, at a pair with $L=9650$. For
+$k\notin\{\lfloor t\kz\rfloor,\lfloor t\kz\rfloor+1\}$, both bounds are at most $228$.
+\end{observation}
+
+\begin{theorem}[No cycle up to layer $10{,}000$, \textsc{Computed}]\label{thm:nocycle}
+$13n+1$ has no cycle, positive or negative, whose word has layer $L\le10{,}000$.
+\end{theorem}
+
+\begin{proof}[Method]
+By Proposition~\ref{prop:min}, a cycle of layer $L\le10{,}000$ has a minimum (in absolute value) $x_0$
+with $x_0\le X^\pm(t,k)$ for its own $(t,k)$. For each odd $x_0$ up to $136{,}925$ (positive) and
+$83{,}111$ (negative), the orbit of $\pm x_0$ was followed with exact integers until it (a) fell below
+$x_0$ in absolute value, so $x_0$ is not the minimum of a cycle through it; (b) returned to $\pm x_0$;
+or (c) passed the largest layer of any pair $(t,k)$ whose bound admits $x_0$. In addition, every
+$|x_0|\le3001$ was followed to the full layer $10{,}000$, which covers every $k$, since the bounds for
+other $k$ are at most $228$. In all, $1.83\cdot10^8$ positive and $1.12\cdot10^8$ negative steps were
+taken. Case (b) never occurred.
+\end{proof}
+
+So, unlike $3n+1$ (cycle $1$; negative cycles $-1,-5,-17$) and $5n+1$ (cycles $1,13,17$ and $-1$),
+the root $13n+1$ has no cycle in this range.
+
+\begin{observation}[Word census, \textsc{Computed}]\label{obs:census}
+All primitive cyclic words with $L\le30$ were enumerated: $23{,}489$ with $D>0$ and $149{,}087$ with
+$D<0$. None has support $1$. The smallest supports by grade are:
+\begin{center}
+\begin{tabular}{rrrl@{\qquad}rrrl}
+\toprule
+\multicolumn{4}{c}{$D>0$} & \multicolumn{4}{c}{$D<0$}\\
+$m$ & words & min $\beta$ & at $L$ & $m$ & words & min $\beta$ & at $L$\\
+\midrule
+1 & 84 & 3 & 5 & 0 & 1 & 11 & 2\\
+2 & 982 & 9 & 15 & 1 & 126 & 5 & 4\\
+3 & 4{,}635 & 211 & 15 & 2 & 1{,}951 & 41 & 9\\
+4 & 8{,}991 & 337 & 23 & 3 & 12{,}709 & 51 & 13\\
+5 & 7{,}043 & 899 & 30 & 4 & 37{,}244 & 223 & 22\\
+6 & 1{,}754 & 6{,}119 & 30 & 5 & 51{,}929 & 15 & 28\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only ten values $\le200$ occur as supports of positive words: $3,9,19,29,49,51,57,87,115,187$. For
+$5n+1$ there were $23$ such values below $100$ alone.
+\end{observation}
+
+\section{Step 7: the entropy deficit}\label{sec:entropy}
+
+With $h(\kappa)=\kappa\log_2\kappa-(\kappa-1)\log_2(\kappa-1)$ and $\delta(\kappa)=1-h(\kappa)/\kappa$,
+$\delta$ is positive and increasing on $(2,\infty)$ (\textsc{Proved}, \cite[Prop.~8.1]{Author5n1}).
+
+\begin{proposition}[\textsc{Proved}]
+Every positive cycle of $13n+1$ has $\kappa>\lt$, so it pays at least $\delta(\lt)=0.1582$ bits per
+division.
+\end{proposition}
+
+\begin{observation}[\textsc{Computed}]
+With $k=\lfloor t\lt\rfloor+1$, the exact value $(\log_2\binom{k-1}{t-1}-\log_2D)/k$ is $-0.1734$,
+$-0.1625$, $-0.1592$, $-0.1585$ for $t=100$, $400$, $1600$, $6400$, approaching $-0.1582$.
+\end{observation}
+
+\begin{observation}[Heuristic count, \textsc{Heuristic}]
+If each cyclic word of a pair $(t,k)$ had support $1$ with chance $1/|D|$, the expected number of
+cycle words would be $\sum\binom{k-1}{t-1}/(t|D|)$. This sum converges by $L\approx50$ to $0.548$ for
+$D>0$ and $0.715$ for $D<0$. The words with $t=1$ (layers $5$ for $D>0$; $2,3,4$ for $D<0$) carry
+$0.333$ and $0.405$ of it and are settled exactly by the fixed-point proposition. What remains is
+about $0.21$ and $0.31$: a Poisson count with mean $0.52$ is $0$ with probability about $0.6$.
+\end{observation}
+
+\section{The children and the band}\label{sec:band}
+
+\begin{theorem}[Band bounds, \textsc{Proved}; \cite[Thm.~7.1]{Author5n1}]\label{thm:band}
+For a cycle of $13n+c$ with grade $m\ge1$, slope $\kappa$ and $\mu$ the mean of $\vtwo(11x+c)$ over its
+elements,
+\[
+\sum_{x}\vtwo(11x+c)=\sum_{i=1}^m\frac{r_i(r_i+1)}{2},\qquad
+\frac{1+\kappa}{\kappa-1}\le\frac{L}{m}\le(1+\kappa)(2\mu-1).
+\]
+At $\kappa=\kz$ the lower edge is $1.741$, the maximum-entropy centre $\kappa(1+\kappa)/(\kappa-1)$ is
+$6.441$, and the upper edge at $\mu=2$ is $14.10$.
+\end{theorem}
+
+\begin{observation}[\textsc{Computed}; not complete]\label{obs:children}
+For every odd $c\le3000$ with $13\nmid c$, all odd starts $<1500$ were followed under $13n+c$, cutting
+orbits above $2^{90}$ or after $4000$ steps. This gives $119$ native cycles. The identity and both
+edges of Theorem~\ref{thm:band} hold for every one, and every one has $\kappa\ge3.75>\kz$.
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+grade $m$ & cycles & mean $L/m$ & min & max & mean $\kappa$ & centre at own $\kappa$ & mean $\mu$\\
+\midrule
+1 & 16 & 11.19 & 5.00 & 20.00 & 6.25 & 8.63 & 1.34\\
+2 & 33 & 7.47 & 5.00 & 10.00 & 4.63 & 7.18 & 1.22\\
+3 & 37 & 6.15 & 5.00 & 10.67 & 4.03 & 6.69 & 1.17\\
+4--5 & 27 & 5.67 & 4.75 & 7.50 & 4.09 & 6.74 & 1.09\\
+6--9 & 6 & 6.20 & 5.43 & 7.00 & 3.89 & 6.58 & 1.22\\
+\bottomrule
+\end{tabular}
+\end{center}
+The largest is a cycle of $13n+1561$ with $m=9$, $L=49$, minimum $57$. Over all $119$ cycles the
+mean of $\mu$ is $1.19$. Native cycles are far rarer than for $5n+c$ ($796$ for $c\le1000$ there,
+against $58$ for $c\le1000$ here).
+\end{observation}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/13n1_band.png}
+\caption{$L/m$ against grade for the $119$ native cycles of $13n+c$ ($c\le3000$). Black diamonds are
+per-grade medians. The dashed line is the predicted centre $6.44$, the dotted line the proved lower edge
+$1.74$. From grade $3$ on, the points gather slightly below the predicted centre.}
+\label{fig:band}
+\end{figure}
+
+\section{Prediction against computation}\label{sec:compare}
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright}p{0.6cm}>{\raggedright}p{5.2cm}>{\raggedright}p{6.4cm}>{\raggedright\arraybackslash}p{1.6cm}}
+\toprule
+& Predicted & Found & Verdict\\
+\midrule
+P1 & inheritance $\times c$ & no father cycle to inherit; child cycles native or from other children & match\\
+P2 & drift $+1.700$, $P(q=j)=2^{-j}$ & $1.70000$; frequencies within $0.0004$ & match\\
+P3 & no fixed point & proved & match\\
+P4 & no grade-one cycle & proved for $r\le10^{30}$ & match\\
+P5 & block law, $x^*=-1/11$ & identity exact on $119$ cycles & match\\
+P6 & $\kappa>\lt$ & all child cycles $\kappa\ge3.75$ & match\\
+P7 & centre $6.44$, $\mu=2$ & mean $L/m$ $5.67$--$6.20$ for $m\ge3$; $\mu=1.19$ & partial\\
+P8 & $\delta=0.1582$ & finite-size values converge to it & match\\
+P9--10 & $\approx0.2$ positive, $0.3$ negative & none for $L\le10{,}000$ & match\\
+P11 & birth layers & no cycle to place & not testable\\
+P12 & no father cycle; children keep cycles & both hold & match\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ten predictions match, one matches partly, one cannot be tested and none fails.
+
+\section{Step 8: the inheritance test}\label{sec:inherit}
+
+Every obstruction used here was checked against the $119$ native child cycles:
+\begin{enumerate}[nosep]
+\item \textbf{Grade one} (Lemma~\ref{lem:gcd}) uses $b=1$; a child needs only $|D|\le c(2^v-1)$, which
+all $16$ native grade-one cycles satisfy. Passes.
+\item \textbf{The minimum bound} (Proposition~\ref{prop:min}) becomes $x_{\min}\le cX^+(t,k)$ for
+$13n+c$ and holds for every child cycle. Passes.
+\item \textbf{The band edges} hold for all $119$ cycles. Passes.
+\item \textbf{The entropy count} gives chance about $c/|D|$ per word for a child, so children are
+expected to have cycles where the father has none, as observed. Passes.
+\end{enumerate}
+
+\section{What the blind test teaches}\label{sec:lessons}
+
+\begin{enumerate}[nosep]
+\item \textbf{The method predicts.} Its sharpest statement, that $13n+1$ has almost certainly no cycle,
+was made before the computation and holds completely up to $L=10{,}000$.
+\item \textbf{The deficit controls the cycle count.} The roots tested so far order themselves by the
+deficit: $5n+1$ ($\delta=0.014$, expected $4.06$ cycle words, $3$ cycles found), $3n+1$ ($0.050$) and
+$13n+1$ ($0.158$, expected about $0.5$, none found).
+\item \textbf{The partial miss is a new regularity.} The band formula assumes the random value $\mu=2$.
+Real cycles have $\mu\approx1.65$ in $5n+c$ and $\mu\approx1.19$ in $13n+c$: cycles use short
+Mersenne blocks, and more so as $a$ grows. The centre still lands within about $10\%$, but the upper
+edge $3(1+\kz)=14.1$ is loose; $(1+\kappa)(2\mu-1)\approx6.6$ fits the observed cycles.
+\end{enumerate}
+
+\section{Open problems}
+
+\begin{problem}
+Prove that $13n+1$ has no cycle at all (computed here for $L\le10{,}000$).
+\end{problem}
+\begin{problem}
+Give an explicit cutoff for grade one of $13n+1$ beyond $r=10^{30}$.
+\end{problem}
+\begin{problem}
+Explain from the equations why the mean run valuation $\mu$ of cycles lies below $2$, and why it
+decreases with $a$.
+\end{problem}
+\begin{problem}
+Extend the census of native cycles of $13n+c$ (more $c$, larger starts) to test the band centre for
+grades above $9$.
+\end{problem}
+
+\paragraph{Reproducibility.} All computations use exact integer arithmetic (Python); the continued
+fraction of $\log_213$ uses $400$-digit arithmetic. Ranges are stated with each result. The predictions
+of Table~\ref{tab:pred} were saved before any computation was run.
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described.
+
+\begin{thebibliography}{9}
+\bibitem{Baker} A.~Baker and G.~W\"ustholz, Logarithmic forms and group varieties,
+\emph{J. Reine Angew. Math.} \textbf{442} (1993), 19--62.
+\bibitem{Lagarias1985} J.~C.~Lagarias, The $3x+1$ problem and its generalizations,
+\emph{Amer. Math. Monthly} \textbf{92} (1985), 3--23.
+\bibitem{Steiner1977} R.~P.~Steiner, A theorem on the Syracuse problem, \emph{Proc. 7th Manitoba
+Conference on Numerical Mathematics} (1977), 553--559.
+\bibitem{Author3n1} A.~A.~Abdalsahib, The escaping word of the root system $3n+1$: Mersenne blocks,
+birth windows and an entropy deficit, manuscript, December 2026.
+\bibitem{Author5n1} A.~A.~Abdalsahib, An eight-step method for root systems $an+b$, calibrated on the
+supercritical root $5n+1$, manuscript, December 2026.
+\end{thebibliography}
+
+\end{document}

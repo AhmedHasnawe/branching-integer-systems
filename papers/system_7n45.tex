@@ -1,0 +1,406 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\vtwo}{v_2}
+
+\title{All Tools on One New System:\\
+the Composite Child $7n+45$ and Its Six Parents}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We apply every tool built so far in this research programme to one system that was never studied
+before, $7n+45$, following a seven-step plan: father and inheritance, birth condition, deep exhaustive
+search, structure, the saw-knot wedge, the cutoff layer, and a separation of proved, computed and open
+statements. The system was chosen from the equations alone: $a=7$ is supercritical, $b=45=3^2\cdot5$
+has six divisors, so $7n+45$ inherits from six systems at once, and $a-2=5$ divides $b$, so the
+$2$-adic fixed point of the letter $1$, $x^*=-9$, is an integer. Twelve predictions were written down
+before any orbit was followed. We prove that a native cycle of $7n+45$ needs $t\equiv k\pmod{12}$ with
+$t$ even, hence layer $L\equiv0\pmod4$, and that no fixed point is native. Three independent
+programs then show that $7n+45$ has exactly ten cycles with $L\le4000$ (positive cycles: $L\le10{,}000$),
+five positive and five negative, all inherited and none native: $45,5,27,33,243$ and
+$-9,-15,-445,-645,-725$. Every cycle born with $t\ge2$ sits at a best rational approximation
+$k/t$ of $\log_27$ or a multiple of one. In the saw-knot wedge we count, by exact dynamic programming
+over all words, how often the root numerator is divisible by each prime $p$ of $D/45$: residue $0$ is
+not avoided prime by prime (mean ratio to $1/p$ is $1.06$ over $266$ cases, and $1.17$ when no shorter
+pair has $p\mid D$). So whatever stops late births is a joint condition on all primes of $D$, not a
+bias at a single prime. Of the twelve predictions, eight match, one matches partly, two cannot be tested
+because no native cycle exists, and one fails; the failure is traced to a missing factor in our own
+counting formula.
+\end{abstract}
+
+\noindent\textbf{Keywords:} generalized Collatz maps; $7n+45$; inheritance; birth lattice; saw-knot;
+cutoff layer; blind prediction.
+
+\noindent\textbf{Status convention.} \textsc{Proved} (proof given here), \textsc{Known} (proved in the
+cited literature or in the author's earlier notes), \textsc{Computed} (complete within the stated range,
+exact integers), \textsc{Heuristic} (counting argument, not a proof), \textsc{Open}.
+
+\section{Why this system}
+
+Earlier papers studied roots ($3n+1$, $5n+1$, $13n+1$) and one child of a root at a time
+\cite{Author3n1,Author5n1,Author13n1,AuthorLattice}. The systems studied so far are $3n+1$, $3n+5$,
+$3n+23$, $5n+1$, $5n+13$, $5n+27$, $7n+5$, $11n+7$, $13n+1$, $15n+31$ and a random sample of $600$.
+We wanted a system that exercises every part of the method at once. The choice $7n+45$ was made before
+any cycle search, from three properties visible in the equations:
+\begin{enumerate}[nosep]
+\item $a=7>h^2=4$ is supercritical and a Mersenne number $2^3-1$, so the saw-knot analysis of the
+Mersenne family \cite{AuthorMersenne} applies;
+\item $b=45=3^2\cdot5$ has six divisors $1,3,5,9,15,45$; the root $7n+1$ was never studied, and $7n+5$
+was (its period-$11$ cycle at $L=42$);
+\item $a-2=5$ divides $b$, so the fixed point of $x\mapsto(7x+45)/2$, namely $x^*=-9$, is an integer.
+No system studied before had this.
+\end{enumerate}
+The twelve predictions of Table~\ref{tab:pred} were saved in a dated file before any orbit was followed
+or any word was enumerated.
+
+\section{Setting}
+
+On odd integers (both signs) let $T(x)=(7x+45)/2^{q}$ with $q=\vtwo(7x+45)$. A cyclic word
+$Q=(q_0,\dots,q_{t-1})$ has $k=\sum q_i$ divisions, layer $L=t+k$, partial sums $d_0=0$,
+$d_{j+1}=d_j+q_j$, and
+\[
+C(Q)=\sum_{j=0}^{t-1}7^{\,t-1-j}2^{d_j},\qquad D=2^k-7^t,\qquad
+\beta(Q)=\frac{|D|}{\gcd(|D|,C)} .
+\]
+
+\begin{proposition}[Cycle equation, \textsc{Known}]
+$Q$ is the word of a cycle of $7n+b$ through $x_0$ iff $x_0=bC/D$; this is an integer iff $\beta\mid b$.
+The cycle is \emph{native} if $\beta=b$ and \emph{inherited} from $7n+\beta$ (scaled by $b/\beta$) if
+$\beta<b$.
+\end{proposition}
+
+So the cycles of $7n+45$ are exactly the native cycles of $7n+d$, $d\mid45$, scaled by $45/d$
+(\textsc{Proved}; this is step~1 of the plan). Equivalently, every cycle of $7n+45$ is a rational cycle
+of the root $7n+1$ whose denominator divides $45$ \cite{Lagarias1990,AuthorHybrid}.
+
+\section{The predictions}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{>{\raggedright}p{0.6cm}>{\raggedright\arraybackslash}p{14.2cm}}
+\toprule
+& Prediction (written before computing)\\
+\midrule
+P1 & Every cycle of $7n+d$, $d\mid45$, appears in $7n+45$ times $45/d$; native cycles have support exactly $45$.\\
+P2 & Supercritical: $\kappa_0=\log_27=2.8074$, drift $+0.807$ bits per step.\\
+P3 & Fixed points $45/(2^q-7)$: $-9,-15,45,5$ for $q=1,2,3,4$; none native.\\
+P4 & Native cycles need $t\equiv k\pmod{12}$, $t$ even; so $L\equiv0\pmod4$; first possible positive native at $(2,14)$, $L=16$; negative at $(8,20)$, $L=28$.\\
+P5 & Block law around the integer $x^*=-9$: runs of the letter $1$ are read from $\vtwo(x+9)$.\\
+P6 & No positive cycle in the official upper channel.\\
+P7 & Minimum bound $m\le45/(2^{k/t}-7)$ makes the search to $L=1000$ complete.\\
+P8 & Native expectation $0.48$ positive, $0.18$ negative: at most one native cycle, most likely positive, in $L=16$--$44$.\\
+P9 & All cycles: about $9$ positive and $10$ negative expected; $12$ to $25$ cycles in total.\\
+P10 & Births after $L=100$: expectation about $0.04$. Last birth layer $\le50$; no cycle with $100<L\le1000$.\\
+P11 & Late births ($L>30$) lie in the wedge $|\varepsilon|/t<0.05$, $\varepsilon=k-t\log_27$.\\
+P12 & Native cycles, if any, are mostly Atomic.\\
+\bottomrule
+\end{tabular}
+\caption{Predictions for $7n+45$, as saved before the computation (file
+\texttt{analyses/7n+45/00\_predictions.md}).}
+\label{tab:pred}
+\end{table}
+
+\section{Step 2: the birth condition}
+
+\begin{proposition}[Fixed points, \textsc{Proved}]
+The fixed points of $7n+45$ are exactly $45,5,-9,-15$, and none is native.
+\end{proposition}
+\begin{proof}
+A fixed point satisfies $x(2^q-7)=45$, so $2^q-7\in\{\pm1,\pm3,\pm5,\pm9,\pm15,\pm45\}$, i.e.
+$2^q\in\{8,16,4,2\}$, giving $x=45,5,-15,-9$. Native would need $2^q-7=\pm45$, impossible. Their supports
+are $1,9,3,5$: they are the fixed points $1$ of $7n+1$, $1$ of $7n+9$, $-1$ of $7n+3$ and $-1$ of
+$7n+5$, scaled.
+\end{proof}
+
+\begin{theorem}[Birth lattice of $7n+45$, \textsc{Proved}]\label{thm:lattice}
+If $7n+45$ has a native cycle with $t$ odd steps and $k$ divisions, then $t\equiv k\pmod{12}$ and $t$ is
+even. Hence $L=t+k\equiv0\pmod4$.
+\end{theorem}
+\begin{proof}
+Native means $\beta=45$, so $45\mid D=2^k-7^t$. Modulo $9$: $7\equiv2^4$ and $2$ has order $6$, so
+$k\equiv4t\pmod6$. Modulo $5$: $7\equiv2$ and $2$ has order $4$, so $k\equiv t\pmod4$. The first gives $k$
+even and $k\equiv t\pmod3$; the second then gives $t$ even and $k\equiv t\pmod4$. Together
+$k\equiv t\pmod{12}$, and $L=2t+(k-t)$ with $t$ even and $12\mid k-t$ gives $4\mid L$.
+\end{proof}
+
+\begin{corollary}[\textsc{Proved}]
+$t=k$ gives only the word $1^t$, which is not primitive for $t\ge2$. So the earliest possible positive
+native pair is $(t,k)=(2,14)$, $L=16$, and the earliest negative one is $(8,20)$, $L=28$.
+\end{corollary}
+
+This is the birth-lattice law of \cite{AuthorLattice} worked out for $b=45$: one sixth of the residue
+pairs modulo $12$, and only one class of $(t,k)$ modulo $12$ per even $t$.
+
+\section{Step 3: exhaustive search in depth}
+
+\begin{observation}[\textsc{Computed}]\label{obs:cycles}
+The cycles of $7n+45$ with layer $L\le4000$ (both signs), and with $L\le10{,}000$ for positive cycles, are
+exactly the ten in Table~\ref{tab:cycles}. None is native.
+\end{observation}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rrrrrllll}
+\toprule
+min & $t$ & $k$ & $L$ & $\beta$ & from & word (read from min) & grade & block\\
+\midrule
+$45$ & 1 & 3 & 4 & 1 & $7n+1$: $1$ & 3 & 1 & Atomic\\
+$5$ & 1 & 4 & 5 & 9 & $7n+9$: $1$ & 4 & 1 & Atomic\\
+$27$ & 2 & 6 & 8 & 5 & $7n+5$: $3$ & 1 5 & 1 & Atomic\\
+$33$ & 2 & 6 & 8 & 15 & $7n+15$: $11$ & 2 4 & 2 & Composite\\
+$243$ & 11 & 31 & 42 & 5 & $7n+5$: $27$ & 1 2 1 2 4 5 3 2 4 3 4 & 9 & Atomic\\
+$-9$ & 1 & 1 & 2 & 5 & $7n+5$: $-1$ & 1 & 0 & Atomic\\
+$-15$ & 1 & 2 & 3 & 3 & $7n+3$: $-1$ & 2 & 1 & Atomic\\
+$-445$ & 5 & 14 & 19 & 9 & $7n+9$: $-89$ & 1 2 3 2 6 & 4 & Atomic\\
+$-645$ & 5 & 14 & 19 & 3 & $7n+3$: $-43$ & 1 4 2 2 5 & 4 & Atomic\\
+$-725$ & 5 & 14 & 19 & 9 & $7n+9$: $-145$ & 1 3 3 4 3 & 4 & Atomic\\
+\bottomrule
+\end{tabular}
+\caption{All cycles of $7n+45$ found ($L\le4000$; positive $L\le10{,}000$). ``from'' names the native
+cycle of the divisor system that it scales.}
+\label{tab:cycles}
+\end{table}
+
+\paragraph{Method and checks.} The hybrid explorer \cite{AuthorHybrid} reads each cycle from its minimum
+and uses the proved bound $m\le b/(2^{k/t}-7)$ (positive) or $m\le b/(7-2^{k/t})$ (negative) with exact
+big integers; it covers $L\le4000$ in $38$\,s and $12$\,s and the positive side to $L=10{,}000$ in
+$270$\,s (minimum bound $1.56\cdot10^7$). Three independent checks agree on the ten cycles:
+\begin{enumerate}[nosep]
+\item the necklace explorer, which enumerates every primitive word once (no minimum bound):
+$1.53\cdot10^{10}$ Lyndon words, all layers $L\le54$;
+\item the effective-nuclei scanner of the Mersenne study (per-pair $\gcd(D,b)$ reduction), positive
+side, $L\le400$;
+\item the native-only minimum search \texttt{cyc.c} to $L=1000$: no native cycle, but $5.8\cdot10^4$
+(positive) and $8.2\cdot10^4$ (negative) starts passed $2^{120}$ unresolved there, so it is a consistency
+check only.
+\end{enumerate}
+
+\begin{observation}[The six divisor systems, \textsc{Computed}, $L\le1000$]
+Native cycles: $7n+1$: $1$ only (also checked to $L=10{,}000$, both signs; no negative cycle at all);
+$7n+3$: $-1,-43$; $7n+5$: $3,27,-1$; $7n+9$: $1,-89,-145$; $7n+15$: $11$; $7n+45$: none.
+Total $10$, matching Table~\ref{tab:cycles} one to one.
+\end{observation}
+
+So the new root $7n+1$ behaves like $13n+1$ and unlike $5n+1$: one trivial cycle and nothing else in the
+range, as its entropy deficit $0.061$ bits per division (between $5n+1$'s $0.014$ and $13n+1$'s $0.158$)
+suggests.
+
+\section{Step 4: structure}
+
+\begin{proposition}[Block law around an integer fixed point, \textsc{Proved}]
+For odd $x$ put $r=\vtwo(x+9)$. Then the next $r$ letters of $x$ under $7n+45$ are $(1^{r-1},q)$ with
+$q\ge2$, and inside the run $\vtwo(x_j+9)$ falls by one per step.
+\end{proposition}
+\begin{proof}
+$7x+45=7(x+9)-18$ and $(7x+45)/2+9=7(x+9)/2$. If $r\ge2$, then $\vtwo(7(x+9))=r>1=\vtwo(18)$, so
+$\vtwo(7x+45)=1$: the letter is $1$ and $\vtwo(T(x)+9)=r-1$. If $r=1$, both $7(x+9)$ and $18$ have
+valuation $1$, so their difference has valuation at least $2$: the letter is $q\ge2$.
+\end{proof}
+
+Because $-9$ is itself a cycle, a run of $r$ ones means $x\equiv-9\pmod{2^r}$: the orbit shadows the
+negative fixed point $2$-adically. On the ten cycles the mean run valuation is $\mu=1.0$ to $1.5$ (the
+$L=42$ cycle: $1.18$), below the random value $2$, as in $13n+c$ \cite{Author13n1}.
+
+\begin{observation}[Channels, \textsc{Computed}]
+With the bundle's positive-domain channels (lower: $C=1$; upper: the largest $C$ of the layer among pairs
+with $D>0$): $45$ ($L=4$) and $5$ ($L=5$) are lower-channel hits; $27$ ($L=8$, word $(1,5)$, rotation
+$(5,1)$ with $C=39=C_{\max}^{\rm layer}(8)$) is an \emph{upper}-channel hit; $33$ and $243$ are
+intermediate. All five positive cycles lie in the all-above region $D\le bC_{\min}$.
+Among all positive local-extremal words $(1^{t-1},k-t+1)$ with $L\le20{,}000$, exactly three close in
+$7n+45$: $(1,3)$, $(1,4)$, $(2,6)$.
+\end{observation}
+
+\begin{remark}
+The saw-knot note proved that the \emph{unfiltered} upper envelope (maximum over all $t$, including
+$D<0$) never carries a positive cycle when $a\ge5$. The hit of $27$ at $L=8$ shows that this does not
+extend to the filtered channel of the bundle: the two definitions must be kept apart. Prediction P6
+holds only in the unfiltered sense.
+\end{remark}
+
+\paragraph{Atomic and Composite.} Nine of the ten cycles are Atomic. The one Composite cycle, $33$
+(native $11$ of $7n+15$, word $(2,4)$), splits into the blocks $(2)$ (support $3$, the negative fixed
+point of $7n+3$) and $(4)$ (support $9$, the positive fixed point of $7n+9$): a positive cycle of
+$7n+15$ glued from fixed points of two of its divisors with opposite signs.
+
+\section{Step 5: the saw-knot wedge}
+
+\begin{observation}[Births sit at best approximations, \textsc{Computed}]
+Write $\varepsilon=k-t\log_27$. The record pairs (smallest $|\varepsilon|$ so far) are, on the positive
+side, $(1,3)$, $(6,17)$, $(11,31)$, $(16,45)$, $(21,59)$, $(26,73)$, $(135,379)$, \dots and, on the negative side,
+$(1,2)$, $(2,5)$, $(3,8)$, $(4,11)$, $(5,14)$, $(31,87)$, $(57,160)$, \dots. Every cycle of $7n+45$ with $t\ge2$ is
+born at a record pair or a multiple of one: $(2,6)=2\cdot(1,3)$, $(11,31)$ ($\varepsilon/t=+0.0108$)
+and $(5,14)$ ($\varepsilon/t=-0.0074$, $|D|=423=3^2\cdot47$, which carries three cycles).
+\end{observation}
+
+This is what the counting law expects, not an extra law: over $t\ge2$, $L\le60$ and all six divisor
+systems, $86\%$ of the expected births lie on the $7\%$ of pairs that are record pairs or their
+multiples (\textsc{Heuristic}). It is the wedge theorem T2 of \cite{AuthorMersenne} seen in one system.
+
+\paragraph{Is residue $0$ avoided?} The saw-knot asks why, beyond some layer, no word has
+$C\equiv0\pmod{|D|/\gcd(|D|,b)}$. For every native lattice pair of Theorem~\ref{thm:lattice} with
+$L\le84$ and every prime $p\le40{,}000$ of $|D|/45$, we counted \emph{all} $\binom{k-1}{t-1}$ words by
+$C\bmod p$ with exact dynamic programming, and compared the count at residue $0$ with $1/p$ of the words.
+
+\begin{observation}[\textsc{Computed}]\label{obs:bias}
+Over the $266$ cases (pair, prime) with $t<k$ and at least $5$ expected hits, the ratio (hits at $0$)/(words$/p$)
+has mean $1.057$, median $1.000$ and is above $1$ in $52\%$ of cases when a shorter pair $(t',k')$ also has
+$p\mid D'$ ($225$ cases), and mean $1.173$, minimum $1.000$, above $1$ in $95\%$ of cases when no
+shorter pair has $p\mid D'$ ($41$ cases). Residue $0$ is often the most frequent residue of all
+(Figure~\ref{fig:main}a).
+\end{observation}
+
+So prime by prime residue $0$ is hit at least as often as chance, in agreement with the two primes
+checked at $(14,40)$ for $7n+5$ \cite{AuthorMersenne}. Multiplying the measured ratios into the
+counting law raises the expected native count of $7n+45$ for $L\le84$ from $0.65$ to $0.79$; it does not
+lower it. An exact count with the full modulus $M=|D|/45$ was possible at four pairs: $(2,14)$ $M=363$,
+$0$ words; $(4,16)$ $M=1403$, $1$ word; $(6,18)$ $M=3211$, $5$ words; $(8,20)$ $M=104{,}805$, $0$ words.
+The $6$ words found are all repetitions of the cycles $(4)$, $(3)$, $(1,5)$ and $(2,4)$ (for example
+$(4,4,4,4)$), so no primitive word reaches residue $0$, against an expectation of about $0.5$ primitive
+necklaces at these pairs.
+
+\begin{remark}[What this says about the saw-knot]
+If a last fertile layer exists, its cause cannot be a bias against $0$ modulo a single prime of $D$:
+there is none, and the bias found goes the other way. It must be a joint condition on all the primes
+of $D$ at once (the Chinese-remainder combination), or a property of the full modulus. This narrows the
+open step of \cite{AuthorMersenne} (residue $0$ avoided in the wedge) to a statement about joint
+residues.
+\end{remark}
+
+\section{Step 6: the cutoff layer}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/7n45_fig.png}
+\caption{(a) For each native lattice pair of $7n+45$ ($L\le84$, $t<k$) and each prime $p\le40{,}000$ of
+$|D|/45$: number of words with $p\mid C$ divided by its chance value $\binom{k-1}{t-1}/p$; only cases
+with at least $5$ expected hits are drawn ($266$; one case with $0$ hits at the floor). Open grey: a
+shorter pair also has $p\mid D$; filled blue: no shorter pair does. (b) Native cycles with $t\ge2$ of
+each divisor system, expected by the corrected counting law of Section~\ref{sec:compare} (open) and found
+with $L\le1000$ (filled); circles positive, squares negative.}
+\label{fig:main}
+\end{figure}
+
+\begin{observation}[\textsc{Computed}]
+Last birth layer of $7n+45$: positive $L^*=42$ (inherited from $7n+5$), negative $L^*=19$
+(inherited from $7n+3$ and $7n+9$); no native birth at all. The searched tails are empty:
+$42<L\le10{,}000$ (positive) and $19<L\le4000$ (negative).
+\end{observation}
+
+The counting law gives an expected number of births of all cycles (sum over the six divisors) of
+$0.31$ in $43\le L\le100$, $0.04$ in $101\le L\le300$ and below $10^{-3}$ beyond (\textsc{Heuristic}).
+For $a=7$ the tail collapses, as in $7n+5$, $15n+31$ and the other Mersenne systems with $r\ge3$
+\cite{AuthorMersenne}; only $a=3$ keeps a non-vanishing tail on its ridge $k=2t$.
+
+\section{Prediction against computation}\label{sec:compare}
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright}p{0.6cm}>{\raggedright}p{9.6cm}>{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+& Found & Verdict\\
+\midrule
+P1 & ten cycles $=$ native cycles of the divisors, scaled & match\\
+P2 & proved & match\\
+P3 & exactly $45,5,-9,-15$, none native & match\\
+P4 & proved; no native cycle exists to test it on & not testable\\
+P5 & block law holds on all ten cycles; $-9$ is a cycle & match\\
+P6 & true for the unfiltered upper envelope; the filtered channel is hit at $L=8$ & partial\\
+P7 & search complete to $L=4000$ ($10{,}000$ positive) & match\\
+P8 & no native cycle (at most one predicted) & match\\
+P9 & $10$ cycles, below the predicted $12$--$25$ & miss\\
+P10 & last births $L=42$ and $19$; nothing in $100<L\le10{,}000$ & match\\
+P11 & $|\varepsilon|/t=0.0108$ and $0.0074$ & match\\
+P12 & no native cycle & not testable\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The miss.} P9 used $\sum P(t,k)\,b/|D|$ over pairs with $b\mid D$ ($P$ = number of primitive
+necklaces). That is the chance that $\beta$ \emph{divides} $b$, not that $\beta=b$; it counts every
+inherited cycle again at each multiple. The cutoff study had already used the factor
+$\prod_{p\mid b}(1-1/p)$ for ``exactly $b$'', and we forgot it. With that factor the expectation per
+divisor system (Figure~\ref{fig:main}b) sums to $2.3+3.9=6.2$ positive and $2.0+5.1=7.1$ negative
+($t=1$ plus $t\ge2$), against $5$ and $5$ found; for $t\ge2$ alone, $9.0$ expected and $6$ found
+(Poisson probability of $6$ or fewer: $0.21$). For $7n+45$ itself the corrected native expectation is
+$0.25+0.10=0.35$, so finding none has probability about $0.70$.
+
+\section{What the full analysis teaches}
+
+\begin{enumerate}[nosep]
+\item \textbf{A composite $b$ is mostly inheritance.} All ten cycles of $7n+45$ come from its divisors;
+the birth lattice leaves the system itself only pairs with $t\equiv k\pmod{12}$, $t$ even, where the
+expected native count is $0.35$.
+\item \textbf{Births sit at the best approximations of $\log_27$,} because that is where $|D|$ is
+smallest. The pair $(5,14)$, with $|D|=423$, carries three of the ten cycles.
+\item \textbf{The saw-knot is not a single-prime effect.} Residue $0$ is reached at least as often as
+chance for each prime separately. Any cutoff must come from the joint condition.
+\item \textbf{Channel definitions matter.} The filtered upper channel can be hit ($L=8$), the unfiltered
+one cannot.
+\end{enumerate}
+
+\section{Open problems}
+
+\begin{problem}
+Prove that $7n+45$ has no native cycle (computed: $L\le4000$; positive $L\le10{,}000$).
+\end{problem}
+\begin{problem}
+Explain why the residue $0$ count modulo a prime $p\mid D$ is at least $1/p$ of the words when no
+shorter pair has $p\mid D'$ ($41$ of $41$ cases here), or find a counterexample.
+\end{problem}
+\begin{problem}
+State and test a joint (all primes of $D$) version of the saw-knot: the fraction of words with
+$C\equiv0\pmod M$ for $M=|D|/\gcd(|D|,b)$ at wedge pairs, beyond what the prime-by-prime counts give.
+\end{problem}
+\begin{problem}
+Extend the negative search of $7n+45$ beyond $L=4000$, and bound the filtered upper channel of $7n+45$ at
+all depths (the bundle's Matveev argument applies).
+\end{problem}
+
+\paragraph{Reproducibility.} Files in \texttt{analyses/7n+45/}: predictions (dated), cycle table, cycle
+features, residue-$0$ counts by prime, the scripts that made them, and \texttt{make\_figure.py}. Searches
+used the programs \texttt{hyb.c} (hybrid explorer), \texttt{neck.c} (necklace explorer),
+\texttt{scanner\_check.py} (effective nuclei scanner) and \texttt{cyc.c} (cutoff study), all in
+\texttt{analyses/}; all arithmetic is exact.
+
+\paragraph{Acknowledgement.} Computations and drafting were carried out with the assistance of an AI
+system (Claude, Anthropic); all statements were checked as described.
+
+\begin{thebibliography}{9}
+\bibitem{Lagarias1990} J.~C.~Lagarias, The set of rational cycles for the $3x+1$ problem,
+\emph{Acta Arith.} \textbf{56} (1990), 33--53.
+\bibitem{Author3n1} A.~A.~Abdalsahib, The escaping word of the root system $3n+1$, manuscript, December 2026.
+\bibitem{Author5n1} A.~A.~Abdalsahib, An eight-step method for root systems $an+b$, calibrated on $5n+1$,
+manuscript, December 2026.
+\bibitem{Author13n1} A.~A.~Abdalsahib, Predicting before computing: the eight-step method applied blind to
+$13n+1$, manuscript, December 2026.
+\bibitem{AuthorLattice} A.~A.~Abdalsahib, The birth lattice of random systems $an+b$, manuscript,
+December 2026.
+\bibitem{AuthorMersenne} A.~A.~Abdalsahib, Mersenne systems and the saw-knot, manuscript, December 2026.
+\bibitem{AuthorHybrid} A.~A.~Abdalsahib, Hybrid cycle explorer (minimum bound and word tree), project
+notes, December 2026.
+\end{thebibliography}
+
+\end{document}
