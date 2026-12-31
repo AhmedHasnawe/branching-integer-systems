@@ -1,0 +1,78 @@
+=== Example 1: 7n+b, h=2 (binary branch, letters>=1), layer t=3, k=9
+layer t=3, K=9: Delta=169, words=28
+  e=(1, 1, 7)  s=[0, 1, 2]  Chat=67  gcd=1  beta=169
+  e=(1, 2, 6)  s=[0, 1, 3]  Chat=71  gcd=1  beta=169
+  e=(1, 3, 5)  s=[0, 1, 4]  Chat=79  gcd=1  beta=169
+  e=(1, 4, 4)  s=[0, 1, 5]  Chat=95  gcd=1  beta=169
+  e=(1, 5, 3)  s=[0, 1, 6]  Chat=127  gcd=1  beta=169
+  e=(1, 6, 2)  s=[0, 1, 7]  Chat=191  gcd=1  beta=169
+  e=(1, 7, 1)  s=[0, 1, 8]  Chat=319  gcd=1  beta=169
+  e=(2, 1, 6)  s=[0, 2, 3]  Chat=85  gcd=1  beta=169
+  e=(2, 2, 5)  s=[0, 2, 4]  Chat=93  gcd=1  beta=169
+  e=(2, 3, 4)  s=[0, 2, 5]  Chat=109  gcd=1  beta=169
+  e=(2, 4, 3)  s=[0, 2, 6]  Chat=141  gcd=1  beta=169
+  e=(2, 5, 2)  s=[0, 2, 7]  Chat=205  gcd=1  beta=169
+  e=(2, 6, 1)  s=[0, 2, 8]  Chat=333  gcd=1  beta=169
+  e=(3, 1, 5)  s=[0, 3, 4]  Chat=121  gcd=1  beta=169
+  e=(3, 2, 4)  s=[0, 3, 5]  Chat=137  gcd=1  beta=169
+  e=(3, 3, 3)  s=[0, 3, 6]  Chat=169  gcd=169  beta=1
+  e=(3, 4, 2)  s=[0, 3, 7]  Chat=233  gcd=1  beta=169
+  e=(3, 5, 1)  s=[0, 3, 8]  Chat=361  gcd=1  beta=169
+  e=(4, 1, 4)  s=[0, 4, 5]  Chat=193  gcd=1  beta=169
+  e=(4, 2, 3)  s=[0, 4, 6]  Chat=225  gcd=1  beta=169
+  e=(4, 3, 2)  s=[0, 4, 7]  Chat=289  gcd=1  beta=169
+  e=(4, 4, 1)  s=[0, 4, 8]  Chat=417  gcd=1  beta=169
+  e=(5, 1, 3)  s=[0, 5, 6]  Chat=337  gcd=1  beta=169
+  e=(5, 2, 2)  s=[0, 5, 7]  Chat=401  gcd=1  beta=169
+  e=(5, 3, 1)  s=[0, 5, 8]  Chat=529  gcd=1  beta=169
+  e=(6, 1, 2)  s=[0, 6, 7]  Chat=625  gcd=1  beta=169
+  e=(6, 2, 1)  s=[0, 6, 8]  Chat=753  gcd=1  beta=169
+  e=(7, 1, 1)  s=[0, 7, 8]  Chat=1201  gcd=1  beta=169
+
+=== Example 2: (21,70,7) reduced A=3, h=7, layer t=4, K=3
+layer t=4, K=3: Delta=262, words=20
+  e=(0, 0, 0, 3)  s=[0, 0, 0, 0]  Chat=40  gcd=2  beta=131
+  e=(0, 0, 1, 2)  s=[0, 0, 0, 1]  Chat=46  gcd=2  beta=131
+  e=(0, 0, 2, 1)  s=[0, 0, 0, 2]  Chat=88  gcd=2  beta=131
+  e=(0, 0, 3, 0)  s=[0, 0, 0, 3]  Chat=382  gcd=2  beta=131
+  e=(0, 1, 0, 2)  s=[0, 0, 1, 1]  Chat=64  gcd=2  beta=131
+  e=(0, 1, 1, 1)  s=[0, 0, 1, 2]  Chat=106  gcd=2  beta=131
+  e=(0, 1, 2, 0)  s=[0, 0, 1, 3]  Chat=400  gcd=2  beta=131
+  e=(0, 2, 0, 1)  s=[0, 0, 2, 2]  Chat=232  gcd=2  beta=131
+  e=(0, 2, 1, 0)  s=[0, 0, 2, 3]  Chat=526  gcd=2  beta=131
+  e=(0, 3, 0, 0)  s=[0, 0, 3, 3]  Chat=1408  gcd=2  beta=131
+  e=(1, 0, 0, 2)  s=[0, 1, 1, 1]  Chat=118  gcd=2  beta=131
+  e=(1, 0, 1, 1)  s=[0, 1, 1, 2]  Chat=160  gcd=2  beta=131
+  e=(1, 0, 2, 0)  s=[0, 1, 1, 3]  Chat=454  gcd=2  beta=131
+  e=(1, 1, 0, 1)  s=[0, 1, 2, 2]  Chat=286  gcd=2  beta=131
+  e=(1, 1, 1, 0)  s=[0, 1, 2, 3]  Chat=580  gcd=2  beta=131
+  e=(1, 2, 0, 0)  s=[0, 1, 3, 3]  Chat=1462  gcd=2  beta=131
+  e=(2, 0, 0, 1)  s=[0, 2, 2, 2]  Chat=664  gcd=2  beta=131
+  e=(2, 0, 1, 0)  s=[0, 2, 2, 3]  Chat=958  gcd=2  beta=131
+  e=(2, 1, 0, 0)  s=[0, 2, 3, 3]  Chat=1840  gcd=2  beta=131
+  e=(3, 0, 0, 0)  s=[0, 3, 3, 3]  Chat=4486  gcd=2  beta=131
+
+random pure coprime-branch layers: 19200 layers, 4569600 words
+L1 move law failures: 0
+L2 forced-divisor formula failures: 0
+L5 extreme-word formula failures: 0
+L3 primes p|Delta, p not | h-1:  (all / some / none words divisible), split by layer size >= 3p:
+   ('none', False): 19656
+   ('none', True): 1087
+   ('some', False): 9265
+   ('some', True): 10459
+L4 fraction of words with p | Chat (p not | h-1):
+   p= 3: 142249/435348 = 0.3267   1/p = 0.3333
+   p= 5: 123208/612583 = 0.2011   1/p = 0.2000
+   p= 7: 98135/636027 = 0.1543   1/p = 0.1429
+   p=11: 39078/435930 = 0.0896   1/p = 0.0909
+   p=13: 40009/437815 = 0.0914   1/p = 0.0769
+   p=17: 16740/272132 = 0.0615   1/p = 0.0588
+   p=19: 18633/341159 = 0.0546   1/p = 0.0526
+   p=23: 12367/258778 = 0.0478   1/p = 0.0435
+   p=29: 10261/292285 = 0.0351   1/p = 0.0345
+   p=31: 8221/211389 = 0.0389   1/p = 0.0323
+   p=37: 6005/153947 = 0.0390   1/p = 0.0270
+   p=41: 3240/105511 = 0.0307   1/p = 0.0244
+   p=43: 6687/269055 = 0.0249   1/p = 0.0233
+   p=47: 1807/73566 = 0.0246   1/p = 0.0213

@@ -1,0 +1,47 @@
+# Programs and data
+
+The programs, small data tables and notes behind the papers. Folder names match the paths cited in the papers.
+
+| Folder | What it holds | Cited by |
+|:--|:--|:--|
+| `cutoff_layer` | `cyc.c`, the minimum search; table of native layers for $a=3,5,7$ | algorithms_comparison, system_7n45, system_7n61 |
+| `necklace_explorer` | `neck.c`, one word per rotation class; result tables | algorithms_comparison, system_7n45 |
+| `hybrid_explorer` | `hyb.c`, the hybrid word tree; checks and result tables | algorithms_comparison, sterile_systems_sieve |
+| `relation_injection_scanner` | Source of the relation-injection scanner | algorithms_comparison |
+| `sterility` | Sieve generators, deep checks, `inv.c` (divisor-first search) | sterile_systems_sieve, algorithms_comparison |
+| `sterile_survey` | Notes and programs on what follows the last birth | algorithms_comparison |
+| `injection` | Relations for every divisor $h$, and their tests | injection_general_h |
+| `word_shape` | Word shape from divisors: notes, tests, saved output | algorithms_comparison |
+| `mersenne` | `checks.py` | mersenne_systems_sawknot |
+| `mersenne_pure` | `maxtrace.c` (peak tracer), census, check scripts | mersenne_pure_systems |
+| `mersenne_scanner` | Source of the Mersenne scanner | mersenne_pure_systems |
+| `effective_nuclei_scanner` | `scanner_check.py`, a re-implementation of the scanner's engine | mersenne_systems_sawknot, system_7n45, system_7n61 |
+| `random100` | Protocol, predictions and tables of the 700 random systems | birth_lattice_random_systems |
+| `7n+45`, `7n+61`, `13n+1` | Predictions, cycle tables and scripts for each system | system_7n45, system_7n61, prediction_13n1 |
+| `count_law_new` | Native-cycle census used by `sterility/sterility.py` | sterile_systems_sieve |
+
+## Requirements
+
+A C and C++ compiler, and Python 3 with `numpy`, `matplotlib` and `sympy`. The relation-injection scanner also needs the Boost headers.
+
+## Quick start
+
+Run these from inside `analyses/`:
+
+```
+gcc -O2 -o hyb hybrid_explorer/hyb.c -lm
+./hyb 3 5 5 1 300 | python3 hybrid_explorer/post.py    # all positive cycles of 3n+5 with L <= 300
+bash hybrid_explorer/verify.sh                          # hybrid search against three earlier tables
+python3 injection/injection_general_h_tests.py          # relations for every h
+python3 sterility/sterility.py                          # sterility sieve from the census
+```
+
+Run the scripts in `7n+45`, `7n+61`, `word_shape`, `sterile_survey` and `mersenne_pure` from inside their own folder.
+The shell scripts under `sterility/deep` and `sterility/inverse` record how the runs were made: they expect the
+compiled `hyb` and `inv` in the working folder, and output folders named `deep` and `invout`.
+
+## Not included
+
+- One generated table of about 440 MB (`pairs_all.csv`).
+- The source conversation and the two notes that `mersenne_systems_sawknot` mentions.
+- Compiled Windows programs. Their source is here, with on-screen text in Arabic.

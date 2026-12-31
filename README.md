@@ -72,7 +72,9 @@ pdflatex three_channel_framework.tex
 
 Two papers, Pair Transfer and Tail Family, are available as PDF only.
 
-Several papers cite code, data or notes under `analyses/`, and one refers to a stored source conversation. Those files are not in this repository.
+## Programs and data
+
+The programs, tables and notes that the papers cite are in [analyses](analyses/README.md), with the commands to rerun the main checks. One paper also refers to a stored source conversation, which is not in this repository.
 
 ## Use of AI
 
@@ -84,4 +86,4 @@ Please open an issue on this repository, naming the paper and the statement or e
 
 ## License
 
-The papers, figures and outline are available under the [Creative Commons Attribution 4.0 International License](LICENSE) (CC BY 4.0). You may share and adapt them, provided you credit the author.
+The papers, figures, outline, programs and data are available under the [Creative Commons Attribution 4.0 International License](LICENSE) (CC BY 4.0). You may share and adapt them, provided you credit the author.

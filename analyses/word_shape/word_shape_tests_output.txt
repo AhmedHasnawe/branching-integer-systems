@@ -1,0 +1,78 @@
+==== (21,70,7): A=3, B=10, h=7; primitive necklaces examined: 125287
+words with beta|B:
+  t=2 K=1 w=(0, 1) Delta=-2 beta=1 n0=-20 B/beta=10 cycle=True
+  t=2 K=2 w=(0, 2) Delta=40 beta=10 n0=1 B/beta=1 cycle=True
+  t=7 K=4 w=(0, 0, 0, 0, 3, 0, 1) Delta=214 beta=2 n0=115 B/beta=5 cycle=True
+  t=8 K=4 w=(0, 0, 0, 0, 0, 0, 2, 2) Delta=-4160 beta=5 n0=-8 B/beta=2 cycle=False
+T3 rate of q | Chat among words with q || Delta' (q<=50 prime power, >=200 words):
+  q=  2: 0/37647 = 0.0000   1/q = 0.5000
+  q=  4: 411/810 = 0.5074   1/q = 0.2500
+  q=  8: 985/2688 = 0.3664   1/q = 0.1250
+  q= 11: 657/7097 = 0.0926   1/q = 0.0909
+  q= 13: 1120/14520 = 0.0771   1/q = 0.0769
+  q= 16: 148/802 = 0.1845   1/q = 0.0625
+  q= 17: 539/9268 = 0.0582   1/q = 0.0588
+  q= 19: 52/649 = 0.0801   1/q = 0.0526
+  q= 29: 30/809 = 0.0371   1/q = 0.0345
+  q= 31: 133/3978 = 0.0334   1/q = 0.0323
+  q= 37: 106/4061 = 0.0261   1/q = 0.0270
+  q= 43: 46/1834 = 0.0251   1/q = 0.0233
+  q= 64: 283/6288 = 0.0450   1/q = 0.0156
+per t: necklaces, sum of 1/Delta' (expected passes if Chat were random), actual passes
+  t=1: 4  0.574  0
+  t=2: 9  1.264  2
+  t=3: 27  0.709  0
+  t=4: 120  0.227  0
+  t=5: 400  0.757  0
+  t=6: 1324  0.130  0
+  t=7: 7198  0.350  1
+  t=8: 25410  0.128  1
+  t=9: 90795  0.132  0
+T4 automaton count vs enumeration (all rotations):
+  t=6 K=5 Delta'=8039: DP=0  enumeration=0
+  t=7 K=4 Delta'=107: DP=7  enumeration=7
+  t=8 K=4 Delta'=416: DP=10  enumeration=10
+  t=8 K=6 Delta'=55544: DP=0  enumeration=0
+T5 phase-walk histogram test:
+  t=6 K=5 p=5: 252 words, 28 histograms, mixed histograms: 0
+  t=7 K=6 p=19: 924 words, 435 histograms, mixed histograms: 0
+  t=8 K=5 p=11: 792 words, 322 histograms, mixed histograms: 0
+==== 3n+5: A=3, B=5, h=2; primitive necklaces examined: 112317
+words with beta|B:
+  t=1 K=1 w=(1,) Delta=-1 beta=1 n0=-5 B/beta=5 cycle=True
+  t=1 K=2 w=(2,) Delta=1 beta=1 n0=5 B/beta=5 cycle=True
+  t=1 K=3 w=(3,) Delta=5 beta=5 n0=1 B/beta=1 cycle=True
+  t=2 K=3 w=(1, 2) Delta=-1 beta=1 n0=-25 B/beta=5 cycle=True
+  t=3 K=5 w=(1, 1, 3) Delta=5 beta=5 n0=19 B/beta=1 cycle=True
+  t=3 K=5 w=(1, 2, 2) Delta=5 beta=5 n0=23 B/beta=1 cycle=True
+  t=7 K=11 w=(1, 1, 1, 2, 1, 1, 4) Delta=-139 beta=1 n0=-85 B/beta=5 cycle=True
+T3 rate of q | Chat among words with q || Delta' (q<=50 prime power, >=200 words):
+  q=  5: 212/1012 = 0.2095   1/q = 0.2000
+  q=  7: 2836/19853 = 0.1428   1/q = 0.1429
+  q= 11: 2962/32648 = 0.0907   1/q = 0.0909
+  q= 13: 531/7085 = 0.0749   1/q = 0.0769
+  q= 17: 374/6462 = 0.0579   1/q = 0.0588
+  q= 19: 151/2864 = 0.0527   1/q = 0.0526
+  q= 23: 296/6713 = 0.0441   1/q = 0.0435
+  q= 31: 7/221 = 0.0317   1/q = 0.0323
+  q= 41: 153/6308 = 0.0243   1/q = 0.0244
+  q= 47: 39/1985 = 0.0196   1/q = 0.0213
+  q= 49: 20/1031 = 0.0194   1/q = 0.0204
+per t: necklaces, sum of 1/Delta' (expected passes if Chat were random), actual passes
+  t=1: 3  3.000  3
+  t=2: 6  1.412  1
+  t=3: 27  2.345  2
+  t=4: 120  0.592  0
+  t=5: 600  0.944  0
+  t=6: 3078  0.571  0
+  t=7: 16611  0.499  1
+  t=8: 91872  0.330  0
+T4 automaton count vs enumeration (all rotations):
+  t=5 K=8 Delta'=13: DP=0  enumeration=0
+  t=6 K=10 Delta'=59: DP=6  enumeration=6
+  t=7 K=12 Delta'=1909: DP=0  enumeration=0
+  t=8 K=13 Delta'=1631: DP=0  enumeration=0
+T5 phase-walk histogram test:
+  t=6 K=10 p=5: 126 words, 22 histograms, mixed histograms: 0
+  t=7 K=12 p=13: 462 words, 287 histograms, mixed histograms: 0
+  t=8 K=14 p=11: 1716 words, 525 histograms, mixed histograms: 0

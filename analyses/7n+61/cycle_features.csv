@@ -1,0 +1,3 @@
+min,sign,t,k,L,beta,cls,scale,block,grade,mu,kappa,eps,eps_over_t,local_extremal,channel,region,blocklaw_ok,D,word,elements
+61,1,1,3,4,1,Inherited,61,Atomic,1,1.0,3.0,0.1926,0.19265,True,lower,all-above,True,1,3,61
+41,1,13,37,50,61,Native,1,Atomic,9,1.538,2.8462,0.5044,0.0388,False,intermediate,all-above,True,40549943065,2 1 1 1 2 3 1 2 6 4 3 4 7,41 87 335 1203 4241 7437 6515 22833 39973 4373 1917 1685 741
