@@ -1,0 +1,2 @@
+INFO a=1023 b=1..255 (74 systems) sign=1 Lmax=10000 Zmax=1259.665020 Mmax=316176
+STATS nodes=261642 leaves=261642 walked=5889385 steps=4195703562 bigwalks=5889114 cycles=74 (at tree nodes 74) over=0 sec=661.341
