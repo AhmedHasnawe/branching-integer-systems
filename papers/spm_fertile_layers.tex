@@ -29,13 +29,15 @@ How the Fertile Layers Thin Out as $r$ Grows ($r=2,\dots,12$)}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} Adds Theorem~\ref{thm:cap} and Corollary~\ref{cor:cap} (a length-free cap on the excess, suggested in an external review).
+
 \begin{abstract}
 We follow the fertile layers (layers that hold a cycle) of the pure Mersenne systems
 $T(n)=(an+b)/2^{v_2(an+b)}$, $a=2^{r}-1$, $b$ odd, $b\le255$, $\gcd(a,b)=1$, from $r=2$ (the Collatz family $3n+b$)
 to $r=12$ ($a=4095$). Writing the layer of a positive cycle as $L=t(r+1)+e$ with $e=k-rt$, we prove that
 $e$ lies in a window that shrinks with $r$, that every cycle with $t<1/\log_2(1+1/a)$ has $e\ge0$ and minimum
 at most $b$, and that a two-step cycle on the ray $e=0$ exists \emph{if and only if}
-$\beta_q=(2^{r+1}-1)/(2^{\gcd(r+1,q+1)}-1)$ divides $b$; hence no such cycle exists when $r+1$ is prime.
+$\beta_q=(2^{r+1}-1)/(2^{\gcd(r+1,q+1)}-1)$ divides $b$; hence no such cycle exists when $r+1$ is prime. A length-free cap shows that for $r\ge10$ no positive cycle has $e>0$.
 An exact big-integer search, checked against an independent algebraic enumeration and the hybrid engine,
 shows that for $r=8,\dots,12$ the only fertile layers are $r+1$ (the fixed point $n=b$) and, rarely, $2(r+1)$.
 The number of positive fertile layers falls from $85$ at $r=2$ to $1$ or $2$ from $r=8$ on, and the negative side
@@ -97,6 +99,32 @@ If $b\le 2^{r}$ then $\mu<1$, so a cycle with $t=1$ has $e=0$: the only one-step
 For $r\ge8$ this holds for every $b\le255$.
 \end{corollary}
 
+\begin{theorem}[a length-free cap on the excess]\label{thm:cap}
+Put
+$$B(a,b)=\prod_{\substack{1\le n<b\\ n\ \text{odd}}}\frac{an+b}{(a+1)\,n}.$$
+Every positive cycle of the system $(a,b)$, of any length, satisfies $2^{e}\le B(a,b)$. In particular, if $B(a,b)<2$ then $e\le0$.
+\end{theorem}
+\begin{proof}
+Dividing $2^{k}=\prod_i(a+b/n_i)$ by $2^{rt}=(a+1)^{t}$ gives
+$$2^{e}=\prod_{i=0}^{t-1}f(n_i),\qquad f(n)=\frac{an+b}{(a+1)\,n}=1+\frac{b-n}{(a+1)\,n}.$$
+So $f(n)\le1$ for $n\ge b$ and $f(n)>1$ for $n<b$. The elements $n_i$ of a cycle are distinct odd positive integers, so dropping the
+factors with $n_i\ge b$ and adding the missing odd $n<b$ can only increase the product.
+\end{proof}
+
+\begin{corollary}[no positive excess for $r\ge10$]\label{cor:cap}
+Exactly (rational arithmetic),
+$$B(a,255)=12.1627\ldots,\ 3.7780\ldots,\ 1.99517\ldots,\ 1.4234\ldots,\ 1.1956\ldots\qquad(r=8,\dots,12),$$
+and each factor of $B(a,255)$ decreases as $a$ grows. Hence for $r\ge10$ and every $b\le255$ every positive cycle has $e\le0$,
+whatever its length. With Corollary~\ref{cor:ray}: for $r\ge10$, $b\le255$ and $t<1/\lambda$,
+$$k=rt,\qquad L=t\,(r+1).$$
+For $r=8$ the same holds ($e\le0$ for all cycles) when $b\le79$, and for $r=9$ when $b\le143$ (the largest pure $b$ with $B(a,b)<2$;
+for $r=2,\dots,7$ the thresholds are $b\le1,5,7,15,25,45$).
+\end{corollary}
+\begin{remark}
+This cap was suggested in an external review of the first version of this article (January 2027) and checked here: the values of
+$B(a,b)$ were recomputed exactly, and none of the $122$ cycles with $e>0$ in our lists (Section~4 and the census for $r\le7$) lies in a system with $B(a,b)<2$.
+\end{remark}
+
 \begin{theorem}[two-step ray births]\label{thm:two}
 Let $1\le q\le 2r-1$, $q\ne r$. The SPM system with parameter $b$ has a positive cycle with word $(q,\,2r-q)$ (so $t=2$, $e=0$, $L=2(r+1)$)
 if and only if
@@ -150,7 +178,8 @@ the tracer's for every $r=5,\dots,12$. For $r=5,6,7$ the tracer also reproduces 
 Combining the three: the positive and negative cycle lists below are complete for $b\le255$ up to
 $$L\le10000\ (r=8,9,10),\qquad L\lesssim17000\ (r=11),\qquad L\lesssim36900\ (r=12).$$
 The region $e<0$ (possible only for $t>1/\lambda$) was searched for $r=8,9,10$ up to $L=10000$ and found empty;
-for $r=11,12$ it lies beyond the covered layers.
+for $r=11,12$ it lies beyond the covered layers. By Corollary~\ref{cor:cap}, for $r\ge10$ no cycle beyond the covered layers can have $e>0$:
+only $e=0$ or $e<0$ remain possible there.
 \end{observation}
 
 \section{Results}
