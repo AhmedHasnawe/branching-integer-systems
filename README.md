@@ -84,6 +84,8 @@ The programs, tables and notes that the papers cite are in [analyses](analyses/R
 
 ## Comments and corrections
 
+Corrections already made are listed in [ERRATA.md](ERRATA.md). The revision of 1 January 2027 follows an external review of the whole library.
+
 Please open an issue on this repository, naming the paper and the statement or equation number. The author can also be reached at the address above.
 
 ## License

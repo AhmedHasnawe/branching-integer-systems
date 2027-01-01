@@ -33,6 +33,10 @@ Applied Blind to the Root System $13n+1$}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} The large-$r$ step of Theorem~\ref{thm:grade1} now
+reduces $k/r$ before Legendre's theorem is applied and covers every convergent with $q\le10^{30}$. The
+result is unchanged. The gap was found by an external review of the library.
+
 \begin{abstract}
 The eight-step method for root systems $an+b$ was calibrated on $5n+1$, whose cycles were known in
 advance. Here we test it blind. We choose the root $13n+1$, which appears neither in the author's earlier
@@ -228,9 +232,23 @@ $\|r\lt\|\le|k-r\lt|<4\cdot2^{-r}$.
 \emph{Small $r$.} Every $r\le3000$ and every $k$ adjacent to $r\lt$ was checked with exact integers,
 computing $\beta$ from $C$ (not only $D\mid2^v-1$, because of the congruence). No word has $\beta=1$.
 
-\emph{Large $r$.} For $r\ge6$, $4\cdot2^{-r}<1/(2r)$, so by Legendre's theorem $r$ is a convergent
-denominator of $\lt$. The $47$ convergent denominators in $(3000,10^{30}]$, computed with $400$-digit
-arithmetic, all have $\|r\lt\|\ge5.37\cdot10^{-31}$, while $4\cdot2^{-r}<2^{-2998}$ there.
+\emph{Large $r$.} Let $3000<r\le10^{30}$ and let $k$ be the integer with $|r\lt-k|<4\cdot2^{-r}$.
+Write $k/r=p/q$ in lowest terms, with $g=\gcd(k,r)$ and $r=gq$. Since $4\cdot2^{-r}<1/(2r)$ for $r\ge6$,
+\[
+\Big|\lt-\frac{p}{q}\Big|<\frac{1}{2r^{2}}\le\frac{1}{2q^{2}},
+\]
+so by Legendre's theorem the reduced fraction $p/q$ is a convergent of $\lt$, with $q\le10^{30}$, and
+\[
+|r\lt-k|=g\,|q\lt-p|\ \ge\ |q\lt-p| .
+\]
+All $53$ convergents of $\lt$ with $q\le10^{30}$ (not only those with $q>3000$, because $q$ can be
+smaller than $r$) were enclosed in $400$-digit intervals; every one has
+\[
+|q\lt-p|\ge5.37\cdot10^{-31}>2^{-101},
+\]
+while $4\cdot2^{-r}<2^{-2998}$ for $r>3000$. Version~1 applied Legendre's theorem to $r$ without
+reducing $k/r$ first and checked only the convergents with $q>3000$; the reduction step was added after
+an external review of the library. The numerical bound of version~1 was correct.
 
 \emph{All $r$.} Baker's theory \cite{Baker} gives an effective lower bound for $|k\log2-r\log13|$ of
 the form $\exp(-C_0\log r)$, which beats $4\cdot2^{-r}\ln2$ for large $r$. An explicit cutoff

@@ -33,6 +33,11 @@ Calibrated on the Supercritical Root $5n+1$}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} The large-$r$ step of Theorem~\ref{thm:grade1} is
+corrected: the bound $2^{-25}$ of version~1 was false, and the reduction of $k/r$ before Legendre's
+theorem was missing. The corrected certificate gives $2^{-102}$, and the theorem is unchanged. The
+errors were found by an external review of the library.
+
 \begin{abstract}
 In earlier work on the root system $3n+1$ we developed tools for locating where a new cycle or an
 escaping orbit would have to live: the inheritance test, invariance of the support under rumination,
@@ -288,10 +293,39 @@ where $\|\cdot\|$ is the distance to the nearest integer.
 integer arithmetic, computing $\beta$ from $C$ (not only $D\mid 2^v-1$, because of
 Proposition~\ref{prop:dual}). The solutions with $\beta=1$ are the three in the table.
 
-\emph{Large $r$.} For $r\ge 6$, $4\cdot 2^{-r}<1/(2r)$, so by Legendre's theorem $r$ must be the
-denominator of a convergent of the continued fraction of $\lf$. All $62$ convergent denominators up to
-$10^{30}$ were computed with $300$-digit arithmetic; each has $\|r\lf\|>2^{-25}$, while
-$4\cdot2^{-r}<2^{-2998}$ for $r>3000$. So no $r$ in $(3000,10^{30}]$ qualifies.
+\emph{Large $r$.} Let $3000<r\le10^{30}$ and let $k$ be the integer with $|r\lf-k|<4\cdot2^{-r}$.
+Write the fraction in lowest terms,
+\[
+\frac{k}{r}=\frac{p}{q},\qquad g=\gcd(k,r),\qquad r=gq .
+\]
+Since $4\cdot2^{-r}<1/(2r)$ for $r\ge6$,
+\[
+\Big|\lf-\frac{p}{q}\Big|<\frac{4\cdot2^{-r}}{r}<\frac{1}{2r^{2}}\le\frac{1}{2q^{2}},
+\]
+so by Legendre's theorem $p/q$ is a convergent of the continued fraction of $\lf$, with $q\le r\le10^{30}$.
+(Legendre's theorem speaks about the reduced fraction; $r$ itself need not be a convergent denominator.)
+Moreover
+\[
+|r\lf-k|=g\,|q\lf-p|\ \ge\ |q\lf-p| .
+\]
+The $63$ convergents $p/q$ of $\lf$ with $q\le10^{30}$ were computed, and for each one the quantity
+$|q\lf-p|$ was enclosed in a $400$-digit interval (interval arithmetic, so the bound is rigorous).
+Every lower endpoint exceeds
+\[
+2.38\cdot10^{-31}>2^{-102},
+\]
+the smallest value occurring at $q=168364430217807271077439938400$. Hence
+$|r\lf-k|>2^{-102}>4\cdot2^{-r}$ for every $r>3000$, and no $r$ in $(3000,10^{30}]$ qualifies.
+
+\emph{Correction.} Version~1 of this proof stated that every convergent denominator $q\le10^{30}$ has
+$\|q\lf\|>2^{-25}$. That is false: for $q=15392313$, $p=35739844$,
+\[
+|q\lf-p|\approx1.8997\cdot10^{-8}<2^{-25}\approx2.9802\cdot10^{-8},
+\]
+and $48$ of the $63$ convergents lie below $2^{-25}$. Version~1 also applied Legendre's theorem to $r$
+without first reducing $k/r$. Neither error changes the theorem, because the true lower bound $2^{-102}$
+is still far above $4\cdot2^{-r}<2^{-2998}$. The certificate (script \texttt{grade1\_certificate.py})
+was written after an external review of the library, which found both errors.
 
 \emph{All $r$.} The linear form $k\log 2-r\log 5$ has an effective lower bound of the form
 $\exp(-C_0\log r)$ (Baker's theory, \textsc{Known}), which exceeds $4\cdot 2^{-r}\ln 2$ for $r$ large.

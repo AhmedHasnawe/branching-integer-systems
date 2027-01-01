@@ -31,6 +31,10 @@ the Composite Child $7n+45$ and Its Six Parents}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} The density of the birth lattice is $1/24$ of the residue pairs modulo $12$ (not one sixth), and
+the block law now excludes the fixed point $-9$, where the valuation is infinite. Corrected after an
+external review.
+
 \begin{abstract}
 We apply every tool built so far in this research programme to one system that was never studied
 before, $7n+45$, following a seven-step plan: father and inheritance, birth condition, deep exhaustive
@@ -152,8 +156,13 @@ $t=k$ gives only the word $1^t$, which is not primitive for $t\ge2$. So the earl
 native pair is $(t,k)=(2,14)$, $L=16$, and the earliest negative one is $(8,20)$, $L=28$.
 \end{corollary}
 
-This is the birth-lattice law of \cite{AuthorLattice} worked out for $b=45$: one sixth of the residue
-pairs modulo $12$, and only one class of $(t,k)$ modulo $12$ per even $t$.
+This is the birth-lattice law of \cite{AuthorLattice} worked out for $b=45$: of the $144$ residue pairs
+$(t\bmod12,\,k\bmod12)$ only $6$ survive ($t$ even and $k\equiv t$), that is
+\[
+\frac{6}{144}=\frac1{24}
+\]
+of the pairs, with one class of $k$ modulo $12$ per even $t$. (Version~1 said ``one sixth''; corrected
+after an external review. The lattice condition itself is unchanged.)
 
 \section{Step 3: exhaustive search in depth}
 
@@ -212,7 +221,7 @@ suggests.
 \section{Step 4: structure}
 
 \begin{proposition}[Block law around an integer fixed point, \textsc{Proved}]
-For odd $x$ put $r=\vtwo(x+9)$. Then the next $r$ letters of $x$ under $7n+45$ are $(1^{r-1},q)$ with
+For odd $x\neq-9$ put $r=\vtwo(x+9)$. Then the next $r$ letters of $x$ under $7n+45$ are $(1^{r-1},q)$ with
 $q\ge2$, and inside the run $\vtwo(x_j+9)$ falls by one per step.
 \end{proposition}
 \begin{proof}
@@ -221,7 +230,9 @@ $\vtwo(7x+45)=1$: the letter is $1$ and $\vtwo(T(x)+9)=r-1$. If $r=1$, both $7(x
 valuation $1$, so their difference has valuation at least $2$: the letter is $q\ge2$.
 \end{proof}
 
-Because $-9$ is itself a cycle, a run of $r$ ones means $x\equiv-9\pmod{2^r}$: the orbit shadows the
+The point $x=-9$ itself is excluded: there $x+9=0$ and $\vtwo(0)$ is infinite, so the orbit stays at
+$-9$ with the letter $1$ for ever; the fixed point $-9$ must be left out of any average of the run
+valuation. Because $-9$ is itself a cycle, a run of $r$ ones means $x\equiv-9\pmod{2^r}$: the orbit shadows the
 negative fixed point $2$-adically. On the ten cycles the mean run valuation is $\mu=1.0$ to $1.5$ (the
 $L=42$ cycle: $1.18$), below the random value $2$, as in $13n+c$ \cite{Author13n1}.
 

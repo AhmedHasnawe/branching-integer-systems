@@ -77,7 +77,7 @@ Only $1/2^{r-1}$ of the odd starts are needed (the class of $b$).
 
 Results, positive side, all 587 systems:
 - $B=10^{7}$: exactly the same cycles as the hybrid census (535, 257, 90, 161, 81, 143 for $a=3,\dots,127$), cycle by cycle. The only cycles above $10^{7}$ are two cycles of $a=3$. For $a\ge7$ **every cycle of the census has maximum $\le10^{7}$**, and no cycle with maximum $\le10^{7}$ lies beyond the census.
-- $B=10^{9}$ ($a\ge7$, 512 systems, about 20 minutes): again exactly the census, 257, 90, 161, 81, 143 cycles. Largest cycle maximum: $223{,}997$ ($a=7$), $2{,}519$, $20{,}869$, $2{,}111$, $8{,}319$.
+- $B=10^{9}$ ($a\ge7$, 502 systems, about 20 minutes): again exactly the census, 257, 90, 161, 81, 143 cycles. Largest cycle maximum: $223{,}997$ ($a=7$), $2{,}519$, $20{,}869$, $2{,}111$, $8{,}319$.
 
 ## 6. The support sieve and sterility (PROVED + COMPUTED)
 **Positive side.** The word $(r)$ has $D=2^{r}-a=1$, so $\beta=1$: $n=b$ is a fixed point of **every** $an+b$. $1\in S_a^{+}$, so no Mersenne system is ever positively sterile; the real question is **native** cycles ($\beta=b$).
@@ -94,9 +94,10 @@ Minimal supports $\le255$ found (sign −, with the first $(t,k)$):
 | 127 | 63, 95, 111, 119, 123, 125 (t=1 only) |
 
 For $a=63,127$ (and $b\le255$, $L\le500$) negative fertility is **exactly** "b is a multiple of some $2^{r}-1-2^{j}$". The roots $an+1$ ($a\ge7$) have no negative cycle in the range.
+**Correction (2027-01-01).** The fixed points $t=1$ give negative fertile layers $k+1$ when $(2^{r}-1-2^{k})\mid b$, but the first negative fertile layer need not be such a fixed point, and $b$ need not be a multiple of a generator: $7n+11$ has the negative cycle $-3\to-5\to-3$ with $(t,k,L)=(2,4,6)$, $D=-33$, $S=9$, and no negative fixed point. (Found by an external review.)
 
 ## 7. Where the natives are, and a closed form on the ray (PROVED + COMPUTED)
-Positive natives for $a\ge7$, $b\le255$: 104 cycles. **54 of them lie on the main ray $k=rt$** (so straddle $b$), 15 more are fixed points ($t=1$, $k>r$), the remaining 35 lie off the ray.
+Positive natives for $a\ge7$, $b\le255$: 96 cycles. **54 of them lie on the main ray $k=rt$** (so straddle $b$), 15 more are fixed points ($t=1$, $k>r$), the remaining 27 lie off the ray. (Corrected 2027-01-01 after an external review: the first version said 104 and 35; a recount of `native_cycles_b255.txt` gives 96 and 27.)
 **Fixed points** ($t=1$): $\beta=2^{k}-a$, natives exactly $b=2^{k}-2^{r}+1$ ($k>r$): e.g. $7n+9,\,25,\,57,\,121,\,249$; $127n+129$.
 **Two-letter ray words** $(q,\,2r-q)$: $D=2^{2r}-a^{2}=2a+1=2^{r+1}-1$ and $C=a+2^{q}$. Since $2C\equiv2^{q+1}-1 \pmod{2^{r+1}-1}$:
 $$\beta(q,\,2r-q)=\frac{2^{\,r+1}-1}{2^{\gcd(r+1,\;q+1)}-1}.$$
@@ -129,7 +130,7 @@ For $t<1/\lambda$ it fails as soon as $B\ge b$ (Section 3). First allowed $t$ wi
 - **Residue tree / minimum bound** are inside `hyb.c`; Baker-type linear forms are not used (as before).
 
 ## 10. Exact combined statement (COMPUTED + PROVED)
-For each of the 512 pure systems with $a\in\{7,15,31,63,127\}$, $b\le255$, positive side:
+For each of the 502 pure systems with $a\in\{7,15,31,63,127\}$, $b\le255$, positive side:
 $$\text{every cycle with } L\le1000 \text{ or with maximum } \le10^{9} \text{ is in our list (cycle by cycle the same two lists).}$$
 A further positive cycle would need **both** $L>1000$ **and** maximum $>10^{9}$; if moreover all its elements exceed $10^{9}$, its number of odd steps $t$ is at least the value in the Section 9 table (for example $t\ge2{,}964$ for $7n+255$, $t\ge91{,}313$ for $7n+1$).
 

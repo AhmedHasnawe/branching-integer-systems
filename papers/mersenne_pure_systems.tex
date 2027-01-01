@@ -28,6 +28,8 @@ Self-Similarity, the Peak Tracer, and the Law of Fertile Layers}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} Corrected after an external review: the census has $502$ pure systems (not $512$) and $96$ positive natives (not $104$); the rule for the first negative fertile layer is withdrawn (counterexample $7n+11$).
+
 \begin{abstract}
 We apply the tools of our programme (support sieve, relations injection, word shape, saw-knot split,
 hybrid search) to the pure Mersenne systems $T(n)=(an+b)/2^{v_2(an+b)}$ with $a=2^{r}-1$, $h=2$, $b$ odd,
@@ -178,12 +180,12 @@ $2{,}111$, $8{,}319$ for $a=15,31,63,127$.
 \end{observation}
 
 \begin{corollary}[Computed + Proved]
-For each of the $512$ pure systems with $a\in\{7,15,31,63,127\}$, $b\le255$, every positive cycle with
+For each of the $502$ pure systems with $a\in\{7,15,31,63,127\}$, $b\le255$, every positive cycle with
 $L\le1000$ or with maximum $\le10^{9}$ is in our list. A further positive cycle needs both $L>1000$ and
 maximum $>10^{9}$.
 \end{corollary}
 
-\section{The support sieve}
+\section{The support sieve}\label{sec:sieve}
 \textbf{Positive side.} The word $(r)$ has $D=2^{r}-a=1$, $\beta=1$: $n=b$ is a fixed point of every
 $an+b$. No Mersenne system is positively sterile; the question is native cycles.
 
@@ -205,8 +207,9 @@ So for $a=63,127$ negative fertility is exactly ``$b$ is a multiple of some $2^{
 \end{observation}
 
 \section{Native cycles on the ray}
-Positive natives with $a\ge7$, $b\le255$: $104$; $54$ lie on the ray $k=rt$, $15$ more are fixed points
-$t=1$, $k>r$, with $b=2^{k}-2^{r}+1$.
+Positive natives with $a\ge7$, $b\le255$: $96$; $54$ lie on the ray $k=rt$, $15$ more are fixed points
+$t=1$, $k>r$, with $b=2^{k}-2^{r}+1$, and the remaining $27$ lie off the ray. (Version~1 said $104$
+natives and $512$ systems; a recount from the stored cycle list gives $96$ and $502$.)
 \begin{proposition}[Proved]
 For the two-letter ray word $(q,\,2r-q)$, $1\le q\le2r-1$:
 \[
@@ -283,8 +286,16 @@ The share of positive cycles on the ray ($e=0$) is $27\%,64\%,90\%,96\%,96\%,99\
 For a fixed $b$ (e.g.\ $b=11,19,23,37,47$) only the layer $r+1$ survives from $r=5$ on, apart from the
 ray births $L=2(r+1)$ of Section~7 (e.g.\ $127n+17$ at $L=16$).
 \end{observation}
-On the negative side there is no such law: the first fertile layer is $k+1$ for the smallest $k<r$ with
-$(2^{r}-1-2^{k})\mid b$, and many $b$ are negatively sterile.
+On the negative side there is no such law. Each $k<r$ with $(2^{r}-1-2^{k})\mid b$ gives a negative
+fixed point at layer $k+1$, but the first negative fertile layer need not come from a fixed point, and
+$b$ need not be a multiple of any generator. For example $7n+11$ has no negative fixed point
+($7-2=5$ and $7-4=3$ do not divide $11$), yet it has the negative cycle
+\[
+-3\xrightarrow{\;q=1\;}-5\xrightarrow{\;q=3\;}-3,\qquad (t,k,L)=(2,4,6),\quad D=-33,\quad S=9 ,
+\]
+in agreement with the support $11$ listed for $a=7$ in Section~\ref{sec:sieve}. Many $b$ are negatively
+sterile. (Version~1 stated that the first negative fertile layer is always such a fixed point; the
+counterexample $7n+11$ was found by an external review.)
 
 \section{Literature tools on the same systems}
 \textbf{Eliahou's condition} (all elements $>B$): for Mersenne $a$,

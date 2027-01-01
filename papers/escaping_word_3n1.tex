@@ -32,6 +32,10 @@ Mersenne Blocks, Birth Windows and an Entropy Deficit}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} The theorem on channels and grades now says that grade belongs to the cyclic word: an interior
+oriented word can be a rotation of a grade-one edge necklace (example $(1,5,1)$ in $5n+1$). Corrected
+after an external review.
+
 \begin{abstract}
 We study the Collatz map on odd integers, $x\mapsto (3x+1)/2^{q}$, within the layered word framework
 of branching integer systems: words $Q=(q_1,q_2,\dots)$, layers $L=t+k$, numerators $C$,
@@ -226,14 +230,24 @@ $b_i$ is $2^k$, which gives $(2^k-3^t)s_1=S_m$. The relation with $C$ is $n=x_1=
 
 \begin{theorem}[Channels and grades, \textsc{Proved}]
 The lower-channel word $(1,\dots,1,k-t+1)$ and the upper-channel word $(k-t+1,1,\dots,1)$ of a pair
-$(t,k)$ are the same cyclic word, of grade $1$; the layer channels are also of grade $1$. Hence the
-settled channels are exactly grade $1$, and the intermediate channel is grade $m\ge2$. For grade $1$,
+$(t,k)$ are the same cyclic word, of grade $1$; the layer channels are also of grade $1$. Grade is a
+property of the cyclic word, not of one written rotation. So, counted as cyclic words (necklaces), the
+settled channels are exactly grade $1$, and a necklace that has no rotation on an edge is of grade
+$m\ge2$. A single \emph{oriented} word in the interior can still be of grade $1$: it is then another
+rotation of an edge necklace. For grade $1$,
 $\gcd(D,3^r-2^r)=\gcd(D,2^v-1)$ and $\beta=1$ iff $D\mid 2^v-1$, which forces
 $0<2^{r+v}-3^r\le 2^v-1$.
 \end{theorem}
 \begin{proof}
 $(2^{r+v}-3^r)+(3^r-2^r)=2^r(2^v-1)$ and $D$ is odd. The rest is Theorem~\ref{thm:dual} with $m=1$.
 \end{proof}
+
+\begin{remark}[Orientation]
+Example in $5n+1$: the word $(1,5,1)$ has grade $1$, $S=99$, $D=3$ and $n=33$, and it lies strictly
+inside its pair, while the edges of that pair give $39$ and $249$; it is the rotation of the edge word
+$(1,1,5)$ of the same cycle $13\to33\to83$. Any statement about ``the intermediate channel'' must say
+whether it counts oriented words or necklaces. (Added in version~2 after an external review.)
+\end{remark}
 
 \begin{remark}[\textsc{Known}]
 No cycle of grade $1$ exists other than the fixed point (Steiner \cite{Steiner1977}); grade $2$ is closed

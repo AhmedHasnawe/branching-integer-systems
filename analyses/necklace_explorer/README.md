@@ -62,7 +62,12 @@ for plain enumeration, which takes about half of it.
   systems, census mode took 0.16 s against 0.3 s for the min-search, and gives Inherited cycles and the full word
   list too.
 
-## 6. OPEN
+## 6. Skipped pairs (added 2027-01-01, after an external review)
+`neck.c` uses 128-bit integers. A pair $(t,k)$ whose numbers would exceed that is skipped with a `skip (t,k)` line
+on stderr. A census is complete only if no `skip` line was printed (the reruns of the stored small scans made by the
+review were inside the safe range); a request that prints `skip` must not be called complete.
+
+## 7. OPEN
 - Depth: the census is exponential in L (about 1.618^L); L ~ 50 is the practical end on 4 cores. Deeper work must
   stay with the minimum-bound search, or prune by the minimum bound inside the necklace tree (not done).
 - A sharper generator (Sawada's fixed-density necklace algorithm, constant time per necklace) could get closer to

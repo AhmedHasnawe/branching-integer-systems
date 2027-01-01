@@ -43,10 +43,15 @@ Fix any bound $B$. Every new cycle falls in exactly one of two cases:
 
    $$0\;<\;k-t\log_2 a\;<\;t\log_2\!\Big(1+\frac{b}{aB}\Big).$$
 
-   Since $k$ is an integer, $k=\lceil t\log_2 a\rceil$, and $t$ must satisfy
-   $\lceil t\log_2 a\rceil-t\log_2 a<t\log_2(1+b/(aB))$. This is a **Diophantine condition on the layer only**:
+   Since $k$ is an integer, $t$ must satisfy
+   $\lceil t\log_2 a\rceil-t\log_2 a<t\log_2(1+b/(aB))$ (for $t\log_2 a$ not an integer). This is a **Diophantine condition on the layer only**:
    it picks the $t$ for which $t\log_2 a$ falls just below an integer, i.e. the $t$ built from the convergent
    denominators of $\log_2 a$.
+   **Correction (2027-01-01, after an external review).** The value $k=\lceil t\log_2 a\rceil$ is forced only while the
+   window width $w=t\log_2(1+b/(aB))$ is at most $1$. The width grows linearly in $t$; once $w>1$ the window holds
+   more than one integer $k$, and once $w\ge1$ the condition is satisfied automatically, so it excludes nothing for
+   $t\ge1/\log_2(1+b/(aB))\approx aB\ln2/b$. The Diophantine condition therefore restricts only the range
+   $t<1/\log_2(1+b/(aB))$; it does not close all depths.
 
 So the fertile layers are contained in
 (layers of the finitely many cycles found in case 1) $\cup$ (the candidate layers of case 2).

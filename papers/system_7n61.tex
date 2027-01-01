@@ -31,10 +31,14 @@ the System $7n+61$ and the Prime Children of $7n+1$ between $60$ and $100$}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} The inheritance statement for prime $b$ now carries its depth limit: it inherits $b$ times every
+cycle of $7n+1$, and only $n=b$ is known up to $L=10{,}000$. Corrected after an external review.
+
 \begin{abstract}
 For $a=7=2^3-1$ every system $7n+b$ inherits the cycle $n=b$ from the fixed point $1$ of its father
 $7n+1$, so a system with no inherited cycle does not exist. The closest one can come is a prime $b$,
-which inherits that cycle and nothing else. We survey the eight primes $b$ between $60$ and $100$ and
+which inherits exactly the cycles of $7n+1$ scaled by $b$; within the computed range ($L\le10{,}000$)
+that is the single cycle $n=b$. We survey the eight primes $b$ between $60$ and $100$ and
 analyse the richest of them with every tool of the programme. Exactly three of the eight have native
 cycles with $L\le3000$: $7n+79$ (three cycles at $L=9$, forced by $2^7-7^2=79$), $7n+89$ (one at
 $L=32$) and $7n+61$, whose single native cycle is Atomic and is born late, at $L=50$, with
@@ -67,13 +71,18 @@ $\beta\mid b$, native iff $\beta=b$ \cite{Author7n45}.
 
 \begin{proposition}[\textsc{Proved}]
 For every odd $b$, $n=b$ is a fixed point of $7n+b$; it is the fixed point $1$ of $7n+1$ scaled by $b$.
-If $b$ is prime, the cycles of $7n+b$ are this one and the native cycles of $7n+b$, and nothing else.
+If $b$ is prime, every cycle of $7n+b$ is either native or $b$ times a cycle of $7n+1$; the inherited
+part is exactly the set of all cycles of $7n+1$ (support $1$) multiplied by $b$. Within the computed
+range the inherited part is only $n=b$: the only cycle of $7n+1$ with $L\le10{,}000$ is $1$
+(\textsc{Computed}). That $7n+1$ has no other cycle at any depth is \textsc{Open}.
 \end{proposition}
 \begin{proof}
-$7b+b=8b$, so $T(b)=b$. The divisors of a prime $b$ are $1$ and $b$; the only cycle of $7n+1$ with
-$L\le10{,}000$ is $1$ \cite{Author7n45}, and in general any cycle of $7n+1$ scaled by $b$ is the
-inherited part.
+$7b+b=8b$, so $T(b)=b$. The support of any cycle divides the prime $b$, so it is $1$ (a cycle of $7n+1$
+scaled by $b$) or $b$ (native). The search of $7n+1$ to $L\le10{,}000$ is in \cite{Author7n45}.
 \end{proof}
+\noindent Version~1 stated the last sentence without the depth limit; the full inheritance statement
+rests on the (open) classification of the cycles of $7n+1$ at all depths. Corrected after an external
+review.
 
 The reason is that $7=2^3-1$ is a Mersenne number: $7\cdot1+1=2^3$. The same holds for every
 $a=2^r-1$. For $a$ not of this form (such as $5$, $9$, $11$) a prime $b$ can give a system with no
@@ -223,7 +232,7 @@ only native cycle.}
 
 \begin{enumerate}[nosep]
 \item For $a=2^r-1$ no system escapes inheritance: $n=b$ is always a cycle. A prime $b$ is the purest
-case.
+case: it inherits only $b$ times the cycles of $7n+1$, which is $n=b$ alone as far as computed.
 \item The counting law, with the ``exactly $b$'' factor, predicted the total over eight systems ($5.08$
 expected, $5$ found) and, in each of the three systems with a birth, the pair where it happened.
 \item $7n+61$ has a pure (native, Atomic, primitive) cycle born at $L=50$, deeper than $L=42$ in $7n+5$

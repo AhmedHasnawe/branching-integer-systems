@@ -38,6 +38,10 @@ Using a Three-Channel Framework\\[1mm]
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} The ``low-bit'' premise (no bit of $C$ at position $k$) is shown false by carries, e.g.\
+$Q=(3,2,1)$, $C=65=2^{6}+1$; arguments that used it are withdrawn. Raised by an external review. The author's
+original Word manuscript is not changed; this article reports and repairs it.
+
 \begin{abstract}
 We develop a purely constructive framework for two-branch integer maps
 \[
@@ -671,9 +675,15 @@ n\equiv2^{\,d_{t-1}-k}\pmod 3 .
 $3^{t-1-j}\cdot2^{d_j}$. In the intermediate band the $d_j$ are spread out: neither packed early (which gives
 $\Cmax$) nor in the staircase $d_j=j$ (which gives $\Cmin$). The divisibility $2^{k}-3^{t}\mid C$ imposes:
 \begin{itemize}[nosep]
-\item[(A)] \emph{Low-bit shape.} Each term is odd times a power of two with exponent $\le k-1$, so $C$ has no bit
-at position $k$; if $C=m\left(2^{k}-3^{t}\right)=m2^{k}-m3^{t}$, the block $m2^{k}$ must be cancelled by $m3^{t}$
-in binary. The manuscript argues that this perfect cancellation happens only for edge-like layouts.
+\item[(A)] \emph{Low-bit shape.} Each term is odd times a power of two with exponent $\le k-1$. The manuscript
+infers that $C$ has no bit at position $k$, so that in $C=m\left(2^{k}-3^{t}\right)=m2^{k}-m3^{t}$ the block $m2^{k}$
+must be cancelled by $m3^{t}$ in binary, and argues that this happens only for edge-like layouts. \textbf{The
+premise is false} (corrected in version~2): the terms carry when they are added, so $C$ can have bits at
+position $k$ and above. For example $Q=(3,2,1)$ in $3n+1$ has $k=6$ and
+\[
+C=3^{2}+3\cdot2^{3}+2^{5}=65=2^{6}+1 .
+\]
+So (A) gives no restriction at all and cannot be used as supporting evidence.
 \item[(B)] \emph{Step-by-step consistency.} The manuscript argues that divisibility forces a chain of congruences
 that drives the pattern to the boundaries.
 \item[(C)] \emph{Size.} For fixed $(L,t)$ the number of interior layouts grows polynomially with $L$, while
@@ -828,8 +838,9 @@ pairing with $-7$ under the one-step map; and $n=-1$ at $(1,1)$ (\st{Computed}, 
 positive fixed points; the notable negative representative is $-5$.
 
 \paragraph{2. Intermediate channel.} \emph{Positive}: none other than $1$; the manuscript argues that interior
-layouts fail the prefilters, the range gate $|D|\le\Cmax^{\rm acc}(t,k)$, and lack the top $2^{k}$ bit
-(\st{Open}; \st{Computed} for $L\le10{,}000$). \emph{Negative}: they may appear and are manifestations of the
+layouts fail the prefilters and the range gate $|D|\le\Cmax^{\rm acc}(t,k)$ (\st{Open}; \st{Computed} for
+$L\le10{,}000$). The manuscript's further argument that interior layouts ``lack the top $2^{k}$ bit'' rests on a
+false premise (see (A) in Section~\ref{sec:collatz}) and is withdrawn. \emph{Negative}: they may appear and are manifestations of the
 known negative cycles, e.g.\ $-17$ (\st{Computed}).
 
 \paragraph{3. Maximum (accelerated) channel.} All static points are exactly $n\in\{1,-1,-7\}$: $n=1$; $n=-1$, fixed
@@ -915,7 +926,8 @@ which must be $0$ whenever $k\equiv t\pmod2$ (\st{Proved}).
 \end{enumerate}
 
 \paragraph{3. Two structural observations.} (A) \emph{Low-bit support}: for interior layouts
-($d_{t-1}\le k-1$) $C$ has no contribution at level $2^{k}$. For $3n+1$ this was argued to almost kill the
+($d_{t-1}\le k-1$) no single term of $C$ sits at level $2^{k}$, but the sum can, because of carries (premise
+corrected in version~2; see (A) above), so this gives no restriction. For $3n+1$ this was argued to almost kill the
 interior; for $5n+1$ the twist is that $D=2^{k}-5^{t}$ can be small, e.g.\ $D=3$ at $(t,k)=(3,7)$, so interior
 divisibility can happen. (B) \emph{Valuation ladder}: the prime-wise constraints (especially mod $3$) push layouts
 to the edges, but when $D$ is small ($3,9,\dots$) many interior $C$ pass, so interior positives genuinely occur.

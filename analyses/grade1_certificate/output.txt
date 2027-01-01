@@ -1,0 +1,6 @@
+a=5: 63 convergents with q<=1e30; all |q*log2(a)-p| > 2^-102; smallest 2.38204e-31 at q=168364430217807271077439938400
+       48 of them are below 2^-25; first: q=15392313
+       grade-one solutions with r<=3000 (r, v, D, n): [(1, 1, -1, -1), (2, 3, 7, 1), (3, 4, 3, 13)]
+a=13: 53 convergents with q<=1e30; all |q*log2(a)-p| > 2^-102; smallest 5.37409e-31 at q=896680716090433185136144457409
+       42 of them are below 2^-25; first: q=24420871
+       grade-one solutions with r<=3000 (r, v, D, n): []

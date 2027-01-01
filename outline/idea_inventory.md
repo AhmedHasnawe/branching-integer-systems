@@ -4,11 +4,13 @@
 
 Ahmed Abdalmuhsin Abdalsahib, Al-Furat Al-Awsat Technical University, Samawah Technical Institute, ins.ahmd@atu.edu.iq
 
-31 December 2026, companion to draft 3 of the outline
+31 December 2026, companion to draft 3 of the outline; revised 1 January 2027
 
 This inventory is built from a complete reading of the sources, not from samples: every library paper, every report in the analyses folder, the main research file and the other files of its bundle, the original manuscript, and the project's working notes. It holds **311 items** in 25 groups. The last column gives the article number in draft 3 of the outline, or the letter of an appendix.
 
 **Update (31 Dec, evening):** groups X and Y add the 29 ideas of the two papers "Pair-Transfer Framework" and "Tail-Family Law". Most of their ideas were already in the library in another form (product identity, support condition, rotation, last-letter congruence, tail-residue families). New were: the four-level transfer hierarchy and the layer form of the envelope, the residue dynamic programme per pair, the worked example $15n+31$ with its conjecture, the families for any $h$ by the Chinese remainder theorem, the non-coprime case, the product fingerprint of the cycle states, the family equation with its continuous normalisation, and the two Collatz families modulo 6. They fit into existing articles, so no new article was needed.
+
+**Update (1 January 2027):** after an external review of the library, item 286 is corrected (the upper end of the layer envelope uses the ceiling, as in the source paper; the floor could drop a valid pair, e.g. $a=3$, $b=1$, $L=3$), and item 268 now points to the corrected grade-one certificate. The status column records the status claimed by each source; it is not an independent certificate of correctness. See `ERRATA.md`.
 
 ## Key
 
@@ -405,7 +407,7 @@ This inventory is built from a complete reading of the sources, not from samples
 | # | Idea | Source | Status | Art. |
 |:-|:----------------------------|:----------|:-----|:--|
 | 267 | The eight-step method | 5n+1_method_test | Tool / method | 17 |
-| 268 | $5n+1$: cycles 1, 13, 17 and the point $-1$; rank one settled up to $r\le10^{30}$ | method_5n1 | Proved | 17 |
+| 268 | $5n+1$: cycles 1, 13, 17 and the point $-1$; rank one settled up to $r\le10^{30}$ (certificate corrected 2027-01-01: bound $2^{-102}$, not $2^{-25}$) | method_5n1 | Proved | 17 |
 | 269 | The rank-two window in $5n+1$ closes near $L=24$ | method_5n1 | Computed | 17 |
 | 270 | $13n+1$: twelve predictions, no cycle up to $L=10000$, and the bound $x_{\min}\le136925$ | prediction_13n1 | Proved for the bound, Computed for the scan | 17 |
 | 271 | $5n+27$: eleven cycles up to $L=3000$ | 5n+27_full_analysis | Computed | 19 |
@@ -433,7 +435,7 @@ This inventory is built from a complete reading of the sources, not from samples
 | 283 | Pair transfer as the mandatory first stage: $F_L$ formal paths, then $F_{L-1}$ completed words, then the envelope $E_L$, then the active pairs $A_L$, then primitive nuclei | Pair_Transfer_Framework | Proved | 3 |
 | 284 | Formal paths at $(t,k)$ allowed to end with M number $\binom{k}{t-1}$ and sum to $F_L$; completed words sum to $F_{L-1}$ | Pair_Transfer_Framework §3 | Proved | 3 |
 | 285 | Closed pair envelope $a^t<2^k\le(a+b)^t$ from positivity and the product identity, with its count at fixed $t$ | Pair_Transfer_Framework §5.1 | Proved | 4 |
-| 286 | Layer form of the envelope, $\lceil L/(1+\log_2(a+b))\rceil\le t\le\lfloor L/(1+\log_2 a)\rfloor-1$, and its explicit size | Pair_Transfer_Framework §5.2 | Proved | 9 |
+| 286 | Layer form of the envelope, $\lceil L/(1+\log_2(a+b))\rceil\le t\le\lceil L/(1+\log_2 a)\rceil-1$, and its explicit size (ceiling on the right; corrected 2027-01-01) | Pair_Transfer_Framework §5.2 | Proved | 9 |
 | 287 | Adaptive envelope once the least nucleus is known to be at least $M$ | Pair_Transfer_Framework §5.3 | Proved | 16 |
 | 288 | Exact active-pair set: $N=D/\gcd(D,b)$ divides $S_Q$ for some word | Pair_Transfer_Framework §6 | Proved | 4 |
 | 289 | Pair support spectrum $\Sigma_a(t,k)$ meets the divisors of $b$ | Pair_Transfer_Framework §6.1 | Proved | 8 |

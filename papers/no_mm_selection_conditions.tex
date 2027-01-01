@@ -29,6 +29,9 @@ The Generating Relations for Every Divisor $h$ and the Relations They Imply}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} A remark on the domain ($a\neq0$, $b\neq0$, no step with output $0$) is added after an
+external review; the theorems are unchanged.
+
 \begin{abstract}
 A branching system $(a,b,h)$ sends $n$ to $n/h$ when $h\mid n$ and to $an+b$ otherwise. It is \emph{No-MM}
 when two multiplication steps can never follow each other, that is, when $an+b$ is divisible by $h$ for every $n$
@@ -80,6 +83,13 @@ h \;\big|\; an+b\qquad\text{for every integer } n \text{ with } h\nmid n. \tag{N
 \]
 \end{definition}
 Since $an+b \bmod h$ depends only on $n \bmod h$, (NoMM) is a condition on the residues $n\equiv 1,\dots,h-1\pmod h$.
+
+\begin{remark}[Domain, version 2]
+Theorem~\ref{thm:branches} below holds for all integers $a,b$. The later statements about cycles, words and
+production use the family actually studied: $a\neq0$, $b\neq0$, states $n$ not divisible by $h$, and orbits that
+never reach $an+b=0$ (an output $0$ would be divided by $h$ for ever). Where an article says ``all integers'' it
+means this family. Made explicit after an external review.
+\end{remark}
 
 \section{The No-MM condition has exactly two branches}
 

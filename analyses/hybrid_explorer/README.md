@@ -97,7 +97,17 @@ Running all b in one tree instead of one system at a time: 33.1 -> 18.9 s.
   lists every word with small support, including words whose rational cycle has no integer start (useful for the
   word-shape studies, not for finding cycles).
 
-## 6. OPEN
+## 6. Precision caveat (added 2027-01-01, after an external review)
+Orbits, prefixes and the closing test use exact integers, so every printed cycle is a true cycle (and `post.py`
+re-checks each one exactly). But several pruning bounds (the minimum window $z_0\le\max_t 1/(2^{k_t/t}-a)$, the drop
+bounds and the window tables `ZT`, `SZ`, `TMZ`) are evaluated in `long double`, without directed rounding, and the
+state buffer is fixed at 160 words of 64 bits (10,240 bits; overflow is reported). A rounding error in a bound could
+in principle cut a branch that holds a cycle. So "no other cycle with $L\le L_{\max}$" is COMPUTED with this caveat:
+it is supported by exact agreement with the necklace and minimum searches wherever both were run, but it is not a
+certified exclusion for every input. A certified version needs outward-rounded (interval) bounds; this has not been
+done.
+
+## 7. OPEN
 - Supercritical systems: a cut for prefixes below the line (rising orbits) would need a new bound; P3 and P4 give none.
 - The per-t bound Z_t is computed in long double with a 10^-9 margin and a check that t log2 a is not within
   10^-9 of an integer; an exact integer version (as in the 5n+27 report) would remove that last floating step.

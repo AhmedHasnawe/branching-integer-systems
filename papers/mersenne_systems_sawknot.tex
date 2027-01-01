@@ -38,6 +38,10 @@ and the Structural Cut Problem (the ``Saw-Knot'')}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} Corollary ``One condition'' is corrected: the range and gap tests are necessary, not equivalent to
+$\mu_Q\mid b$. Theorem~\ref{thm:upper}(2) now states the trivial layer $L=3$ as an exception. Both points
+were raised by an external review of the library.
+
 \begin{abstract}
 This paper collects, checks and extends a long exploratory study of the accelerated maps
 $T(n)=(an+b)/2^{\vtwo(an+b)}$ with Mersenne coefficient $a=2^r-1$ and odd $b$, which are exactly the
@@ -161,9 +165,16 @@ cycles of $3x+k$ were studied by Lagarias \cite{Lagarias1990}. The name ``activa
 the study's own; in the author's other papers the same number is called the support $\beta$.
 
 \begin{corollary}[One condition; \textsc{Proved}]
-For a complete word the range test, the gap test (no multiple of $D$ in the numerator window), the
-divisibility test, the prefix tests and the legal-family lock are all equivalent to the single
-condition $\mu_Q\mid b$. Local tests remain useful only for pruning incomplete prefixes.
+For a complete word the divisibility test and the legal-family lock are equivalent to the single
+condition $\mu_Q\mid b$. The range test and the gap test (a multiple of $D$ must lie in the numerator
+window) are only \emph{necessary}: they follow from $\mu_Q\mid b$ but do not imply it. For example,
+$a=5$, $b=1$, $Q=(2,3)$ gives
+\[
+D=2^{5}-5^{2}=7,\qquad S=5+2^{2}=9 ,
+\]
+the window $[7,21]$ contains multiples of $7$, and yet $7\nmid9$, so the state $9/7$ is not an integer.
+Local tests remain useful for pruning; only the full divisibility test closes a word.
+(Version~1 called all these tests equivalent; corrected after an external review.)
 \end{corollary}
 
 \noindent Further exact facts used by the study:
@@ -469,9 +480,11 @@ Let $f(t)=a^{t-1}+2^{L-2t+1}(a^{t-1}-2^{t-1})/(a-2)$, so $\Cmax(L)=b\max_{1\le t
 \begin{enumerate}[nosep]
 \item If $a\ge5$ is odd, then for every $b$ and every layer $L$ the official upper channel contains no
 rotation of a positive cycle.
-\item If $a=3$, an upper rotation of a positive cycle can occur only for $L\ge13$, with word
+\item If $a=3$, then apart from the trivial layer $L=3$ (word $(2)$, $D=1$, the fixed point $n=b$,
+which lies in every channel of that layer), an upper rotation of a positive cycle can occur only for
+$L\ge13$, with word
 $(L-5,1,1)$, and only if $(2^{L-3}-27)/\gcd(2^{L-3}-27,19)$ divides $b$; hence $L\le3+\log_2(19b+27)$.
-For $b\in\{1,7\}$ it never occurs.
+For $b\in\{1,7\}$ it never occurs beyond $L=3$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}

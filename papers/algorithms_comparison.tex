@@ -30,6 +30,9 @@ What the Literature Has, What This Archive Uses,\\ and Where They Meet}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} A precision caveat is added to the hybrid word tree (floating-point pruning bounds) and the
+necklace search (skipped pairs). Raised by an external review.
+
 \begin{abstract}
 This article sets the algorithms used in this archive to find, count and exclude cycles of the systems
 $n\mapsto (an+b)/2^{v_2(an+b)}$ next to the published algorithms for the same task. On the literature side we
@@ -215,6 +218,17 @@ So one tree serves a whole range of $b$. A node whose class contains at most one
 further; that number is walked directly with exact big integers. Every cycle with $L\le L_{\max}$ is found once,
 at its minimum (\st{Proved} for the program's rules; \st{Computed} agreement with the other methods on hundreds
 of systems).
+
+\emph{Precision caveat (version 2).} The orbits and the closing test in \texttt{hyb.c} use exact integers,
+so every cycle it prints is a true cycle, and each printed cycle is re-checked exactly afterwards. But several
+pruning bounds (the window $z_0\le\max_t 1/(2^{k_t/t}-a)$, the drop bounds and the window tables) are evaluated
+in \texttt{long double}, without directed rounding, and the state buffer has a fixed size of $10{,}240$ bits
+(overflow is reported). A rounding error in a bound could in principle cut a branch that holds a cycle. So the
+statement ``no other cycle with $L\le L_{\max}$'' is \st{Computed} with this caveat: it is supported by exact
+agreement with the independent necklace and minimum searches wherever both were run, but it is not a certified
+exclusion for every input. A certified version needs outward-rounded (interval) bounds. Likewise
+\texttt{neck.c} skips pairs $(t,k)$ whose numbers exceed $128$ bits and prints \texttt{skip}; a census with any
+skip line is not complete. These caveats were stated after an external review of the library.
 
 \emph{Relation to the literature.} The $2^{k}$ residue tree is the verification sieve of Oliveira e Silva and
 Barina; the identification of cycles of $an+b$ with rational cycles of $an+1$ of denominator dividing $b$ is

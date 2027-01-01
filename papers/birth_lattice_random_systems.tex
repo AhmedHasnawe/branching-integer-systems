@@ -33,6 +33,10 @@ Seven Hundred Random Systems $an+b$, Sorted and Tested}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} Remark~\ref{rem:phi} adds the factor $\varphi(b)/b$ for native (``exactly $b$'') cycles, which an
+earlier study had found but which was not carried back here, and the count of distinct systems ($660$
+in $700$ draws). Both points were raised by an external review.
+
 \begin{abstract}
 We drew systems $an+b$ at random inside the No-MM framework ($h=2$, $a,b$ odd, $\gcd(a,b)=1$),
 with a fixed seed and a sampling rule recorded before the draw. For each system we enumerated every
@@ -126,7 +130,8 @@ draw & seed & systems & role\\
 \bottomrule
 \end{tabular}
 \end{center}
-The three draws are independent; $37$ pairs of draw 3 also occur in draws 1--2.
+The three draws are independent; $37$ pairs of draw 3 also occur in draws 1--2, and a few pairs repeat
+inside a draw, so the $700$ draws contain $660$ distinct systems $(a,b)$.
 
 \paragraph{Computation per system.}
 \begin{enumerate}[nosep]
@@ -284,6 +289,40 @@ when $|D|/b$ divides $C$, which has chance about $b/|D|$ if $C$ behaves like a r
 $|D|$. For any pair, $\beta\mid b$ means $|D|/\gcd(|D|,b)$ divides $C$, with chance about
 $\gcd(|D|,b)/|D|$. Both formulas were chosen after draw 1 (\textsc{Post hoc}).
 
+\begin{remark}[Correction: the factor for ``exactly $b$'', version 2]\label{rem:phi}
+On a lattice pair ($b\mid D$), the chance $b/|D|$ counts every support that \emph{divides} $b$, not only
+the support $b$ itself. A cycle is native when, in addition, the quotient $bC/D$ is prime to $b$. Under
+the same equal-residue model the chance of a native support is therefore
+\[
+\frac{\varphi(b)}{|D|}\qquad\text{instead of}\qquad\frac{b}{|D|},
+\]
+that is, $\Enat$ should carry the factor $\varphi(b)/b=\prod_{p\mid b}(1-1/p)$. This correction was first
+made in the study of $7n+45$ \cite{Author7n45}, Section~9, and was not carried back here; an external
+review of the library pointed this out. Recomputed from the stored tables with the same script for both
+forms (native cycles with $L\le30$):
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{draws 1--2 ($200$ systems)} & \multicolumn{2}{c}{draw 3 ($500$ systems)}\\
+bin & $\Enat$ & $\tfrac{\varphi(b)}{b}\Enat$ & $\Enat$ & $\tfrac{\varphi(b)}{b}\Enat$\\
+\midrule
+$<0.1$ & $0/127$ & $1/134$ & $1/343$ & $3/355$\\
+$0.1$--$0.5$ & $3/22$ & $5/21$ & $7/58$ & $5/49$\\
+$0.5$--$1$ & $6/10$ & $4/6$ & $14/24$ & $23/34$\\
+$>1$ & $39/41$ & $38/39$ & $68/75$ & $59/62$\\
+\midrule
+Spearman (d1, d2, d3) & \multicolumn{2}{c}{$0.78,\ 0.76$ \ /\ $0.78,\ 0.76$} & \multicolumn{2}{c}{$0.69$ \ /\ $0.69$}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each entry is (systems with a native cycle)/(systems in the bin). The factor $\varphi(b)/b$ is the same for every pair
+of one system, so it changes the order of systems only through $b$; the rank correlation barely moves,
+but the absolute values, and hence the bins, do. The rank correlations recomputed here from the stored tables ($0.78$, $0.76$, $0.69$) are slightly
+higher than those printed in Table~\ref{tab:rank} ($0.77$, $0.74$, $0.67$); the cause of that small
+difference was not traced. The frozen predictions of Section~\ref{sec:500} were made with the old factor
+and are reported with it. Neither form turns the model into an existence criterion.
+\end{remark}
+
 \begin{observation}[Draws 1 and 2, \textsc{Computed}]\label{obs:d12}
 In draws 1 and 2 together ($200$ systems):
 \begin{enumerate}[nosep]
@@ -421,6 +460,8 @@ birth windows and an entropy deficit, manuscript, December 2026.
 supercritical root $5n+1$, manuscript, December 2026.
 \bibitem{Author13n1} A.~A.~Abdalsahib, Predicting before computing: the eight-step method applied blind
 to the root system $13n+1$, manuscript, December 2026.
+\bibitem{Author7n45} A.~A.~Abdalsahib, All tools on one new system: the composite child $7n+45$, research
+archive, December 2026.
 \end{thebibliography}
 
 \end{document}

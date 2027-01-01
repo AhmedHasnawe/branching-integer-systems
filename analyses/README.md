@@ -15,7 +15,8 @@ The programs, small data tables and notes behind the papers. Folder names match 
 | `mersenne` | `checks.py` | mersenne_systems_sawknot |
 | `mersenne_pure` | `maxtrace.c` (peak tracer), census, check scripts | mersenne_pure_systems |
 | `mersenne_scanner` | Source of the Mersenne scanner | mersenne_pure_systems |
-| `effective_nuclei_scanner` | `scanner_check.py`, a re-implementation of the scanner's engine | mersenne_systems_sawknot, system_7n45, system_7n61 |
+| `effective_nuclei_scanner` | `scanner_check.py`, a re-implementation of the scanner's engine (native test corrected 2027-01-01) | mersenne_systems_sawknot, system_7n45, system_7n61 |
+| `grade1_certificate` | `grade1_certificate.py` and its output: the corrected grade-one certificate for $5n+1$ and $13n+1$ (see `ERRATA.md`) | method_5n1, prediction_13n1 |
 | `random100` | Protocol, predictions and tables of the 700 random systems | birth_lattice_random_systems |
 | `7n+45`, `7n+61`, `13n+1` | Predictions, cycle tables and scripts for each system | system_7n45, system_7n61, prediction_13n1 |
 | `count_law_new` | Native-cycle census used by `sterility/sterility.py` | sterile_systems_sieve |

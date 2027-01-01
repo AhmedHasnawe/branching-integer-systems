@@ -29,6 +29,10 @@ Denominators, Supports and the Cycle Criterion of Pure No-MM Systems}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (1 January 2027).} Two edge cases are now stated: the all-zero word in Proposition~\ref{prop:rel}, and the
+resonance $A=-1$, $K=0$ in the coprime branch (Proposition~\ref{prop:res}). Raised by an external review; no
+other relation changes.
+
 \begin{abstract}
 A branching system $(a,b,h)$ sends $n$ to $n/h$ when $h\mid n$ and to $an+b$ otherwise. For $h\ge3$ every No-MM
 system has $a=hA$, $b=hB$, and it is pure when every prime dividing both $a$ and $b$ divides $h$. The relations
@@ -163,6 +167,11 @@ Let $r$ be one plus the number of leading zero letters of $w$ (so $s_i=0$ exactl
 \gcd(\Delta,h)=\gcd(A^{t},h)\quad(K\ge1).
 \]
 Consequently, when $K\ge1$, every prime of $\Delta$ is either prime to $hA$ or divides $\gcd(A,h)$.
+The second congruence needs $r\le t$, that is $K\ge1$. For the all-zero word ($K=0$) every term survives
+modulo $h$ and
+\[
+\hat C\equiv1+A+\dots+A^{\,t-1}\pmod h .
+\]
 \end{proposition}
 \begin{proof}
 Modulo $A$ only the term $i=t-1$ survives. Modulo $h$ only the terms with $s_i=0$, that is $i<r$, survive, and
@@ -277,13 +286,14 @@ $i$.
 
 \begin{proposition}[\textsc{Proved}: resonance]\label{prop:res}
 If $|A|^{t}=h^{K}$ with $A^{t}>0$, then $\Delta(w)=0$ for every word of that size. A cycle on such a word needs
-$\hat C(w)=0$, and then every $n$ whose orbit follows $w$ is a cycle point. Resonance occurs only in the shared
-branch.
+$\hat C(w)=0$, and then every $n$ whose orbit follows $w$ is a cycle point. Apart from the case $A=-1$, $K=0$,
+$t$ even (the $2$-cycles $n\leftrightarrow B-n$ of Proposition~\ref{prop:K0}, which lie in the coprime branch),
+resonance occurs only in the shared branch.
 \end{proposition}
 \begin{proof}
 Theorem~\ref{thm:cyc} gives $0\cdot n_0=B\hat C$ with $B\neq0$. If $\hat C=0$ the composed map along $w$ is
-$n\mapsto(A^{t}n+B\hat C)/h^{K}=n$. $|A|^{t}=h^{K}$ forces $A$ and $h$ to have the same primes, which excludes
-the coprime branch; in the blocked branch $K=0$ and $\Delta=1-A^{t}\neq0$.
+$n\mapsto(A^{t}n+B\hat C)/h^{K}=n$. If $K\ge1$, $|A|^{t}=h^{K}$ forces $A$ and $h$ to have the same primes, which
+excludes the coprime branch; if $K=0$ it forces $|A|=1$, and $A^{t}>0$ with $A\neq1$ leaves $A=-1$, $t$ even; in the blocked branch $K=0$ and $\Delta=1-A^{t}\neq0$.
 \end{proof}
 
 \begin{example}
