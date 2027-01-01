@@ -1,6 +1,6 @@
 # The structural link between C and D that fixes the last fertile layer (2026-12-31)
 
-Person's direction: no probability. Define the fertile layer exactly, and find the structural link between the
+Author's direction: no probability. Define the fertile layer exactly, and find the structural link between the
 numerator $C$ and the denominator $D$ that fixes the last fertile layer and says why. Labels: **DEFINITION**,
 **PROVED**, **COMPUTED (exact, complete)**, **OPEN**. No statistics are used anywhere below.
 

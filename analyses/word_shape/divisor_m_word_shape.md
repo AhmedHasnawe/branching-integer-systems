@@ -5,7 +5,7 @@ Setting: binary branch ($h=2$, $a$ odd, pure), original letters $q_i\ge1$, $d_0=
 
 $$C=\sum_{i=0}^{t-1}a^{\,t-1-i}\,2^{\,d_i},\qquad D=2^{k}-a^{t}.$$
 
-Work space (person's rule): $D>0$, $C>D$, middle channel (the two extreme words $d_i=i$ and $d_i=k-t+i$ removed).
+Work space (author's rule): $D>0$, $C>D$, middle channel (the two extreme words $d_i=i$ and $d_i=k-t+i$ removed).
 Code `divisor_m_word_shape.py`, output `divisor_m_word_shape_output.txt` (same folder). Labels PROVED / CHECKED / OPEN.
 
 ## 1. Which m are possible (PROVED)
