@@ -94,7 +94,7 @@ A birth needs $\beta_q$ to divide $b$ (not the reverse). Two-letter ray word $(q
 $$D=2^{2r}-a^{2}=2^{r+1}-1,\qquad C=a+2^{q},\qquad \gcd(D,C)=2^{\gcd(r+1,\,q+1)}-1$$
 (PROVED: $2C\equiv 2^{q+1}-1 \pmod D$). Since $n=bC/D$ must be an integer,
 $$\boxed{\ \beta_q=\frac{2^{r+1}-1}{2^{\gcd(r+1,\,q+1)}-1}\ \Big|\ b\ }$$
-is necessary (PROVED) and, for all $r=5..12$ and $b\le255$, also sufficient (COMPUTED).
+is necessary and sufficient (PROVED in paper/spm_fertile_layers, Theorem 2.5; confirmed for all $r=5..12$, $b\le255$ by computation).
 | $r$ | $2^{r+1}-1$ | smallest $\beta_q$ | births at $2(r+1)$ |
 |---|---|---|---|
 | 8 | $511=7\cdot73$ | 73 ($q=2,5$) | $b=73$ |
