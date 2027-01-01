@@ -8,6 +8,12 @@ ins.ahmd@atu.edu.iq
 
 These are working papers. They have not been peer reviewed, and **none of them claims a proof of the Collatz conjecture**. Corrections, counterexamples and references to earlier work are welcome.
 
+## How this library was made
+
+This library is the result of about a year and a half of conversations with AI assistants. The following ideas are my own: the three-channel framework, the layer picture, and the classification of systems by the relation between the divisor and the multiplier of $n$. I directed the conversations and chose the research directions. Most of the mathematical formulations and write-ups were produced by the AI. The results are published for readers to review, check and criticise.
+
+Computations were also carried out with the assistance of AI systems. Most papers say so in an acknowledgement.
+
 ## The central criterion
 
 For a word with $t$ multiplications and $k$ divisions in a system $an+b$ with $a,b$ odd and $h=2$, write the denominator as $D=2^k-a^t$ and the numerator as $b\bar C$, where $\bar C$ does not depend on $b$. The support of the word is
@@ -75,10 +81,6 @@ Two papers, Pair Transfer and Tail Family, are available as PDF only.
 ## Programs and data
 
 The programs, tables and notes that the papers cite are in [analyses](analyses/README.md), with the commands to rerun the main checks. One paper also refers to a stored source conversation, which is not in this repository.
-
-## Use of AI
-
-Computations and drafting were carried out with the assistance of AI systems. Most papers say so in an acknowledgement.
 
 ## Comments and corrections
 
