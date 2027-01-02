@@ -53,6 +53,7 @@ The library is being arranged as a book of 20 articles in five parts. The table 
 | 18 | Pure Mersenne Systems $an+b$, $a=2^r-1$ | [PDF](papers/mersenne_pure_systems.pdf) · [TeX](papers/mersenne_pure_systems.tex) |
 | 18 | Super-Pure Mersenne (SPM) Systems: How the Fertile Layers Thin Out as $r$ Grows ($r=2,\dots,12$) | [PDF](papers/spm_fertile_layers.pdf) · [TeX](papers/spm_fertile_layers.tex) |
 | 18 | Denominator Absorption in Super-Pure Mersenne Systems: Cyclotomic Blocks, Ray Cycles of Every Length, and One-Defect Cycles | [PDF](papers/spm_denominator_absorption.pdf) · [TeX](papers/spm_denominator_absorption.tex) |
+| 18 | Super-Pure Mersenne Systems: A Unified Account (fertile layers, denominator absorption, the ordered product, the region below the ray) | [PDF](papers/spm_synthesis.pdf) · [TeX](papers/spm_synthesis.tex) |
 | 16, 18 | Mersenne No-MM Systems $(2^r-1)n+b$ and the Structural Cut Problem (the "Saw-Knot") | [PDF](papers/mersenne_systems_sawknot.pdf) · [TeX](papers/mersenne_systems_sawknot.tex) |
 | 19 | All Tools on One New System: the Composite Child $7n+45$ | [PDF](papers/system_7n45.pdf) · [TeX](papers/system_7n45.tex) |
 | 19 | A Pure Native Cycle Born Late: the System $7n+61$ | [PDF](papers/system_7n61.pdf) · [TeX](papers/system_7n61.tex) |
