@@ -28,6 +28,8 @@ Cyclotomic Blocks, Ray Cycles of Every Length, and One-Defect Cycles}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 2 (2 January 2027).} Adds Section~\ref{sec:levels}: an explicit law for every $t$ (level expansion and the dipole law), of which the two-step law is the first case.
+
 \begin{abstract}
 For the super-pure Mersenne (SPM) systems $T(n)=(an+b)/2^{v_2(an+b)}$, $a=2^{r}-1$, we study how much of the cycle
 denominator $D=2^{k}-a^{t}$ is absorbed by the numerator $C$, for any number $t$ of odd steps. On the ray $k=rt$,
@@ -131,6 +133,35 @@ Theorems~\ref{thm:blocks}--\ref{thm:birth} were checked on every rotation class 
 $t=8$: $r=3$; about $48{,}000$ words), with exact $p$-adic arithmetic: $0$ failures.
 \end{observation}
 
+\section{An explicit law for every $t$: levels of the partial excesses}\label{sec:levels}
+On the ray $y(\rho-1)=x-y=1$, hence
+$$D=x^{t}-y^{t}=y^{t-1}\sum_{i<t}\rho^{i},\qquad \sum_{i<t}\rho^{i}\equiv0\pmod D$$
+exactly (for every prime). Put $D_n=x^{n}-y^{n}=2^{rn}-a^{n}$ and $H_S=\sum_{i\in S}x^{i}y^{t-1-i}$.
+
+\begin{theorem}[level expansion]\label{thm:levels}
+Let the partial excesses take the levels $v_1<\dots<v_L$, with upper sets $S_j=\{i:e_i\ge v_j\}$ and gaps $m_j=v_j-v_{j-1}$. Then
+$$\gcd(C,D)=\gcd\Big(D,\ \sum_{j=2}^{L}2^{\,v_{j-1}-v_1}\big(2^{m_j}-1\big)H_{S_j}\Big).$$
+\end{theorem}
+\begin{proof}
+$2^{e_i}=2^{v_1}+\sum_{j\ge2}(2^{v_j}-2^{v_{j-1}})[i\in S_j]$; the first part contributes $2^{v_1}\sum_i\rho^{i}\equiv0$. Multiply by the unit $y^{t-1}2^{-v_1}$ and use Theorem~\ref{thm:num}.
+\end{proof}
+
+\begin{corollary}[the dipole law]\label{cor:dipole}
+If $L=2$ and the upper set is a cyclic interval of length $\ell$ (one letter $r+m$ and one letter $r-m$, $\ell$ steps apart, all others $r$), then
+$$\gcd(C,D_t)=\gcd\big(D_t,\ (2^{m}-1)\,D_\ell\big).$$
+For $t=2$ this is $\gcd(2^{r+1}-1,2^{m}-1)=2^{\gcd(r+1,q+1)}-1$. Always $D_{\gcd(t,\ell)}\mid\gcd(C,D_t)$, and
+$\gcd(D_t,2^{m}-1)=\gcd\big(2^{st}-(2^{s}-1)^{t},2^{m}-1\big)$ with $s=r\bmod m$.
+\end{corollary}
+\begin{proof}
+For an interval starting at $i$, $H_S=x^{i}y^{t-i-\ell}D_\ell$ (a wrapping interval differs by a unit, as $\rho^{t}\equiv1$). Strong divisibility
+$\gcd(D_t,D_\ell)=D_{\gcd(t,\ell)}$ holds since $\gcd(x,y)=1$; and $2^{r}\equiv2^{s}\pmod{2^{m}-1}$.
+\end{proof}
+The two-step law is thus the case $L=2$ of a law valid for every $t$; each further level adds one term of the same shape.
+
+\begin{observation}
+Theorem~\ref{thm:levels} and Corollary~\ref{cor:dipole} agree with the direct $\gcd(C,D)$ on every rotation class of ray words for $t=2..7$ (about $23{,}000$ words, up to $7$ levels): $0$ failures.
+\end{observation}
+
 \section{Ray cycles of every length}
 Let $f(n)=\dfrac{an+b}{(a+1)n}$, so that $2^{e}=\prod_if(n_i)$, and put
 $$B(a,b)=\prod_{n<b\ \text{odd}}f(n),\qquad J=\max\Big\{j:\ \sum_{i=1}^{j}\ln\frac1{f(b+2i)}\le\ln B(a,b)\Big\}.$$
@@ -210,6 +241,7 @@ none with four steps. Systems with a cycle other than $n=b$: $46$ of $19218$ pur
 \begin{tabular}{@{}p{5.6cm}p{3.3cm}p{5.6cm}@{}}\toprule
 Result & Used in & Nature\\\midrule
 Cyclotomic factorisation, resultants & Thm.~\ref{thm:blocks}, \ref{thm:norm} & structural (classical algebra)\\
+Strong divisibility $\gcd(x^{p}-y^{p},x^{q}-y^{q})=x^{\gcd(p,q)}-y^{\gcd(p,q)}$ & Cor.~\ref{cor:dipole} & structural (classical, Lucas sequences)\\
 Hensel's lemma & Thm.~\ref{thm:conj} & structural (classical)\\
 Laurent (2008), linear forms in two logarithms (Baker's method) & Thm.~\ref{thm:onedefect}, tail & structural (effective theorem); constants quoted and to be checked against the paper\\
 Continued fractions, $\|t\lambda\|\ge1/(2q_{n+1})$ & Thm.~\ref{thm:onedefect}, middle & structural inequality; evaluated by our own computation\\

@@ -309,3 +309,29 @@ Standing rule (2027-01-02): every bound or result not derived in this study is m
 | Steiner (1977); Simons and de Weger (2005): no $m$-cycles in $3n+1$ for $m\le68$ | Sec. 9–10, as a model only | **mixed**: structural (Baker bound) plus computational (continued fractions, LLL lattice reduction, searches) | not used as an input to any SPM result here |
 
 Our own computational results are marked [computed] in the text. The finite checks that complete proofs are: Theorem 10 (exact minimum trace), Theorem 13 (continued fractions) and the census tables.
+
+## 12. An explicit law for every $t$: induction on the levels of the partial excesses (2027-01-02)
+
+**Identity used throughout [proved].** On the ray $\rho^{t}\equiv1$ and
+$$D=x^{t}-y^{t}=y^{t-1}\sum_{i<t}\rho^{i}$$
+(because $y(\rho-1)=x-y=1$), so $\sum_{i<t}\rho^{i}\equiv0\pmod D$ exactly, for every prime, including those dividing $t$.
+
+Write $D_n=x^{n}-y^{n}=2^{rn}-a^{n}$, and for a set $S$ of positions put $H_S=\sum_{i\in S}x^{i}y^{t-1-i}$.
+
+**Theorem 14 (level expansion) [proved].** Let the partial excesses take the levels $v_1<v_2<\dots<v_L$, with upper sets $S_j=\{i:\ e_i\ge v_j\}$ and gaps $m_j=v_j-v_{j-1}$. Then
+$$\gcd(C,D)=\gcd\Big(D,\ \sum_{j=2}^{L}2^{\,v_{j-1}-v_1}\big(2^{m_j}-1\big)H_{S_j}\Big).$$
+*Proof.* $2^{e_i}=2^{v_1}+\sum_{j\ge2}(2^{v_j}-2^{v_{j-1}})[i\in S_j]$. The $v_1$ term gives $2^{v_1}\sum_i\rho^{i}\equiv0$. Multiply by $y^{t-1}2^{-v_1}$ (a unit modulo $D$) and use Theorem 2. $\square$
+Each new level adds one term. $L=1$ is the word $(r,\dots,r)$, where all of $D$ is absorbed.
+
+**Corollary 15 (two levels: the dipole law) [proved].** If $L=2$ and the upper set is a cyclic interval of length $\ell$, the word is a *dipole*: one letter $r+m$ and one letter $r-m$, $\ell$ steps apart, all others $r$. Since $H_S=x^{i}y^{t-i-\ell}D_\ell$ (a unit times $D_\ell$),
+$$\boxed{\ \gcd(C,D_t)=\gcd\big(D_t,\ (2^{m}-1)\,D_\ell\big)\ }$$
+- **$t=2$:** $\ell=1$, $D_1=1$, $D_2=2^{r+1}-1$, giving $\gcd(2^{r+1}-1,2^{m}-1)=2^{\gcd(r+1,m)}-1=2^{\gcd(r+1,q+1)}-1$. This is exactly the two-step law.
+- **Lower blocks absorbed in full:** $D_{\gcd(t,\ell)}$ divides both $D_t$ and $D_\ell$ (strong divisibility of $x^{n}-y^{n}$, since $\gcd(x,y)=1$). So it is always absorbed. This explains the $t=4$ family $(r,r+m,r,r-m)$ ($\ell=2$, absorbs $D_2$).
+- **Reduced to exponents:** the Mersenne part depends only on $r\bmod m$:
+$$\gcd(D_t,2^{m}-1)=\gcd\big(2^{st}-(2^{s}-1)^{t},\ 2^{m}-1\big),\qquad s=r\bmod m .$$
+
+**Computed check.** Theorem 14 and Corollary 15 were compared with the direct $\gcd(C,D)$ on every rotation class of ray words. The ranges were $t=2$: $r=3..12$; $t=3$: $r=3..10$; $t=4$: $r=3..8$; $t=5$: $r=3..6$; $t=6$: $r=3,4$; $t=7$: $r=3$, about 23,000 words in all. There were 0 failures. This covers two-level words with any upper set, and every word with up to 7 levels.
+
+**Reading.** The two-step law is the first case ($L=2$) of a law that holds for every $t$. What changes for $t\ge3$ is not the denominator but the number of **levels** of the word. With two levels the law is a single explicit product; each extra level adds one term of the same shape, $(2^{m}-1)\times D_\ell\times$ a unit.
+
+**External results used here:** strong divisibility $\gcd(x^{p}-y^{p},x^{q}-y^{q})=x^{\gcd(p,q)}-y^{\gcd(p,q)}$ for coprime $x,y$. This is **structural** (classical: Lucas sequences).
