@@ -33,7 +33,7 @@ and the region below the ray}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, and the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}). All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
+\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) and the inheritance laws between layers (Proposition~\ref{prop:inherit}). All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
 
 \noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the fixed-layer form of the ordered test (Proposition~\ref{prop:jump}, Computational result~\ref{obs:layer}), the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
 
@@ -731,13 +731,49 @@ So a structural divergence, if it exists, lies in how the large primes of the to
 $4.25$ for $3n+17$, $5.80$ for $3n+1$, but $0.096$ for $7n+5$. For $a=7$ the count already explains the end of fertility; for $a=3$ it predicts several cycles that are not seen
 (none is known for $3n+17$ beyond $L=49$, and for $3n+1$ none exists below Barina's bound, a computational result). So at $r=2$ something structural suppresses the hits, and that is where the proposed divergence should be sought; for SPM ($H(t/k)\le0.94$, falling to $0.50$ at $r=9$) the count alone leaves little to explain.
 
+\subsection{Do layers inherit primes from earlier layers? (the author's proposal; new)}
+The author expects a layer to inherit primes from the layers before it, because the order of multiplications and divisions in a word already exists in an earlier layer.
+\begin{proposition}[inheritance laws]\label{prop:inherit}\PR\
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{Numerators, prefix law.} For a word $Q=(q_0,\dots,q_{t-1})$ of the layer $L$, its prefix $Q^{-}=(q_0,\dots,q_{t-2})$ is a word of the earlier layer $L-q_{t-1}-1$, and
+$$C(Q)=a\,C(Q^{-})+2^{\,s_{t-1}},\qquad \gcd\big(C(Q),C(Q^{-})\big)=1 .$$
+So the order of steps is inherited, but no prime of the immediately preceding numerator is kept.
+\item \emph{Numerators, same $t$.} The numerators of the pair $(t,k)$ reappear unchanged at $(t,k+1)$ in the next layer (raise the last letter); the new ones are exactly the words whose last letter is $1$.
+\item \emph{Denominators, same $t$.} $D_{L+m}(t)=2^{m}D_L(t)+(2^{m}-1)\,a^{t}$. A prime $p$ divides both $D_L(t)$ and $D_{L+m}(t)$ iff $\mathrm{ord}_p2\mid m$: at a fixed $t$ a denominator prime returns exactly every $\mathrm{ord}_p2$ layers and never in between.
+\item \emph{Denominators, the whole plane.} If $p\mid D_L(t)$, then $p\mid D_{L+m}(t+n)$ iff $2^{m}\equiv(2a)^{n}\pmod p$. The positions where $p$ is demanded form a translate of a lattice $\Lambda_p\subset\mathbb Z^{2}$ of index $|\langle2,a\rangle|$ in $(\mathbb Z/p)^{*}$, usually about $p$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) and (2) are Proposition~\ref{prop:moves}. (3) follows from the identity, since $\gcd(p,a)=1$. (4) is Proposition~\ref{prop:rot2} applied at both points.
+\end{proof}
+\CO\ The return law (3) was checked on $52{,}032$ cases ($a=3,7,15,511$, $L<70$, $m\le24$), $0$ failures.
+
+So a prime $P$ of a top pair can have been demanded earlier only if a point of $P+\Lambda_P$ falls in the earlier triangle $\{L'<L,\ D_{L'}(t')>0\}$, whose area is about $L^{2}/(2\mu_a)$.
+For $P\gg L^{2}$ this is rare. \CO\ For the top pair of every layer:
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & $3n+17$ ($L\le110$) & $3n+1$ ($L\le110$) & $7n+5$ ($L\le100$)\\\midrule
+largest prime demanded earlier, $L\le L^{*}$ & $8/46$ & $-$ & $7/38$\\
+largest prime demanded earlier, $L>L^{*}$ & $6/61$ & $14/107$ & $8/58$\\
+all primes demanded earlier, $L\le L^{*}$ & $47/90$ & $-$ & $36/77$\\
+all primes demanded earlier, $L>L^{*}$ & $124/208$ & $178/305$ & $112/205$\\\bottomrule
+\end{tabular}
+\end{center}
+The decisive pairs themselves: the last fertile pair of $3n+17$, $(t,k)=(18,31)$ at $L=49$, has $D=17\cdot239\cdot433193$. The $17$ is supplied by $b$; $239$ was demanded before (first at $L=28$, $t=3$);
+$433193$ was never demanded in any earlier layer. The cycle word's prefix numerators contain $239$ and $433193$ only at the last step, $j=18$. For $7n+5$ the pair $(11,31)$ at $L=42$ has
+$D=34031381$, a prime never demanded before.
+
+\paragraph{What this shows.} Inheritance is real and exact (Proposition~\ref{prop:inherit}), but it does not separate the fertile layers from the rest: the largest prime at the top pair is new in
+most layers before $L^{*}$ as well as after, and the last fertile cycles of both systems absorbed a brand-new prime in one final step. So the end of fertility is not a break of inheritance;
+the deciding demand is always fresh, and the question stays one of joint divisibility at a new prime.
+
 \subsection{What changes and what does not}
 \begin{enumerate}[leftmargin=1.5em]
 \item No earlier number changes: the period windows, $Z_d$, the traces, the ray classification and the $3n+1$ layer results are the same pairs regrouped by layer.
 \item The ordered test, the deficit window and the minimum bound all depend on the layer only through $\delta_L=\mu_a\{L/\mu_a\}$ and $t^{*}(L)$. For the surviving pair the two minimum bounds read
 $$m\ \le\ \frac{b}{a\,(2^{\delta_L/t^{*}}-1)},\qquad m\ \le\ \Big\lfloor\frac{b\,C^{*}(t^{*},L-t^{*})}{D_L(t^{*})}\Big\rfloor .$$
 \item The numerator question along a layer (Problem below) shrinks for SPM: since two pairs of one layer never both pass, one needs the numerator only at the top pair. A law between neighbouring numerators is needed only for $3n+1$ beyond $t=11{,}461{,}397$.
-\item The denominator has a layer-wide divisibility law (Proposition~\ref{prop:adjD}); the numerator side of it is open.
+\item The denominator has a layer-wide divisibility law (Proposition~\ref{prop:adjD}) and a period lattice for each prime (Proposition~\ref{prop:inherit}); on the numerator side no absorbed prime carries over to the next pair (Proposition~\ref{prop:moves}). What stays open is the joint absorption of a fresh large prime.
 \end{enumerate}
 
 %=====================================================================
@@ -779,7 +815,7 @@ No verification bound from the Collatz literature enters any SPM result.
 \section{What is proved, what is computed, what is open}\label{sec:final}
 \paragraph{Proved for every SPM system.} Injection relations; appearance law $\beta\mid b$; repetition; renormalisation and binary picture;
 predecessor congruence; window; first fertile layer $r+1$; ordered product; two-step law (iff); cyclotomic blocks, norm, conjugate and dipole laws;
-birth bound; $\delta=e+t\lambda$ and the minimum bound; adjacent-denominator law; top-pair law; three-move law (no absorption carries over); rotation law of the denominator's primes; deficit window of logarithmic length; growth law $R_t\asymp t^{br/(2a^{2})}$; extremal-rotation bound; limitation theorem at $r=2$; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
+birth bound; $\delta=e+t\lambda$ and the minimum bound; adjacent-denominator law; top-pair law; three-move law (no absorption carries over); rotation law of the denominator's primes; inheritance laws between layers; deficit window of logarithmic length; growth law $R_t\asymp t^{br/(2a^{2})}$; extremal-rotation bound; limitation theorem at $r=2$; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
 
 \paragraph{Proved with an exact finite computation.} $r=8..13$, $b\le255$: $e\le0$ and the list of eight two-cycles; deficit strips of
 Section~\ref{sec:below} (given the searches); $511n+165$, $d\le10$; one-defect cycles for $r=10..16$ (pending the Laurent constants).
