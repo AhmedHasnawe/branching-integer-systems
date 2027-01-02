@@ -1,13 +1,39 @@
-# Hybrid nuclei scanner (الماسح الهجين للأنوية), 2027-01-02
+# NO-MM Pure Mersenne Nuclei Scanner (HybridNucleiScanner.exe, version 3, 2027-01-02)
 
-`HybridNucleiScanner.exe` (Windows 10/11, Arabic window). It joins two earlier programs:
+Windows 10/11, English window. It has the layout and options of the **NO-MM Effective Nuclei Scanner**
+(`NO_MM_Nuclei_Scanner_EN.exe`, see ../effective_nuclei_scanner/original_program): title bar, sections
+1 Define the system, 2 Layer range, 3 Run, 4 Export results, and the tabs Effective nuclei, Detailed report, Layer statistics.
+Inside it joins two earlier programs:
 
-- **Search: the hybrid tree `hyb.c`** (../hybrid_explorer). Finds every cycle with $L\le L_{\max}$, both signs,
-  native and inherited, one system or many $b$ in one tree. It is the fastest search in this library.
-- **Report: the effective nuclei scanner** (`NO_MM_Nuclei_Scanner_EN.exe`, see ../effective_nuclei_scanner/original_program).
-  For every cycle the window shows the scanner's full per-word report, computed with exact big integers.
+- **Search: the hybrid tree `hyb.c`** (../hybrid_explorer). Every cycle with $L_{\min}\le L\le L_{\max}$,
+  positive, negative or both, all or native only. It is the fastest search in this library.
+- **Report: the effective nuclei scanner's per-word report**, computed with exact big integers, and each cycle as its
+  chain of odd elements from the smallest $\lvert n\rvert$, e.g. $3\to13\to3$ or $-1\to-1$ in $7n+5$.
 
-The nuclei scanner's own search (one walk per pair $(t,k)$, in Python) is not used: it finds the same cycles, much more slowly.
+## Only pure Mersenne systems can be entered
+- $a$ is chosen from a list: $a=2^{r}-1$ with $r=3,\dots,13$ (SPM$_r$), plus $r=2$ ($a=3$, Collatz family PM$_2$) at the end.
+- $h=2$ is fixed.
+- $b$ is chosen from a list that holds only odd $b$ with $\gcd(a,b)=1$ (the first $N$ of them; "Number of b options").
+  These are the purity conditions of the library for $h=2$: No-MM needs $a,b$ odd, and no common factor of $a$ and $b$.
+- "Start scan" checks the system again and refuses anything else with a message; the command line refuses it too
+  (exit code 5, reason written to the output file).
+
+| Control | What it does |
+|:--|:--|
+| Refresh b options / Show | rebuild the list of legal $b$ for the chosen $a$ |
+| Cycles | positive, negative or both signs; all or native only |
+| Lmin, Lmax | layer range; every cycle in it is found (Lmax at most 20,000) |
+| Calculate recommended depth | runs the hybrid at $L=100,200,400,\dots$ and proposes the largest $L$ whose search (both signs) ended within 3 s |
+| Start / Stop scan | run, or end the search at once |
+| Layers | counter of scanned layers (the hybrid finishes all layers in one run) |
+| Copy report, Clear results, Save CSV, Save JSON | as in the nuclei scanner; CSV has every report field and the odd elements |
+| Effective nuclei tab | #, nucleus (smallest element, with sign), $L$, $(t,k)$, $Q$, cycle (odd elements), channel of $C$, native or inherited, $\beta$, status, C-defect; double-click a row for its full report |
+| Detailed report tab | the report of every cycle |
+| Layer statistics tab | for each layer with a cycle (and $L_{\min}$, $L_{\max}$): pairs $(t,k)$ with $D>0$, pairs with $D<0$ and $k\ge t$, positive and negative cycles, native |
+
+Command line: `HybridNucleiScanner.exe --cli a b sign(0 both,1,-1) Lmin Lmax native(0/1) out.csv`.
+Test switches: `--auto` (runs $7n+5$, both signs), `--autorec` (recommended depth), `--autotab` (opens Layer statistics).
+Versions 1 and 2 (any odd $a$, $b$ range, Arabic window) are in the git history of this folder.
 
 ## The report for one word (formulas of the nuclei scanner, $h=2$, $a,b$ odd)
 Word $Q=(q_1,\dots,q_t)$ read from the smallest element $m$, $k=q_1+\dots+q_t$, $L=t+k$, $S_j=q_1+\dots+q_j$:
@@ -41,6 +67,11 @@ and the full text report of all cycles as TXT.
 Command line: `HybridNucleiScanner.exe --cli a b_lo b_hi sign(0 both,1,-1) Lmax native(0/1) out.csv`.
 Build: `source/build.sh` (MinGW-w64 and Boost headers). Linux test driver of the same report core:
 `./hyb a b b sign L | ./nrep` (`source/nrep_cli.cpp`).
+
+## Version 3 checks (COMPUTED, exe under Wine against the Linux build)
+- $3n+1$ ($L\le1000$, positive native; both signs), $7n+61$, $31n+5$, $127n+7$ (positive), $7n+5$ with $L_{\min}=10$: same rows.
+- Refused: $7n+21$ ($\gcd=7$), $9n+5$ ($a$ not $2^r-1$), $7n+6$ ($b$ even).
+- Recommended depth for $7n+5$: $L_{\max}=6400$.
 
 ## Fix of 2027-01-02 (version 2)
 Version 1 read the hybrid child's output through a pipe on its standard output. On real Windows a window program started

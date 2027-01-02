@@ -1,10 +1,10 @@
-// main.cpp -- "الماسح الهجين للأنوية" (HybridNucleiScanner): Windows window (Arabic).
-// Search: hybrid tree hyb.c (complete for L <= Lmax, both signs, native and inherited, many b in one tree),
-//         run as a child process of this exe ("--hyb ...").
-// Report: for every cycle found, the full per-word report of the effective nuclei scanner (nreport.hpp):
-//         families G_Q, L_Q, B_Q, denominator N, C-defect E_Q, cycle lock, channel of C, rotations, status.
-// Each cycle is also shown as its chain of odd elements, e.g. 1 -> 1 or 85 -> 2725 -> 85.
-// Command line: HybridNucleiScanner.exe --cli a b_lo b_hi sign(0 both,1,-1) Lmax native(0/1) out.csv
+// main.cpp -- "NO-MM Pure Mersenne Nuclei Scanner" (HybridNucleiScanner v3), Windows 10/11, English window.
+// Layout and options of the NO-MM Effective Nuclei Scanner (sections 1-4, three result tabs), restricted to PURE
+// Mersenne systems: a = 2^r - 1 (r = 3..13 = SPM_r; r = 2, Collatz family, on request), h = 2, b odd, gcd(a,b) = 1.
+// a, h and b are chosen from lists that hold only these values, and the scan refuses anything else.
+// Engine: the hybrid tree hyb.c (complete for L <= Lmax, both signs), run as a child process that writes to a
+// temporary file (hybout.h). Report: the nuclei scanner's per-word report (nreport.hpp), plus the cycle's odd elements.
+// Command line: HybridNucleiScanner.exe --cli a b sign(0 both,1,-1) Lmin Lmax native(0/1) out.csv
 #ifndef UNICODE
 #define UNICODE
 #endif
@@ -14,8 +14,6 @@
 #include <commctrl.h>
 #include <commdlg.h>
 #include <shellapi.h>
-#include <io.h>
-#include <fcntl.h>
 #include <cstdio>
 #include <thread>
 #include <mutex>
@@ -23,201 +21,245 @@
 #include <map>
 #include <memory>
 #include <sstream>
+#include <array>
+#include <cmath>
 #include "nreport.hpp"
 extern "C" int hyb_main(int,char**);
 extern "C" { FILE* HYBOUT=0; }
-using std::wstring; using std::string; typedef unsigned long long u64;
-enum{ IA=100,IBLO,IBHI,ISG,IKIND,IL,IGO,IBAR,IST,ICYC,IVER,ISAVE,ITXT,IDET };
-static HWND W,H[200],lab[10]; static HFONT F,FM; static int dpi=96; static HINSTANCE HI;
-static const wchar_t* TITLE=L"الماسح الهجين للأنوية: سرعة الهجين مع تقرير ماسح الأنوية";
+using std::wstring; using std::string;
+
+enum{ IA=100,IREF,IH,INB,ISHOW,IB,ISG,IKIND,ICHK,ILMIN,ILMAX,IREC,IRECNOTE,IGO,ISTOP,IBAR,ILAY,ICOPY,ICLR,ICSV,IJSON,ISTAT,ITAB,ILIST,IREP,ILAYS,
+      G1,G2,G3,G4,LA,LH,LNB,LB,LSG,LKIND,LLMIN,LLMAX,IMAX };
+static HWND W,H[IMAX]; static HFONT F,FB,FH,FS,FM; static int dpi=96; static HINSTANCE HI; static HBRUSH BRW,BRST;
+static const wchar_t* TITLE=L"NO-MM Pure Mersenne Nuclei Scanner v3.0";
 static int px(int x){ return MulDiv(x,dpi,96); }
-static wstring w(const string& s){ return wstring(s.begin(),s.end()); }
-static wstring ltr(const wstring& s){ return L"\u202A"+s+L"\u202C"; }
-static wstring num(const string& s0){ string s=s0; bool neg=!s.empty()&&s[0]=='-'; if(neg) s=s.substr(1); for(int i=(int)s.size()-3;i>0;i-=3) s.insert(i,","); return ltr(w((neg?"-":"")+s)); }
+static wstring w(const string& s){ int n=MultiByteToWideChar(CP_UTF8,0,s.c_str(),(int)s.size(),0,0); wstring r(n,0); if(n) MultiByteToWideChar(CP_UTF8,0,s.c_str(),(int)s.size(),&r[0],n); return r; }
 static long gcdl(long x,long y){ while(y){ long t=x%y; x=y; y=t; } return x<0?-x:x; }
+static int mersR(long a){ for(int r=2;r<=13;r++) if(a==(1L<<r)-1) return r; return -1; }
+// pure Mersenne system check (PROVED conditions of the library: P1 No-MM for h=2 = a,b odd; P2 = gcd(a,b)=1)
+static string pureWhy(long a,long b){ int r=mersR(a); if(r<2) return "a must be 2^r - 1";
+  if(b<=0) return "b must be positive"; if(b%2==0) return "b must be odd (No-MM for h = 2 needs a and b of the same parity)";
+  if(gcdl(a,b)!=1) return "gcd(a,b) = "+std::to_string(gcdl(a,b))+" > 1: not pure (the cycles would be a multiple of those of a smaller b)"; return ""; }
 
-struct Cyc{ long b0,b,scale; Report R; };
-struct Job{ long a; long blo,bhi; int sign; bool native; int L; std::atomic<double> prog{0}; std::atomic<bool> stop{false}, done{false};
-  std::mutex mx; std::map<string,Cyc> cyc; wstring stage; string err; double sec=0; int systems=0,skipped=0; HANDLE child=0; std::thread th; };
-static std::unique_ptr<Job> J; static bool running=false, autoRun=false; static std::vector<const Cyc*> CR;
+struct Cyc{ Report R; };
+struct Job{ long a,b; int sign; bool native; int Lmin,Lmax; std::atomic<bool> stop{false},done{false}; std::mutex mx; std::vector<Cyc> cyc; string err; double sec=0; HANDLE child=0; std::thread th;
+  bool rec=false; int recL=0; double recSec=0; wstring stage; };
+static std::unique_ptr<Job> J; static bool running=false, autoRun=false; static DWORD T0;
 
-// purity (h = 2): a and b odd; a common factor g of a and b is removed: Cycles(a,b) = g x Cycles(a,b/g)
-struct Pure{ long b; long scale; bool ok; };
-static Pure purify(long a,long b0){ Pure p{b0,1,true}; if(a%2==0||b0%2==0||b0<=0){ p.ok=false; return p; } long g; while((g=gcdl(a,p.b))>1){ p.b/=g; p.scale*=g; } return p; }
-static string key(long b0,int s,const Word& q){ return std::to_string(b0)+"|"+std::to_string(s)+"|"+wordStr(q); }
-// The hybrid search runs as a child process (so "stop" can end it at once). It writes its "W ..." lines to a temporary
-// file named on its command line; the file is read after the child ends. (Before 2027-01-02 a pipe on stdout was used;
-// on real Windows a GUI child can have no valid stdout, and the search then returned nothing.)
-static bool runChild(Job& j,const wchar_t* args,string& out){ wchar_t me[MAX_PATH]; GetModuleFileNameW(0,me,MAX_PATH);
-  wchar_t dir[MAX_PATH],tmp[MAX_PATH]; GetTempPathW(MAX_PATH,dir); if(!GetTempFileNameW(dir,L"hns",0,tmp)){ j.err="cannot create a temporary file"; return false; }
-  wchar_t cmd[1600]; swprintf(cmd,1600,L"\"%ls\" --hyb \"%ls\" %ls",me,tmp,args);
+static bool runChild(Job& j,const string& args,string& out){ wchar_t me[MAX_PATH]; GetModuleFileNameW(0,me,MAX_PATH);
+  wchar_t dir[MAX_PATH],tf[MAX_PATH]; GetTempPathW(MAX_PATH,dir); if(!GetTempFileNameW(dir,L"pmn",0,tf)){ j.err="cannot create a temporary file"; return false; }
+  wstring cmd=L"\""+wstring(me)+L"\" --hyb \""+tf+L"\" "+w(args); std::vector<wchar_t> cb(cmd.begin(),cmd.end()); cb.push_back(0);
   STARTUPINFOW si{sizeof si}; PROCESS_INFORMATION pi{};
-  if(!CreateProcessW(0,cmd,0,0,FALSE,CREATE_NO_WINDOW,0,0,&si,&pi)){ DeleteFileW(tmp); j.err="cannot start the hybrid search"; return false; }
+  if(!CreateProcessW(0,cb.data(),0,0,FALSE,CREATE_NO_WINDOW,0,0,&si,&pi)){ DeleteFileW(tf); j.err="cannot start the hybrid search"; return false; }
   j.child=pi.hProcess; WaitForSingleObject(pi.hProcess,INFINITE); DWORD code=0; GetExitCodeProcess(pi.hProcess,&code); CloseHandle(pi.hProcess); CloseHandle(pi.hThread); j.child=0;
-  HANDLE h=CreateFileW(tmp,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,0,OPEN_EXISTING,0,0);
-  if(h!=INVALID_HANDLE_VALUE){ char b[65536]; DWORD n; while(ReadFile(h,b,sizeof b,&n,0)&&n) out.append(b,n); CloseHandle(h); }
-  DeleteFileW(tmp);
-  if(!j.stop){ if(code!=0) j.err="hybrid search stopped with code "+std::to_string(code); else if(out.find("END")==string::npos) j.err="hybrid search gave no end mark (output lost)"; }
-  return code==0; }
-static void work(Job* jp){ Job& j=*jp; DWORD t0=GetTickCount();
-  std::map<long,std::vector<long>> red; for(long b0=j.blo;b0<=j.bhi;b0+=2){ Pure p=purify(j.a,b0); if(!p.ok){ j.skipped++; continue; } if(j.native&&p.scale!=1) continue; red[p.b].push_back(b0); j.systems++; }
-  std::vector<std::pair<long,long>> ranges; if(red.size()>8) ranges.push_back({red.begin()->first,red.rbegin()->first}); else for(auto& kv:red) ranges.push_back({kv.first,kv.first});
-  std::map<long,FamilyTable> TT; int nsg=j.sign==0?2:1; double total=(double)ranges.size()*nsg, doneU=0;
-  for(int s:{1,-1}){ if((j.sign>0&&s<0)||(j.sign<0&&s>0)) continue;
-    for(auto& rg:ranges){ if(j.stop) break;
-      { std::lock_guard<std::mutex> g(j.mx); j.stage=L"البحث الهجين حتى "+ltr(L"L = "+std::to_wstring(j.L))+L" في "+ltr(std::to_wstring(j.a)+L"n+"+std::to_wstring(rg.first)+(rg.second!=rg.first?L".."+std::to_wstring(rg.second):L""))+(s>0?L"، الدورات الموجبة":L"، الدورات السالبة"); }
-      wchar_t args[200]; swprintf(args,200,L"%ld %ld %ld %d %d%ls",j.a,rg.first,rg.second,s,j.L,j.native?L" native":L""); string out; runChild(j,args,out); if(j.stop) break;
-      { std::lock_guard<std::mutex> g(j.mx); j.stage=L"كتابة تقرير الأنوية لكل دورة"; }
-      std::istringstream in(out); string line;
-      while(std::getline(in,line)){ if(j.stop) break; if(line.size()<2||line[0]!='W') continue; std::istringstream ls(line.substr(2)); long a,b; int sg,t,k; ls>>a>>b>>sg>>t>>k; Word q(t); for(auto& x:q) ls>>x;
-        auto it=red.find(b); if(it==red.end()) continue; if(!TT.count(b)) TT[b]=familyTable(a,b);
-        Report R=makeReport(a,b,sg,q,TT[b]);
-        for(long b0:it->second){ Cyc c{b0,b,b0/b,R}; std::lock_guard<std::mutex> g(j.mx); j.cyc[key(b0,sg,q)]=c; } }
-      doneU+=1; j.prog=doneU/total; } }
+  HANDLE h=CreateFileW(tf,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,0,OPEN_EXISTING,0,0);
+  if(h!=INVALID_HANDLE_VALUE){ char b[65536]; DWORD n; while(ReadFile(h,b,sizeof b,&n,0)&&n) out.append(b,n); CloseHandle(h); } DeleteFileW(tf);
+  if(j.stop) return false; if(code!=0){ j.err="hybrid search stopped with code "+std::to_string(code); return false; }
+  if(out.find("END")==string::npos){ j.err="hybrid search gave no end mark (output lost)"; return false; } return true; }
+static void work(Job* jp){ Job& j=*jp; DWORD t0=GetTickCount(); FamilyTable T=familyTable(j.a,j.b);
+  for(int s:{1,-1}){ if((j.sign>0&&s<0)||(j.sign<0&&s>0)||j.stop) continue;
+    { std::lock_guard<std::mutex> g(j.mx); j.stage=s>0?L"positive cycles":L"negative cycles"; }
+    string out; if(!runChild(j,std::to_string(j.a)+" "+std::to_string(j.b)+" "+std::to_string(j.b)+" "+std::to_string(s)+" "+std::to_string(j.Lmax)+(j.native?" native":""),out)) break;
+    std::istringstream in(out); string line;
+    while(std::getline(in,line)){ if(line.size()<2||line[0]!='W') continue; std::istringstream ls(line.substr(2)); long a,b; int sg,t,k; ls>>a>>b>>sg>>t>>k; Word q(t); for(auto& x:q) ls>>x;
+      if(t+k<j.Lmin) continue; Cyc c{makeReport(a,b,sg,q,T)}; std::lock_guard<std::mutex> g(j.mx); j.cyc.push_back(c); } }
+  std::sort(j.cyc.begin(),j.cyc.end(),[](const Cyc& x,const Cyc& y){ if(x.R.sign!=y.R.sign) return x.R.sign>y.R.sign; if(x.R.L!=y.R.L) return x.R.L<y.R.L; return x.R.minEl<y.R.minEl; });
   j.sec=(GetTickCount()-t0)/1000.0; j.done=true; }
+// recommended depth: the largest L (doubling from 100) whose positive+negative hybrid search ends within 3 s
+static void recWork(Job* jp){ Job& j=*jp; int best=0; double bs=0;
+  for(int L=100;L<=20000&&!j.stop;L*=2){ { std::lock_guard<std::mutex> g(j.mx); j.stage=L"trying L = "+std::to_wstring(L); }
+    DWORD t0=GetTickCount(); bool ok=true; for(int s:{1,-1}){ string out; if(!runChild(j,std::to_string(j.a)+" "+std::to_string(j.b)+" "+std::to_string(j.b)+" "+std::to_string(s)+" "+std::to_string(L),out)){ ok=false; break; } }
+    double sec=(GetTickCount()-t0)/1000.0; if(!ok) break; best=L; bs=sec; if(sec>3.0) break; if(L>=16000){ best=20000; break; } }
+  j.recL=best; j.recSec=bs; j.done=true; }
 
-static const wchar_t* chAr(const string& c){ return c=="lower"?L"سفلية":c=="upper"?L"عليا":L"وسطى"; }
-static const wchar_t* stAr(const string& s){
-  if(s=="primitive_birth") return L"ولادة أولية"; if(s=="inherited_cycle") return L"قوة كلمة أقصر"; if(s=="D_nonpositive") return L"D ≤ 0 (سالبة)";
-  if(s=="denominator_family_failure") return L"فشل المقام"; if(s=="below_legal_family") return L"تحت العائلة الشرعية"; if(s=="cycle_value_not_in_legal_family") return L"خارج العائلة الشرعية";
-  if(s=="nonintegral_cycle_value") return L"قيمة غير صحيحة"; if(s=="lock_pass_but_execution_failed") return L"القفل نجح والتنفيذ فشل"; return L"فشل القفل"; }
-static const wchar_t* eAr(const string& s){ if(s=="first_legal_nucleus_hit") return L"أول نواة شرعية (E = 0)"; if(s=="higher_family_cycle_phase") return L"طور أعلى في العائلة (D | E)";
-  if(s=="below_legal_family") return L"تحت العائلة (E < 0)"; if(s=="wrong_cycle_phase") return L"طور خاطئ (D ∤ E)"; if(s=="not_evaluated") return L"لم يُحسب (D ≤ 0)"; return L"خطأ داخلي"; }
-
-static int geti(int id,long long& v){ wchar_t b[40]; GetWindowTextW(H[id],b,40); wchar_t* e; v=wcstoll(b,&e,10); return !b[0]||*e? 0:1; }
-static void text(int id,const wstring& s){ SetWindowTextW(H[id],s.c_str()); }
-static void addRow(HWND l,int i,const wstring* v,int n){ LVITEMW it{}; it.mask=LVIF_TEXT; it.iItem=i; it.pszText=(LPWSTR)v[0].c_str(); SendMessageW(l,LVM_INSERTITEMW,0,(LPARAM)&it);
-  for(int k=1;k<n;k++){ it.iSubItem=k; it.pszText=(LPWSTR)v[k].c_str(); SendMessageW(l,LVM_SETITEMTEXTW,i,(LPARAM)&it); } }
-static string scaled(const big& x,long s){ return S(x*s); }
-// the cycle as its chain of odd elements from the smallest |n|, back to the start: "85 -> 2725 -> 85"
-static string chain(const Report& R,long scale,size_t maxEl){ if(!R.isCycle||R.els.empty()) return "-"; string o; size_t n=R.els.size();
-  for(size_t i=0;i<n&&i<maxEl;i++){ if(i) o+=" \xE2\x86\x92 "; o+=S(R.els[i]*scale*R.sign); }
-  if(n>maxEl) o+=" \xE2\x86\x92 ... ("+std::to_string(n)+" elements)"; o+=" \xE2\x86\x92 "+S(R.els[0]*scale*R.sign); return o; }
-static wstring u8(const string& s){ int n=MultiByteToWideChar(CP_UTF8,0,s.c_str(),(int)s.size(),0,0); wstring r(n,0); MultiByteToWideChar(CP_UTF8,0,s.c_str(),(int)s.size(),&r[0],n); return r; }
-static void fillCycles(){ HWND l=H[ICYC]; SendMessageW(l,WM_SETREDRAW,FALSE,0); ListView_DeleteAllItems(l); CR.clear();
-  std::lock_guard<std::mutex> g(J->mx); for(auto& kv:J->cyc) CR.push_back(&kv.second);
-  std::sort(CR.begin(),CR.end(),[](const Cyc* x,const Cyc* y){ if(x->b0!=y->b0) return x->b0<y->b0; if(x->R.sign!=y->R.sign) return x->R.sign>y->R.sign; return x->R.minEl<y->R.minEl; });
-  for(size_t i=0;i<CR.size()&&i<20000;i++){ auto& c=*CR[i]; auto& R=c.R; bool nat=R.native&&c.scale==1;
-    wstring v[]={std::to_wstring(c.b0),R.sign>0?L"+":L"−",num(scaled(R.minEl,c.scale)),num(scaled(R.maxEl,c.scale)),std::to_wstring(R.L),std::to_wstring(R.t),std::to_wstring(R.k),
-      u8(chain(R,c.scale,12)),nat?L"أصلية":L"موروثة",num(S(R.beta)),chAr(R.channel),stAr(R.status),R.sign>0?eAr(R.Estatus):L"—",ltr(w(wordStr(R.Q)))};
-    addRow(l,(int)i,v,14); }
-  SendMessageW(l,WM_SETREDRAW,TRUE,0); InvalidateRect(l,0,TRUE); }
-static wstring verdict(){ Job& j=*J; std::lock_guard<std::mutex> g(j.mx); size_t n=j.cyc.size(),nat=0,pos=0,first=0; std::map<long,int> fert; std::map<string,int> ch;
-  for(auto& kv:j.cyc){ auto& c=kv.second; nat+=c.R.native&&c.scale==1; pos+=c.R.sign>0; fert[c.b0]++; ch[c.R.channel]++; first+=c.R.Estatus=="first_legal_nucleus_hit"; }
-  wstring s=L"فُحص "+num(std::to_string(j.systems))+L" نظامًا في "+ltr(std::to_wstring(j.sec).substr(0,5))+L" ثانية. وُجدت "+num(std::to_string(n))+L" دورة ("+num(std::to_string(nat))+L" أصلية، "+num(std::to_string(pos))+L" موجبة) في "+num(std::to_string(fert.size()))+L" نظامًا. ";
-  s+=L"القائمة كاملة لكل دورة ذات "+ltr(L"L ≤ "+std::to_wstring(j.L))+L". القنوات: سفلية "+num(std::to_string(ch["lower"]))+L"، وسطى "+num(std::to_string(ch["middle"]))+L"، عليا "+num(std::to_string(ch["upper"]))+L". ";
-  if(pos) s+=L"من الموجبة، "+num(std::to_string(first))+L" دورة أصغر عنصرها هو أول نواة شرعية في عائلتها (E = 0). ";
-  if(j.skipped) s+=L"تُركت "+num(std::to_string(j.skipped))+L" قيمة b زوجية أو غير صالحة. ";
-  if(j.err.size()) s+=L"خطأ: "+w(j.err); return s; }
-static void ended(){ running=false; KillTimer(W,1); if(J->th.joinable()) J->th.join(); fillCycles(); text(IGO,L"ابدأ المسح"); SendMessageW(H[IBAR],PBM_SETPOS,1000,0);
-  text(IST,J->stop?L"أوقفت المسح قبل اكتماله (النتائج ناقصة).":L"اكتمل المسح. انقر أي دورة لترى تقرير الأنوية الكامل لها."); text(IVER,verdict()); EnableWindow(H[ISAVE],TRUE); EnableWindow(H[ITXT],TRUE);
-  if(autoRun&&CR.size()>1){ ListView_SetItemState(H[ICYC],1,LVIS_SELECTED|LVIS_FOCUSED,LVIS_SELECTED|LVIS_FOCUSED); } }
-static bool readInputs(long& a,long long& blo,long long& bhi,long long& L){ long long A;
-  if(!geti(IA,A)||!geti(IBLO,blo)||!geti(IBHI,bhi)||!geti(IL,L)){ MessageBoxW(W,L"اكتب أعدادًا صحيحة في a وb وL.",TITLE,MB_OK|MB_RTLREADING|MB_RIGHT); return false; }
-  a=(long)A; if(a<3||a%2==0||a>100001){ MessageBoxW(W,L"المضروب a عدد فردي بين 3 و 100001 (القاسم h = 2، وشرط No-MM يطلب a وb فرديين).",TITLE,MB_OK|MB_RTLREADING|MB_RIGHT); return false; }
-  if(blo%2==0) blo++; if(bhi<blo||blo<1||bhi>10000000){ MessageBoxW(W,L"مدى b: أعداد فردية بين 1 و 10,000,000.",TITLE,MB_OK|MB_RTLREADING|MB_RIGHT); return false; }
-  if(L<2||L>20000){ MessageBoxW(W,L"أقصى L بين 2 و 20000.",TITLE,MB_OK|MB_RTLREADING|MB_RIGHT); return false; } return true; }
-static void go(){ if(running){ J->stop=true; if(J->child) TerminateProcess(J->child,1); if(J->th.joinable()) J->th.join(); ended(); return; }
-  long a; long long blo,bhi,L; if(!readInputs(a,blo,bhi,L)) return;
-  if((bhi-blo)>2000 && L>1000 && MessageBoxW(W,L"مدى b واسع مع عمق كبير قد يطول كثيرًا. هل تتابع؟",TITLE,MB_YESNO|MB_RTLREADING|MB_RIGHT)!=IDYES) return;
-  J.reset(new Job); J->a=a; J->blo=blo; J->bhi=bhi; int s=(int)SendMessageW(H[ISG],CB_GETCURSEL,0,0); J->sign=s==1?1:s==2?-1:0;
-  J->native=SendMessageW(H[IKIND],CB_GETCURSEL,0,0)==1; J->L=(int)L;
-  ListView_DeleteAllItems(H[ICYC]); CR.clear(); text(IVER,L""); text(IDET,L""); EnableWindow(H[ISAVE],FALSE); EnableWindow(H[ITXT],FALSE);
-  running=true; text(IGO,L"أوقف المسح"); SendMessageW(H[IBAR],PBM_SETPOS,0,0); J->th=std::thread(work,J.get()); SetTimer(W,1,250,0); }
-static size_t lastN=0;
-static void tick(){ if(!running) return; if(J->done){ ended(); return; }
-  SendMessageW(H[IBAR],PBM_SETPOS,(int)(J->prog*1000),0); wchar_t b[24]; swprintf(b,24,L"%.0f%%",J->prog*100);
-  wstring st; size_t n; { std::lock_guard<std::mutex> g(J->mx); st=J->stage; n=J->cyc.size(); } text(IST,L"يعمل الآن: "+st+L". التقدم "+ltr(b)+L". الدورات حتى الآن: "+num(std::to_string(n))+L".");
-  if(n!=lastN){ lastN=n; fillCycles(); } }
-// full nuclei-style report of one word (English symbols, one item per line)
-static string reportText(long a,long b0,long b,long scale,const Report& R){ string o; auto L=[&](const string& s){ o+=s+"\r\n"; };
-  L("System "+std::to_string(a)+"n+"+std::to_string(b0)+(scale!=1?"  = "+std::to_string(scale)+" x ("+std::to_string(a)+"n+"+std::to_string(b)+"), report for the reduced system":"")+",  h = 2,  sign "+(R.sign>0?"+":"-"));
-  L("Word from the minimum  Q = ("+wordStr(R.Q)+"),  t = "+std::to_string(R.t)+",  k = "+std::to_string(R.k)+",  layer L = t + k = "+std::to_string(R.L));
-  L("Actual word  "+actualWord(R.Q)+"   (M = a n + b,  D = n/2)");
-  L("D = 2^k - a^t = "+S(R.D)); L("Cbar(Q) = sum a^(t-1-j) 2^(S_j) = "+S(R.Cbar)); L("C = b Cbar = "+S(R.C)+"      (n D = b C)");
-  L("Channel of C in layer L: "+R.channel+(R.channel=="lower"?"  (C = b)":R.channel=="upper"?"  (C = largest C of the layer)":"  (between b and the largest C)"));
-  L("C mod a = "+S(R.Cmod_a)+",  C mod 2a = "+S(R.Cmod_2a)+",  C-family residue b 2^(k - q_t) mod a = "+S(R.Cfam)+",  q_t = "+std::to_string(R.qtail));
-  L("Denominator family  N = |D| / gcd(|D|, b) = "+S(R.N)+",  N | Cbar : "+string(R.denomPass?"yes":"no"));
-  if(R.hasFam){ big mod=pw(2,R.k+1);
-    L("General-condition family  G_Q : 2^(q_t) m == b (mod a)   ->  m == "+S(R.gq)+" (mod "+std::to_string(2*a)+")");
-    L("Local-consistency family  L_Q : m == rho_Q (mod 2^(k+1)),  rho_Q = a^(-t)(2^k - C) = "+S(R.rho)+" (mod "+S(mod)+")");
-    L("Legal nucleus family  B_Q = G_Q cap L_Q = { m_Q + j a 2^(k+1) },  m_Q = "+S(R.mQ)+",  step a 2^(k+1) = "+S(R.step));
-    L("C-defect  E_Q = (C - D m_Q) / (a 2^(k+1)) = "+(R.Estatus=="nonintegral_C_defect_internal_error"?string("not an integer"):S(R.E))+"   ->  "+R.Estatus);
-    if(R.hasMstar) L("Cycle value  m* = C / D = "+S(R.mstar)+(R.hasU?",  m* = m_Q + u a 2^(k+1) with u = "+S(R.u):""));
-    L("Cycle lock (E_Q in D Z>=0): "+string(R.lockPass?"passed":"failed")+(R.lockPass?string(",  direct execution of the word on m*: ")+(R.execOk?"returns to m*":"FAILED"):""));
-    if(!R.rot.empty()){ string rv; for(size_t i=0;i<R.rot.size()&&i<60;i++){ if(i) rv+=", "; rv+=S(R.rot[i]); } if(R.rot.size()>60) rv+=", ..."; L("Rotation values (all elements) = ("+rv+")"); L("Effective seed = "+S(R.effSeed)+",  effective rotation = ("+wordStr(R.effRot)+")"); } }
-  else L("Families G_Q, L_Q, B_Q and the C-defect are defined for D > 0 only (positive cycles); this word has D <= 0.");
-  L("Cyclic necklace = ("+wordStr(R.neck)+"),  cyclic root = ("+wordStr(R.root)+")"+(R.powerWord?"  (a power of a shorter word)":""));
-  L("Scanner status: "+R.status);
-  if(R.isCycle){ L("Hybrid side: min |n| = "+S(R.minEl*scale)+",  max |n| = "+S(R.maxEl*scale)+",  support beta = b / gcd(b, all elements) = "+S(R.beta)+",  "+((R.native&&scale==1)?"Native":"Inherited"));
-    L("Cycle = "+chain(R,scale,100000)); }
+// ---------- text helpers ----------
+static string chain(const Report& R,size_t maxEl){ if(!R.isCycle||R.els.empty()) return "-"; string o; size_t n=R.els.size();
+  for(size_t i=0;i<n&&i<maxEl;i++){ if(i) o+=" \xE2\x86\x92 "; o+=S(R.els[i]*R.sign); }
+  if(n>maxEl) o+=" \xE2\x86\x92 ... ("+std::to_string(n)+" elements)"; o+=" \xE2\x86\x92 "+S(R.els[0]*R.sign); return o; }
+static string nucleus(const Report& R){ return S(R.minEl*R.sign); }
+static string reportText(long a,long b,const Report& R,int idx){ string o; auto L=[&](const string& s){ o+=s+"\r\n"; };
+  L("Effective nucleus #"+std::to_string(idx)+":  n = "+nucleus(R)+(R.sign>0?"  (positive cycle)":"  (negative cycle)"));
+  L("    cycle (odd elements): "+chain(R,100000));
+  L("    location: L = "+std::to_string(R.L)+", pair (t,k) = ("+std::to_string(R.t)+","+std::to_string(R.k)+"),  accelerated word Q = ("+wordStr(R.Q)+")");
+  L("    actual word: "+actualWord(R.Q)+"   (M = a n + b, D = n/2)");
+  L("    D = 2^k - a^t = "+S(R.D)+",  Cbar = "+S(R.Cbar)+",  C = b Cbar = "+S(R.C)+"  (n D = b C)");
+  L("    channel of C: "+R.channel+",  C mod a = "+S(R.Cmod_a)+",  C mod 2a = "+S(R.Cmod_2a)+",  C-family residue b 2^(k-q_t) mod a = "+S(R.Cfam));
+  L("    denominator family: N = |D|/gcd(|D|,b) = "+S(R.N)+",  N | Cbar: "+(R.denomPass?"yes":"no"));
+  if(R.hasFam){ L("    general-condition family G_Q: 2^(q_t) m == b (mod a)  ->  m == "+S(R.gq)+" (mod "+std::to_string(2*a)+")");
+    L("    local-consistency family L_Q: m == "+S(R.rho)+" (mod 2^"+std::to_string(R.k+1)+")");
+    L("    legal nucleus family B_Q: m_Q = "+S(R.mQ)+", step a 2^(k+1) = "+S(R.step));
+    L("    C-defect E_Q = (C - D m_Q)/(a 2^(k+1)) = "+S(R.E)+"  ->  "+R.Estatus);
+    if(R.hasMstar) L("    cycle lock: m* = C/D = "+S(R.mstar)+(R.hasU?" = m_Q + "+S(R.u)+" a 2^(k+1)":"")+",  lock "+(R.lockPass?"passed":"failed")+(R.lockPass?string(",  execution ")+(R.execOk?"returns to m*":"FAILED"):"")); }
+  else L("    families G_Q, L_Q, B_Q and E_Q are defined for D > 0 (positive cycles); here D < 0");
+  L("    necklace = ("+wordStr(R.neck)+"),  support beta = "+S(R.beta)+",  "+(R.native?"native":"inherited")+",  status: "+R.status);
   return o; }
-static void detail(int i){ if(i<0||i>=(int)CR.size()) return; auto& c=*CR[i];
-  string o="Cycle (odd elements, from the smallest |n|):\r\n  "+chain(c.R,c.scale,100000)+"\r\n\r\n"+reportText(J->a,c.b0,c.b,c.scale,c.R);
-  SetWindowTextW(H[IDET],u8(o).c_str()); }
-static string csv(Job& j){ string s="# Hybrid nuclei scanner: a="+std::to_string(j.a)+" b="+std::to_string(j.blo)+".."+std::to_string(j.bhi)+" sign="+std::to_string(j.sign)+" Lmax="+std::to_string(j.L)+" native_only="+std::to_string(j.native)+"\n";
-  string hd=csvHeader(); hd.pop_back(); s+="b_typed,scale,"+hd+",cycle_odd_elements\n"; std::lock_guard<std::mutex> g(j.mx); for(auto& kv:j.cyc){ auto& c=kv.second; string r=csvRow(j.a,c.b,c.R); r.pop_back(); s+=std::to_string(c.b0)+","+std::to_string(c.scale)+","+r+",\""+chain(c.R,c.scale,100000)+"\"\n"; } return s; }
-static string txt(Job& j){ string s="Hybrid nuclei scanner -- detailed report\r\nsystem a = "+std::to_string(j.a)+", b = "+std::to_string(j.blo)+".."+std::to_string(j.bhi)+", Lmax = "+std::to_string(j.L)+"\r\n\r\n";
-  std::vector<const Cyc*> v; { std::lock_guard<std::mutex> g(j.mx); for(auto& kv:j.cyc) v.push_back(&kv.second); }
-  std::sort(v.begin(),v.end(),[](const Cyc* x,const Cyc* y){ if(x->b0!=y->b0) return x->b0<y->b0; if(x->R.sign!=y->R.sign) return x->R.sign>y->R.sign; return x->R.minEl<y->R.minEl; });
-  for(auto c:v) s+=reportText(j.a,c->b0,c->b,c->scale,c->R)+"------------------------------------------------------------------------\r\n"; return s; }
-static bool writeFile(const wchar_t* f,const string& d){ HANDLE h=CreateFileW(f,GENERIC_WRITE,0,0,CREATE_ALWAYS,0,0); if(h==INVALID_HANDLE_VALUE) return false; DWORD n=0; bool ok=WriteFile(h,d.data(),(DWORD)d.size(),&n,0)&&n==d.size(); CloseHandle(h); return ok; }
-static void save(bool asTxt){ if(!J) return; wchar_t f[1024]; swprintf(f,1024,L"nuclei_%ldn_b%ld-%ld.%ls",J->a,J->blo,J->bhi,asTxt?L"txt":L"csv");
-  OPENFILENAMEW o{sizeof o}; o.hwndOwner=W; o.lpstrFilter=asTxt?L"Text\0*.txt\0":L"CSV\0*.csv\0"; o.lpstrFile=f; o.nMaxFile=1024; o.lpstrDefExt=asTxt?L"txt":L"csv"; o.Flags=OFN_OVERWRITEPROMPT|OFN_PATHMUSTEXIST;
-  if(GetSaveFileNameW(&o) && !writeFile(f,asTxt?txt(*J):csv(*J))) MessageBoxW(W,L"تعذر حفظ الملف.",TITLE,MB_OK|MB_RTLREADING|MB_RIGHT); }
+static string fullReport(Job& j){ int r=mersR(j.a); string o="Effective Nuclei Report (hybrid engine)\r\n========================================================================\r\n";
+  o+="System: T(n) = ("+std::to_string(j.a)+" n + "+std::to_string(j.b)+") / 2^v,  a = 2^"+std::to_string(r)+" - 1 ("+(r>=3?"SPM_"+std::to_string(r):string("PM_2, Collatz family"))+"),  h = 2,  gcd(a,b) = 1: pure\r\n";
+  o+="Scanned layers: L = "+std::to_string(j.Lmin)+" .. "+std::to_string(j.Lmax)+"  (complete for every cycle in this range)\r\n";
+  o+="Cycles: "+string(j.sign==0?"positive and negative":j.sign>0?"positive":"negative")+(j.native?", native only":", native and inherited")+"\r\n";
+  size_t pos=0,nat=0; for(auto& c:j.cyc){ pos+=c.R.sign>0; nat+=c.R.native; }
+  o+="Effective nuclei found: "+std::to_string(j.cyc.size())+"  ("+std::to_string(pos)+" positive, "+std::to_string(j.cyc.size()-pos)+" negative; "+std::to_string(nat)+" native)\r\n";
+  char b[64]; snprintf(b,64,"%.3f",j.sec); o+="Elapsed time: "+string(b)+" s\r\n========================================================================\r\n";
+  if(j.cyc.empty()) o+="No effective nuclei were found in the requested layer range.\r\n";
+  int i=1; for(auto& c:j.cyc){ o+=reportText(j.a,j.b,c.R,i++)+"------------------------------------------------------------------------\r\n"; } return o; }
 
-static HWND mk(int id,const wchar_t* cls,const wchar_t* t,DWORD st,DWORD ex=0){ HWND h=CreateWindowExW((id==IDET||id==ICYC)?ex:ex|WS_EX_LAYOUTRTL,cls,t,WS_CHILD|WS_VISIBLE|st,0,0,10,10,W,(HMENU)(INT_PTR)id,HI,0); SendMessageW(h,WM_SETFONT,(WPARAM)(id==IDET?FM:F),TRUE); if(id>=100) H[id]=h; return h; }
-static void layout(){ RECT rc; GetClientRect(W,&rc); int wd=rc.right,ht=rc.bottom,m=px(14),y=m,x=m; auto put=[](HWND h,int x,int y,int cx,int cy){ MoveWindow(h,x,y,cx,cy,TRUE); };
-  struct C{ int lb,id,cw; } row[]={{0,IA,100},{1,IBLO,100},{2,IBHI,100},{3,ISG,160},{4,IKIND,190},{5,IL,90}};
-  for(auto& c:row){ put(lab[c.lb],x,y,px(c.cw),px(22)); put(H[c.id],x,y+px(24),px(c.cw),c.id==ISG||c.id==IKIND?px(300):px(30)); x+=px(c.cw)+px(10); }
-  put(H[IGO],x,y+px(20),std::max(px(150),wd-x-m),px(36)); y+=px(64);
-  put(H[IBAR],m,y,wd-2*m,px(14)); y+=px(20); put(H[IST],m,y,wd-2*m,px(24)); y+=px(30);
-  int bot=px(230),by=ht-m-bot; put(H[IVER],m,by-px(86),wd-2*m-px(240),px(80)); put(H[ISAVE],wd-m-px(230),by-px(86),px(230),px(34)); put(H[ITXT],wd-m-px(230),by-px(46),px(230),px(34));
-  put(H[ICYC],m,y,wd-2*m,std::max(px(80),by-px(92)-y));
-  put(H[IDET],m,by,wd-2*m,bot); }
+// ---------- UI ----------
+static void text(int id,const wstring& s){ SetWindowTextW(H[id],s.c_str()); }
+static wstring gettext(int id){ wchar_t b[256]; GetWindowTextW(H[id],b,256); return b; }
+static void addRow(HWND l,int i,const std::vector<wstring>& v){ LVITEMW it{}; it.mask=LVIF_TEXT; it.iItem=i; it.pszText=(LPWSTR)v[0].c_str(); SendMessageW(l,LVM_INSERTITEMW,0,(LPARAM)&it);
+  for(size_t k=1;k<v.size();k++){ it.iSubItem=(int)k; it.pszText=(LPWSTR)v[k].c_str(); SendMessageW(l,LVM_SETITEMTEXTW,i,(LPARAM)&it); } }
+static long curA(){ int i=(int)SendMessageW(H[IA],CB_GETCURSEL,0,0); return i<0?7:(1L<<(i+3))-1 + 0*i; }
+static std::vector<long> AV; static std::vector<long> BV;
+static void refreshB(){ long a=AV[SendMessageW(H[IA],CB_GETCURSEL,0,0)]; long long nb=_wtoi64(gettext(INB).c_str()); if(nb<1) nb=15; if(nb>5000) nb=5000;
+  long keep=0; int bi=(int)SendMessageW(H[IB],CB_GETCURSEL,0,0); if(bi>=0&&bi<(int)BV.size()) keep=BV[bi];
+  BV.clear(); SendMessageW(H[IB],CB_RESETCONTENT,0,0); for(long b=1;(long long)BV.size()<nb;b+=2) if(gcdl(a,b)==1){ BV.push_back(b); SendMessageW(H[IB],CB_ADDSTRING,0,(LPARAM)std::to_wstring(b).c_str()); }
+  int sel=0; for(size_t i=0;i<BV.size();i++) if(BV[i]==keep) sel=(int)i; SendMessageW(H[IB],CB_SETCURSEL,sel,0);
+  int r=mersR(a); wstring s=L"\u2713 Pure Mersenne system: a = 2^"+std::to_wstring(r)+L" \u2212 1 = "+std::to_wstring(a)+(r>=3?L" (SPM_"+std::to_wstring(r)+L")":L" (PM_2, Collatz family)")+L", h = 2, b odd, gcd(a,b) = 1. Exact NO-MM: SATISFIED. Engine: hybrid tree.";
+  text(ICHK,s); text(IRECNOTE,L"Click \u201cCalculate recommended depth\u201d when needed."); }
+static bool readSpec(long& a,long& b,int& Lmin,int& Lmax){ int ai=(int)SendMessageW(H[IA],CB_GETCURSEL,0,0), bi=(int)SendMessageW(H[IB],CB_GETCURSEL,0,0);
+  if(ai<0||bi<0||bi>=(int)BV.size()){ MessageBoxW(W,L"Choose a and a legal value b from the lists.",TITLE,MB_OK|MB_ICONWARNING); return false; }
+  a=AV[ai]; b=BV[bi]; string why=pureWhy(a,b); if(!why.empty()){ MessageBoxW(W,(L"This is not a pure Mersenne system: "+w(why)).c_str(),TITLE,MB_OK|MB_ICONERROR); return false; }
+  Lmin=_wtoi(gettext(ILMIN).c_str()); Lmax=_wtoi(gettext(ILMAX).c_str());
+  if(Lmin<2||Lmax<Lmin||Lmax>20000){ MessageBoxW(W,L"Layer range: 2 \u2264 Lmin \u2264 Lmax \u2264 20000.",TITLE,MB_OK|MB_ICONWARNING); return false; } return true; }
+static void setBusy(bool b){ running=b; EnableWindow(H[IGO],!b); EnableWindow(H[ISTOP],b); EnableWindow(H[IREC],!b); EnableWindow(H[IA],!b); EnableWindow(H[IB],!b); EnableWindow(H[IREF],!b); EnableWindow(H[ISHOW],!b);
+  LONG st=GetWindowLongW(H[IBAR],GWL_STYLE); if(b){ SetWindowLongW(H[IBAR],GWL_STYLE,st|PBS_MARQUEE); SendMessageW(H[IBAR],PBM_SETMARQUEE,TRUE,30); }
+  else { SendMessageW(H[IBAR],PBM_SETMARQUEE,FALSE,0); SetWindowLongW(H[IBAR],GWL_STYLE,st&~PBS_MARQUEE); SendMessageW(H[IBAR],PBM_SETRANGE32,0,1000); }
+  InvalidateRect(H[IGO],0,TRUE); InvalidateRect(H[ISTOP],0,TRUE); }
+static void clearResults(){ ListView_DeleteAllItems(H[ILIST]); ListView_DeleteAllItems(H[ILAYS]); text(IREP,L""); text(ISTAT,L"No scan has been started yet."); text(ILAY,L"Layers: 0 / 0");
+  SendMessageW(H[IBAR],PBM_SETPOS,0,0); EnableWindow(H[ICOPY],FALSE); EnableWindow(H[ICSV],FALSE); EnableWindow(H[IJSON],FALSE); }
+static void fill(){ Job& j=*J; HWND l=H[ILIST]; SendMessageW(l,WM_SETREDRAW,FALSE,0); ListView_DeleteAllItems(l); int i=0;
+  for(auto& c:j.cyc){ auto& R=c.R; std::vector<wstring> v={std::to_wstring(i+1),w(nucleus(R)),std::to_wstring(R.L),L"("+std::to_wstring(R.t)+L","+std::to_wstring(R.k)+L")",w(wordStr(R.Q)),w(chain(R,16)),w(R.channel),R.native?L"native":L"inherited",w(S(R.beta)),w(R.status),R.sign>0?w(R.Estatus):L"\u2014"};
+    addRow(l,i++,v); }
+  SendMessageW(l,WM_SETREDRAW,TRUE,0);
+  // layer statistics: every layer with at least one cycle, plus totals of the pairs (t,k) with D > 0
+  HWND s=H[ILAYS]; SendMessageW(s,WM_SETREDRAW,FALSE,0); ListView_DeleteAllItems(s); std::map<int,std::array<int,3>> cnt; for(auto& c:j.cyc){ auto& x=cnt[c.R.L]; x[c.R.sign>0?0:1]++; x[2]+=c.R.native; }
+  double la=log2((double)j.a); int row=0;
+  for(int L=j.Lmin;L<=j.Lmax;L++){ auto it=cnt.find(L); if(it==cnt.end()&&L!=j.Lmin&&L!=j.Lmax) continue; int pp=0,np=0; for(int t=1;t<L;t++){ int k=L-t; if(k>t*la) pp++; else if(k>=t) np++; }
+    int p=0,n=0,na=0; if(it!=cnt.end()){ p=it->second[0]; n=it->second[1]; na=it->second[2]; }
+    addRow(s,row++,{std::to_wstring(L),std::to_wstring(pp),std::to_wstring(np),std::to_wstring(p),std::to_wstring(n),std::to_wstring(na)}); }
+  SendMessageW(s,WM_SETREDRAW,TRUE,0);
+  text(IREP,w(fullReport(j))); size_t pos=0; for(auto& c:j.cyc) pos+=c.R.sign>0; char b[32]; snprintf(b,32,"%.3f",j.sec);
+  text(ISTAT,L"System "+std::to_wstring(j.a)+L"n+"+std::to_wstring(j.b)+L"  |  layers "+std::to_wstring(j.Lmin)+L"\u2013"+std::to_wstring(j.Lmax)+L"  |  effective nuclei: "+std::to_wstring(j.cyc.size())+L" ("+std::to_wstring(pos)+L" positive, "+std::to_wstring(j.cyc.size()-pos)+L" negative)  |  elapsed: "+w(b)+L" s"+(j.err.size()?L"  |  ERROR: "+w(j.err):L""));
+  text(ILAY,L"Layers: "+std::to_wstring(j.Lmax-j.Lmin+1)+L" / "+std::to_wstring(j.Lmax-j.Lmin+1)); SendMessageW(H[IBAR],PBM_SETPOS,1000,0);
+  EnableWindow(H[ICOPY],TRUE); EnableWindow(H[ICSV],TRUE); EnableWindow(H[IJSON],TRUE); }
+static void start(){ long a,b; int Lmin,Lmax; if(!readSpec(a,b,Lmin,Lmax)) return; clearResults();
+  J.reset(new Job); J->a=a; J->b=b; J->Lmin=Lmin; J->Lmax=Lmax; int s=(int)SendMessageW(H[ISG],CB_GETCURSEL,0,0); J->sign=s==0?1:s==1?-1:0; J->native=SendMessageW(H[IKIND],CB_GETCURSEL,0,0)==1;
+  text(ISTAT,L"Scan started: system "+std::to_wstring(a)+L"n+"+std::to_wstring(b)+L", L = "+std::to_wstring(Lmin)+L".."+std::to_wstring(Lmax)); text(ILAY,L"Layers: 0 / "+std::to_wstring(Lmax-Lmin+1));
+  setBusy(true); T0=GetTickCount(); J->th=std::thread(work,J.get()); SetTimer(W,1,200,0); }
+static void startRec(){ long a,b; int Lmin,Lmax; if(!readSpec(a,b,Lmin,Lmax)) return; J.reset(new Job); J->a=a; J->b=b; J->rec=true; J->sign=0; J->Lmin=Lmin; J->Lmax=Lmax;
+  text(IRECNOTE,L"Calculating the recommended depth (largest L finished within 3 s)..."); setBusy(true); T0=GetTickCount(); J->th=std::thread(recWork,J.get()); SetTimer(W,1,200,0); }
+static void stop(){ if(!running||!J) return; J->stop=true; if(J->child) TerminateProcess(J->child,1); text(ISTAT,L"Stop requested \u2014 ending the search..."); }
+static void tick(){ if(!running) return; Job& j=*J; double el=(GetTickCount()-T0)/1000.0; wchar_t b[64]; swprintf(b,64,L"%.1f s",el);
+  wstring st; { std::lock_guard<std::mutex> g(j.mx); st=j.stage; }
+  if(!j.done){ if(j.rec) text(IRECNOTE,L"Calculating the recommended depth: "+st+L"  ("+b+L")"); else text(ISTAT,L"Scanning system a="+std::to_wstring(j.a)+L", b="+std::to_wstring(j.b)+L", L = "+std::to_wstring(j.Lmin)+L".."+std::to_wstring(j.Lmax)+L": "+st+L"  ("+b+L")"); return; }
+  KillTimer(W,1); if(j.th.joinable()) j.th.join(); setBusy(false);
+  if(j.rec){ if(j.stop) text(IRECNOTE,L"Operation stopped."); else { wchar_t m[200]; swprintf(m,200,L"Recommended Lmax = %d (both signs in %.1f s).",j.recL,j.recSec); text(IRECNOTE,m); if(j.recL>0) text(ILMAX,std::to_wstring(j.recL)); } return; }
+  if(j.stop){ text(ISTAT,L"Operation stopped; no incomplete result was reported."); text(ILAY,L"Layers: 0 / "+std::to_wstring(j.Lmax-j.Lmin+1)); return; }
+  fill(); if(autoRun&&ListView_GetItemCount(H[ILIST])>1) ListView_SetItemState(H[ILIST],1,LVIS_SELECTED,LVIS_SELECTED); }
+static bool writeFile(const wchar_t* f,const string& d){ HANDLE h=CreateFileW(f,GENERIC_WRITE,0,0,CREATE_ALWAYS,0,0); if(h==INVALID_HANDLE_VALUE) return false; DWORD n=0; bool ok=WriteFile(h,d.data(),(DWORD)d.size(),&n,0)&&n==d.size(); CloseHandle(h); return ok; }
+static string csv(Job& j){ string s="# NO-MM pure Mersenne nuclei scanner (hybrid engine): a="+std::to_string(j.a)+" b="+std::to_string(j.b)+" sign="+std::to_string(j.sign)+" L="+std::to_string(j.Lmin)+".."+std::to_string(j.Lmax)+" native_only="+std::to_string(j.native)+"\n";
+  string hd=csvHeader(); hd.pop_back(); s+=hd+",cycle_odd_elements\n"; for(auto& c:j.cyc){ string r=csvRow(j.a,j.b,c.R); r.pop_back(); s+=r+",\""+chain(c.R,1000000)+"\"\n"; } return s; }
+static string jstr(const string& x){ return "\""+x+"\""; }
+static string json(Job& j){ string s="{\n  \"system\": {\"a\": "+std::to_string(j.a)+", \"b\": "+std::to_string(j.b)+", \"h\": 2, \"r\": "+std::to_string(mersR(j.a))+", \"pure\": true},\n  \"layers\": ["+std::to_string(j.Lmin)+", "+std::to_string(j.Lmax)+"],\n  \"sign\": "+std::to_string(j.sign)+", \"native_only\": "+(j.native?"true":"false")+",\n  \"elapsed_seconds\": "+std::to_string(j.sec)+",\n  \"effective_nuclei\": [\n";
+  for(size_t i=0;i<j.cyc.size();i++){ auto& R=j.cyc[i].R; string el; for(size_t k=0;k<R.els.size();k++){ if(k) el+=", "; el+=S(R.els[k]*R.sign); }
+    string q; for(size_t k=0;k<R.Q.size();k++){ if(k) q+=", "; q+=std::to_string(R.Q[k]); }
+    s+="    {\"nucleus\": "+nucleus(R)+", \"sign\": "+std::to_string(R.sign)+", \"L\": "+std::to_string(R.L)+", \"t\": "+std::to_string(R.t)+", \"k\": "+std::to_string(R.k)+", \"Q\": ["+q+"], \"cycle\": ["+el+"], \"D\": "+jstr(S(R.D))+", \"N\": "+jstr(S(R.N))+", \"Cbar\": "+jstr(S(R.Cbar))+", \"C\": "+jstr(S(R.C))+", \"channel\": "+jstr(R.channel)
+      +", \"m_Q\": "+(R.hasFam?jstr(S(R.mQ)):"null")+", \"E_Q\": "+(R.hasFam?jstr(S(R.E)):"null")+", \"E_status\": "+jstr(R.Estatus)+", \"lock_pass\": "+(R.lockPass?"true":"false")+", \"beta\": "+jstr(S(R.beta))+", \"native\": "+(R.native?"true":"false")+", \"status\": "+jstr(R.status)+"}"+(i+1<j.cyc.size()?",":"")+"\n"; }
+  return s+"  ]\n}\n"; }
+static void save(bool js){ if(!J||!J->done||J->rec) return; wchar_t f[1024]; swprintf(f,1024,L"no_mm_results_%ldn_%ld.%ls",J->a,J->b,js?L"json":L"csv");
+  OPENFILENAMEW o{sizeof o}; o.hwndOwner=W; o.lpstrFilter=js?L"JSON\0*.json\0":L"CSV\0*.csv\0"; o.lpstrFile=f; o.nMaxFile=1024; o.lpstrDefExt=js?L"json":L"csv"; o.Flags=OFN_OVERWRITEPROMPT|OFN_PATHMUSTEXIST;
+  if(GetSaveFileNameW(&o)){ if(writeFile(f,js?json(*J):csv(*J))) text(ISTAT,wstring(js?L"JSON":L"CSV")+L" file saved: "+f); else MessageBoxW(W,L"Unable to save",TITLE,MB_OK|MB_ICONERROR); } }
+static void copyReport(){ wstring t=w(fullReport(*J)); if(!OpenClipboard(W)) return; EmptyClipboard(); HGLOBAL g=GlobalAlloc(GMEM_MOVEABLE,(t.size()+1)*2); memcpy(GlobalLock(g),t.c_str(),(t.size()+1)*2); GlobalUnlock(g); SetClipboardData(CF_UNICODETEXT,g); CloseClipboard(); text(ISTAT,L"The report was copied to the clipboard."); }
+static void detail(int i){ if(!J||i<0||i>=(int)J->cyc.size()) return; text(IREP,w(reportText(J->a,J->b,J->cyc[i].R,i+1))); TabCtrl_SetCurSel(H[ITAB],1); ShowWindow(H[ILIST],SW_HIDE); ShowWindow(H[ILAYS],SW_HIDE); ShowWindow(H[IREP],SW_SHOW); }
+
+static HWND mk(int id,const wchar_t* cls,const wchar_t* t,DWORD st,DWORD ex=0,HFONT f=0){ HWND h=CreateWindowExW(ex,cls,t,WS_CHILD|WS_VISIBLE|st,0,0,10,10,W,(HMENU)(INT_PTR)id,HI,0); SendMessageW(h,WM_SETFONT,(WPARAM)(f?f:F),TRUE); H[id]=h; return h; }
+static const int HEAD=92;
+static void layout(){ RECT rc; GetClientRect(W,&rc); int wd=rc.right,ht=rc.bottom; auto put=[](int id,int x,int y,int cx,int cy){ MoveWindow(H[id],px(x),px(y),px(cx),px(cy),TRUE); };
+  int x=16,lw=166,cw=246,y=HEAD+12;
+  put(G1,x-4,y,436,322); y+=22; put(LA,x+6,y+3,lw,22); put(IA,x+lw+10,y,cw-6,300); y+=32; put(IREF,x+6,y,418,30); y+=38;
+  put(LH,x+6,y+3,lw,22); put(IH,x+lw+10,y,cw-6,300); y+=32; put(LNB,x+6,y+3,lw,22); put(INB,x+lw+10,y,166,26); put(ISHOW,x+lw+182,y-2,64,30); y+=34;
+  put(LB,x+6,y+3,lw,22); put(IB,x+lw+10,y,cw-6,300); y+=32; put(LSG,x+6,y+3,lw,22); put(ISG,x+lw+10,y,118,300); put(IKIND,x+lw+134,y,112,300); y+=32;
+  put(ICHK,x+6,y,418,62); y=HEAD+12+328;
+  put(G2,x-4,y,436,112); y+=24; put(LLMIN,x+6,y+3,48,22); put(ILMIN,x+58,y,146,26); put(LLMAX,x+214,y+3,48,22); put(ILMAX,x+266,y,158,26); y+=32; put(IREC,x+6,y,418,30); y+=34; put(IRECNOTE,x+6,y,418,20);
+  y=HEAD+12+446; put(G3,x-4,y,436,160); y+=24; put(IGO,x+6,y,204,40); put(ISTOP,x+218,y,206,40); y+=48; put(IBAR,x+6,y,418,18); y+=24; put(ILAY,x+6,y,418,20); y+=24; put(ICOPY,x+6,y,204,32); put(ICLR,x+218,y,206,32);
+  y=HEAD+12+612; put(G4,x-4,y,436,66); y+=24; put(ICSV,x+6,y,204,32); put(IJSON,x+218,y,206,32);
+  int rx=462, rw=MulDiv(wd,96,dpi)-rx-14, rh=MulDiv(ht,96,dpi)-HEAD-12-14; put(ISTAT,rx+8,HEAD+14,rw-16,36); put(ITAB,rx,HEAD+58,rw,rh-46);
+  put(ILIST,rx+10,HEAD+92,rw-20,rh-88); put(IREP,rx+10,HEAD+92,rw-20,rh-88); put(ILAYS,rx+10,HEAD+92,rw-20,rh-88); InvalidateRect(W,0,TRUE); }
+static void drawBtn(DRAWITEMSTRUCT* d){ bool go=d->CtlID==IGO; bool en=IsWindowEnabled(d->hwndItem); COLORREF bg= go? (en?RGB(14,110,100):RGB(160,200,195)) : (en?RGB(200,60,70):RGB(225,170,175));
+  HBRUSH b=CreateSolidBrush(bg); FillRect(d->hDC,&d->rcItem,b); DeleteObject(b); SetBkMode(d->hDC,TRANSPARENT); SetTextColor(d->hDC,RGB(255,255,255)); SelectObject(d->hDC,FB);
+  DrawTextW(d->hDC,go?L"Start scan":L"Stop scan",-1,&d->rcItem,DT_CENTER|DT_VCENTER|DT_SINGLELINE); if(d->itemState&ODS_FOCUS){ RECT r=d->rcItem; InflateRect(&r,-3,-3); DrawFocusRect(d->hDC,&r); } }
 static LRESULT CALLBACK proc(HWND h,UINT u,WPARAM a,LPARAM l){ switch(u){
-  case WM_SIZE: if(H[IDET]) layout(); return 0;
-  case WM_GETMINMAXINFO: ((MINMAXINFO*)l)->ptMinTrackSize={px(1040),px(700)}; return 0;
-  case WM_TIMER: tick(); return 0;
-  case WM_COMMAND: { int id=LOWORD(a); if(id==IGO||id==IDOK) go(); else if(id==ISAVE) save(false); else if(id==ITXT) save(true); return 0; }
-  case WM_NOTIFY: { auto n=(NMLISTVIEW*)l; if(n->hdr.idFrom==ICYC&&n->hdr.code==LVN_ITEMCHANGED&&(n->uNewState&LVIS_SELECTED)) detail(n->iItem); return 0; }
-  case WM_CTLCOLORSTATIC: SetBkMode((HDC)a,TRANSPARENT); return (LRESULT)GetSysColorBrush(COLOR_WINDOW);
+  case WM_SIZE: if(H[IREP]) layout(); return 0;
+  case WM_GETMINMAXINFO: ((MINMAXINFO*)l)->ptMinTrackSize={px(1100),px(820)}; return 0;
+  case WM_PAINT: { PAINTSTRUCT ps; HDC dc=BeginPaint(h,&ps); RECT rc; GetClientRect(h,&rc); RECT hd{0,0,rc.right,px(HEAD)}; HBRUSH b=CreateSolidBrush(RGB(24,48,74)); FillRect(dc,&hd,b); DeleteObject(b);
+      RECT bar{px(454),px(HEAD+6),px(458),rc.bottom-px(8)}; HBRUSH g=CreateSolidBrush(RGB(210,214,218)); FillRect(dc,&bar,g); DeleteObject(g);
+      SetBkMode(dc,TRANSPARENT); SetTextColor(dc,RGB(255,255,255)); SelectObject(dc,FH); RECT t{px(18),px(12),rc.right,px(52)}; DrawTextW(dc,L"NO-MM Pure Mersenne Nuclei Scanner",-1,&t,DT_LEFT|DT_SINGLELINE);
+      SelectObject(dc,FS); RECT t2{px(18),px(56),rc.right,px(84)}; DrawTextW(dc,L"Hybrid-tree engine (complete up to Lmax, both signs) with the effective-nuclei report \u2014 pure Mersenne systems a = 2^r \u2212 1, h = 2, gcd(a,b) = 1",-1,&t2,DT_LEFT|DT_SINGLELINE);
+      EndPaint(h,&ps); return 0; }
+  case WM_DRAWITEM: drawBtn((DRAWITEMSTRUCT*)l); return TRUE;
+  case WM_TIMER: if(a==7){ KillTimer(h,7); TabCtrl_SetCurSel(H[ITAB],2); NMHDR nm{H[ITAB],ITAB,TCN_SELCHANGE}; SendMessageW(h,WM_NOTIFY,ITAB,(LPARAM)&nm); return 0; } tick(); return 0;
+  case WM_CTLCOLORBTN: return (LRESULT)BRW;
+  case WM_CTLCOLORSTATIC: { HWND c=(HWND)l; HDC dc=(HDC)a; SetBkMode(dc,TRANSPARENT);
+      if(c==H[ICHK]){ SetTextColor(dc,RGB(20,120,60)); return (LRESULT)BRW; } if(c==H[ILAY]){ SetTextColor(dc,RGB(200,30,30)); return (LRESULT)BRW; }
+      if(c==H[ISTAT]){ return (LRESULT)BRST; } if(c==H[IRECNOTE]){ SetTextColor(dc,RGB(90,90,90)); return (LRESULT)BRW; } return (LRESULT)BRW; }
+  case WM_COMMAND: { int id=LOWORD(a), code=HIWORD(a);
+      if(id==IGO) start(); else if(id==ISTOP) stop(); else if(id==IREC) startRec(); else if(id==IREF||id==ISHOW) refreshB(); else if(id==ICLR) clearResults(); else if(id==ICOPY) copyReport(); else if(id==ICSV) save(false); else if(id==IJSON) save(true);
+      else if(id==IA&&code==CBN_SELCHANGE) refreshB(); return 0; }
+  case WM_NOTIFY: { auto n=(NMHDR*)l; if(n->idFrom==ITAB&&n->code==TCN_SELCHANGE){ int s=TabCtrl_GetCurSel(H[ITAB]); ShowWindow(H[ILIST],s==0?SW_SHOW:SW_HIDE); ShowWindow(H[IREP],s==1?SW_SHOW:SW_HIDE); ShowWindow(H[ILAYS],s==2?SW_SHOW:SW_HIDE);
+        if(s==1&&J&&J->done&&!J->rec) text(IREP,w(fullReport(*J))); }
+      if(n->idFrom==ILIST&&n->code==NM_DBLCLK){ detail(((NMITEMACTIVATE*)l)->iItem); } return 0; }
   case WM_DESTROY: if(J){ J->stop=true; if(J->child) TerminateProcess(J->child,1); if(J->th.joinable()) J->th.join(); } PostQuitMessage(0); return 0; }
   return DefWindowProcW(h,u,a,l); }
 
-static int hybMode(int n,wchar_t** v){   // child process: --hyb <outfile> a b_lo b_hi sign L [native]
-  if(n<3) return 2; HYBOUT=_wfopen(v[2],L"wb"); if(!HYBOUT) return 4; setvbuf(HYBOUT,0,_IOFBF,1<<16);
-  freopen("NUL","w",stderr);
+static int hybMode(int n,wchar_t** v){   // child: --hyb <outfile> a b_lo b_hi sign L [native]
+  if(n<3) return 2; HYBOUT=_wfopen(v[2],L"wb"); if(!HYBOUT) return 4; setvbuf(HYBOUT,0,_IOFBF,1<<16); freopen("NUL","w",stderr);
   std::vector<string> s; for(int i=3;i<n;i++){ wstring x=v[i]; s.push_back(string(x.begin(),x.end())); }
   std::vector<char*> av; av.push_back((char*)"hyb"); for(auto& x:s) av.push_back((char*)x.c_str()); av.push_back(0);
   int r=hyb_main((int)av.size()-1,av.data()); fprintf(HYBOUT,"END\n"); fclose(HYBOUT); return r; }
-static int cli(int n,wchar_t** v){ if(n<9) return 2; J.reset(new Job); J->a=_wtol(v[2]); J->blo=_wtol(v[3]); J->bhi=_wtol(v[4]); J->sign=_wtoi(v[5]); J->L=_wtoi(v[6]); J->native=_wtoi(v[7])!=0;
-  work(J.get()); string d=csv(*J); d+="# elapsed "+std::to_string(J->sec)+" s\n"; return writeFile(v[8],d)?0:3; }
+static int cli(int n,wchar_t** v){ if(n<9) return 2; J.reset(new Job); J->a=_wtol(v[2]); J->b=_wtol(v[3]); J->sign=_wtoi(v[4]); J->Lmin=_wtoi(v[5]); J->Lmax=_wtoi(v[6]); J->native=_wtoi(v[7])!=0;
+  string why=pureWhy(J->a,J->b); if(!why.empty()){ writeFile(v[8],"# refused: not a pure Mersenne system: "+why+"\n"); return 5; }
+  work(J.get()); string d=csv(*J); d+="# elapsed "+std::to_string(J->sec)+" s"+(J->err.size()?" ERROR "+J->err:"")+"\n"; return writeFile(v[8],d)?0:3; }
 
 int WINAPI wWinMain(HINSTANCE hi,HINSTANCE,PWSTR,int show){
   int n; wchar_t** v=CommandLineToArgvW(GetCommandLineW(),&n);
   if(n>1&&!wcscmp(v[1],L"--hyb")) return hybMode(n,v);
   if(n>1&&!wcscmp(v[1],L"--cli")) return cli(n,v);
   HI=hi; HDC dc=GetDC(0); dpi=GetDeviceCaps(dc,LOGPIXELSX); ReleaseDC(0,dc);
-  INITCOMMONCONTROLSEX ic{sizeof ic,ICC_LISTVIEW_CLASSES|ICC_PROGRESS_CLASS|ICC_STANDARD_CLASSES}; InitCommonControlsEx(&ic);
-  F=CreateFontW(-px(16),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
-  FM=CreateFontW(-px(15),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,FIXED_PITCH,L"Consolas");
-  WNDCLASSW c{}; c.lpfnWndProc=proc; c.hInstance=hi; c.lpszClassName=L"HybridNucleiScanner"; c.hCursor=LoadCursor(0,IDC_ARROW); c.hIcon=LoadIcon(0,IDI_APPLICATION); c.hbrBackground=(HBRUSH)(COLOR_WINDOW+1); RegisterClassW(&c);
-  W=CreateWindowExW(WS_EX_LAYOUTRTL|WS_EX_NOINHERITLAYOUT|WS_EX_CONTROLPARENT,c.lpszClassName,TITLE,WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,px(1240),px(880),0,0,hi,0);
-  const wchar_t* LB[]={L"المضروب a",L"b من",L"b إلى",L"الإشارة",L"الدورات",L"أقصى L"};
-  for(int i=0;i<6;i++) lab[i]=mk(0,L"STATIC",LB[i],0);
-  mk(IA,L"EDIT",L"5",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE);
-  mk(IBLO,L"EDIT",L"27",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE); mk(IBHI,L"EDIT",L"27",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE);
-  mk(ISG,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST); for(auto s:{L"الموجبة والسالبة",L"الموجبة",L"السالبة"}) SendMessageW(H[ISG],CB_ADDSTRING,0,(LPARAM)s); SendMessageW(H[ISG],CB_SETCURSEL,0,0);
-  mk(IKIND,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST); for(auto s:{L"كلها (الأصلية والموروثة)",L"الأصلية فقط"}) SendMessageW(H[IKIND],CB_ADDSTRING,0,(LPARAM)s); SendMessageW(H[IKIND],CB_SETCURSEL,0,0);
-  mk(IL,L"EDIT",L"300",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE);
-  mk(IGO,L"BUTTON",L"ابدأ المسح",WS_TABSTOP|BS_DEFPUSHBUTTON); mk(IBAR,PROGRESS_CLASSW,L"",0); SendMessageW(H[IBAR],PBM_SETRANGE32,0,1000);
-  mk(IST,L"STATIC",L"اكتب a وb (فرديين) وأقصى L. البحث بالشجرة الهجينة (كامل حتى L، بالإشارتين). لكل دورة تظهر عناصرها الفردية وتقرير ماسح الأنوية.",0);
-  mk(ICYC,WC_LISTVIEWW,L"",WS_TABSTOP|LVS_REPORT|LVS_SINGLESEL|LVS_SHOWSELALWAYS,WS_EX_CLIENTEDGE); ListView_SetExtendedListViewStyle(H[ICYC],LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES);
-  { const wchar_t* hd[]={L"b",L"الإشارة",L"أصغر |n|",L"أكبر |n|",L"L",L"t",L"k",L"عناصر الدورة (أعداد فردية)",L"النوع",L"β",L"قناة C",L"حالة الماسح",L"عيب C",L"الكلمة من أصغر عنصر"}; int wd[]={45,70,85,90,40,35,35,320,70,45,75,130,200,200};
-    for(int i=0;i<14;i++){ LVCOLUMNW q{}; q.mask=LVCF_TEXT|LVCF_WIDTH; q.cx=px(wd[i]); q.pszText=(LPWSTR)hd[i]; SendMessageW(H[ICYC],LVM_INSERTCOLUMNW,i,(LPARAM)&q); } }
-  mk(IVER,L"STATIC",L"",0); mk(ISAVE,L"BUTTON",L"احفظ الجدول CSV",WS_TABSTOP|WS_DISABLED); mk(ITXT,L"BUTTON",L"احفظ التقرير المفصل TXT",WS_TABSTOP|WS_DISABLED);
-  mk(IDET,L"EDIT",L"",WS_TABSTOP|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_READONLY,WS_EX_CLIENTEDGE); layout(); ShowWindow(W,show);
-  if(n>1&&!wcscmp(v[1],L"--auto")) autoRun=true; if(autoRun) PostMessageW(W,WM_COMMAND,IGO,0);
+  INITCOMMONCONTROLSEX ic{sizeof ic,ICC_LISTVIEW_CLASSES|ICC_PROGRESS_CLASS|ICC_STANDARD_CLASSES|ICC_TAB_CLASSES|ICC_UPDOWN_CLASS}; InitCommonControlsEx(&ic);
+  F=CreateFontW(-px(15),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI"); FB=CreateFontW(-px(16),0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
+  FH=CreateFontW(-px(27),0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI"); FS=CreateFontW(-px(15),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
+  FM=CreateFontW(-px(14),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,FIXED_PITCH,L"Consolas");
+  BRW=CreateSolidBrush(RGB(255,255,255)); BRST=CreateSolidBrush(RGB(228,242,240));
+  WNDCLASSW c{}; c.lpfnWndProc=proc; c.hInstance=hi; c.lpszClassName=L"PureMersenneNucleiScanner"; c.hCursor=LoadCursor(0,IDC_ARROW); c.hIcon=LoadIcon(0,IDI_APPLICATION); c.hbrBackground=BRW; RegisterClassW(&c);
+  W=CreateWindowExW(WS_EX_CONTROLPARENT,c.lpszClassName,TITLE,WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,px(1400),px(900),0,0,hi,0);
+  mk(G1,L"BUTTON",L"1. Define the system (pure Mersenne only)",BS_GROUPBOX,WS_EX_TRANSPARENT,FB); mk(G2,L"BUTTON",L"2. Layer range",BS_GROUPBOX,WS_EX_TRANSPARENT,FB); mk(G3,L"BUTTON",L"3. Run",BS_GROUPBOX,WS_EX_TRANSPARENT,FB); mk(G4,L"BUTTON",L"4. Export results",BS_GROUPBOX,WS_EX_TRANSPARENT,FB);
+  mk(LA,L"STATIC",L"Coefficient a",0); mk(IA,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL);
+  for(int r=3;r<=13;r++){ AV.push_back((1L<<r)-1); wstring s=std::to_wstring((1L<<r)-1)+L"    (r = "+std::to_wstring(r)+L", SPM_"+std::to_wstring(r)+L")"; SendMessageW(H[IA],CB_ADDSTRING,0,(LPARAM)s.c_str()); }
+  AV.push_back(3); SendMessageW(H[IA],CB_ADDSTRING,0,(LPARAM)L"3    (r = 2, Collatz family PM_2)"); SendMessageW(H[IA],CB_SETCURSEL,0,0);
+  mk(IREF,L"BUTTON",L"Refresh b options",WS_TABSTOP); mk(LH,L"STATIC",L"Divisor h",0); mk(IH,L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_DISABLED); SendMessageW(H[IH],CB_ADDSTRING,0,(LPARAM)L"2"); SendMessageW(H[IH],CB_SETCURSEL,0,0);
+  mk(LNB,L"STATIC",L"Number of b options",0); mk(INB,L"EDIT",L"15",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE); mk(ISHOW,L"BUTTON",L"Show",WS_TABSTOP);
+  mk(LB,L"STATIC",L"Legal value b",0); mk(IB,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL);
+  mk(LSG,L"STATIC",L"Cycles",0); mk(ISG,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST); for(auto s:{L"positive",L"negative",L"both signs"}) SendMessageW(H[ISG],CB_ADDSTRING,0,(LPARAM)s); SendMessageW(H[ISG],CB_SETCURSEL,0,0);
+  mk(IKIND,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST); for(auto s:{L"all",L"native only"}) SendMessageW(H[IKIND],CB_ADDSTRING,0,(LPARAM)s); SendMessageW(H[IKIND],CB_SETCURSEL,0,0);
+  mk(ICHK,L"STATIC",L"",0);
+  mk(LLMIN,L"STATIC",L"Lmin",0); mk(ILMIN,L"EDIT",L"2",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE); mk(LLMAX,L"STATIC",L"Lmax",0); mk(ILMAX,L"EDIT",L"300",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE);
+  mk(IREC,L"BUTTON",L"Calculate recommended depth",WS_TABSTOP); mk(IRECNOTE,L"STATIC",L"",0);
+  mk(IGO,L"BUTTON",L"Start scan",WS_TABSTOP|BS_OWNERDRAW); mk(ISTOP,L"BUTTON",L"Stop scan",WS_TABSTOP|BS_OWNERDRAW|WS_DISABLED);
+  mk(IBAR,PROGRESS_CLASSW,L"",0); SendMessageW(H[IBAR],PBM_SETRANGE32,0,1000); mk(ILAY,L"STATIC",L"Layers: 0 / 0",SS_CENTER,0,FB);
+  mk(ICOPY,L"BUTTON",L"Copy report",WS_TABSTOP|WS_DISABLED); mk(ICLR,L"BUTTON",L"Clear results",WS_TABSTOP);
+  mk(ICSV,L"BUTTON",L"Save CSV",WS_TABSTOP|WS_DISABLED); mk(IJSON,L"BUTTON",L"Save JSON",WS_TABSTOP|WS_DISABLED);
+  mk(ISTAT,L"STATIC",L"No scan has been started yet.",SS_CENTERIMAGE);
+  mk(ITAB,WC_TABCONTROLW,L"",WS_CLIPSIBLINGS); { const wchar_t* tb[]={L"Effective nuclei",L"Detailed report",L"Layer statistics"}; for(int i=0;i<3;i++){ TCITEMW t{}; t.mask=TCIF_TEXT; t.pszText=(LPWSTR)tb[i]; SendMessageW(H[ITAB],TCM_INSERTITEMW,i,(LPARAM)&t); } }
+  mk(ILIST,WC_LISTVIEWW,L"",WS_TABSTOP|LVS_REPORT|LVS_SINGLESEL|LVS_SHOWSELALWAYS,WS_EX_CLIENTEDGE); ListView_SetExtendedListViewStyle(H[ILIST],LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES);
+  { const wchar_t* hd[]={L"#",L"Nucleus",L"L",L"(t,k)",L"Q",L"Cycle (odd elements)",L"C channel",L"Type",L"\u03b2",L"Status",L"C-defect"}; int wd[]={40,90,50,70,160,360,80,75,50,120,170};
+    for(int i=0;i<11;i++){ LVCOLUMNW q{}; q.mask=LVCF_TEXT|LVCF_WIDTH|LVCF_FMT; q.fmt=i==5||i==4?LVCFMT_LEFT:LVCFMT_CENTER; q.cx=px(wd[i]); q.pszText=(LPWSTR)hd[i]; SendMessageW(H[ILIST],LVM_INSERTCOLUMNW,i,(LPARAM)&q); } }
+  mk(IREP,L"EDIT",L"",WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_READONLY|ES_AUTOHSCROLL|ES_AUTOVSCROLL,WS_EX_CLIENTEDGE,FM); ShowWindow(H[IREP],SW_HIDE);
+  mk(ILAYS,WC_LISTVIEWW,L"",LVS_REPORT|LVS_SINGLESEL,WS_EX_CLIENTEDGE); ListView_SetExtendedListViewStyle(H[ILAYS],LVS_EX_FULLROWSELECT|LVS_EX_GRIDLINES); ShowWindow(H[ILAYS],SW_HIDE);
+  { const wchar_t* hd[]={L"L",L"pairs (t,k) with D > 0",L"pairs with D < 0, k \u2265 t",L"positive cycles",L"negative cycles",L"native"}; int wd[]={60,170,190,130,130,80};
+    for(int i=0;i<6;i++){ LVCOLUMNW q{}; q.mask=LVCF_TEXT|LVCF_WIDTH|LVCF_FMT; q.fmt=LVCFMT_CENTER; q.cx=px(wd[i]); q.pszText=(LPWSTR)hd[i]; SendMessageW(H[ILAYS],LVM_INSERTCOLUMNW,i,(LPARAM)&q); } }
+  refreshB(); layout(); ShowWindow(W,show);
+  if(n>1&&!wcscmp(v[1],L"--auto")){ autoRun=true; SendMessageW(H[ISG],CB_SETCURSEL,2,0); SendMessageW(H[IB],CB_SETCURSEL,2,0); PostMessageW(W,WM_COMMAND,IGO,0); }
+  if(n>1&&!wcscmp(v[1],L"--autorec")) PostMessageW(W,WM_COMMAND,IREC,0);
+  if(n>1&&!wcscmp(v[1],L"--autotab")){ autoRun=true; SendMessageW(H[ISG],CB_SETCURSEL,2,0); SendMessageW(H[IB],CB_SETCURSEL,2,0); PostMessageW(W,WM_COMMAND,IGO,0); SetTimer(W,7,6000,0); }
   MSG m; while(GetMessageW(&m,0,0,0)>0) if(!IsDialogMessageW(W,&m)){ TranslateMessage(&m); DispatchMessageW(&m); }
   if(J){ J->stop=true; if(J->child) TerminateProcess(J->child,1); if(J->th.joinable()) J->th.join(); } return 0; }
