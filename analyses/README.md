@@ -21,6 +21,9 @@ The programs, small data tables and notes behind the papers. Folder names match 
 | `mersenne_pure` | `maxtrace.c` (peak tracer), census, check scripts | mersenne_pure_systems |
 | `spm_layer_search` | `search.cpp`, the exact search of SPM systems $r=8,\dots,12$, with its results and check scripts | spm_synthesis |
 | `spm_example_511n165` | `deficit_search.cpp`, the worked example $511n+165$ deficit by deficit | spm_synthesis |
+| `spm_layer_view` | `layer_view_checks.py`, layer-by-layer checks ($L=t+k$ fixed): adjacent-denominator law, top-pair law, surviving layers of $511n+165$, $8191n+129$, $3n+1$ | spm_synthesis |
+| `spm_layer_numerator` | `layer_numerator.c` (every word of every pair in a layer: best absorption $\gcd(C,D)$, $\beta_{\min}$) , `move_check.py` (three-move law) , `prime_demand_rotation.py` (rotation of the prime demand, phase walk mod p) , `layer_inheritance.py` (prime inheritance between layers) , `walk_3n17/` (worked example: every word of the top pairs of 3n+17, L up to 55) and `pursuit/` (numerator recurrence mod p and the lag law, 3n+17 to L=4000) | spm_synthesis |
+| `bits_survey` | `best_absorb.c` (every word of a pair: best gcd with the demand), `bits_survey.py` (demand, supply and lag in bits for every pair of every layer up to 300 in 16 systems: 3n+1, 3n+17, 5n+1, 7n+5, (2^r-1)n+1 for r=4..13, 511n+165, 8191n+129), one CSV per system | spm_synthesis |
 | `mersenne_scanner` | Source of the Mersenne scanner | mersenne_pure_systems |
 | `effective_nuclei_scanner` | `scanner_check.py`, a re-implementation of the scanner's engine (native test corrected 2027-01-01) | mersenne_systems_sawknot, system_7n45, system_7n61 |
 | `grade1_certificate` | `grade1_certificate.py` and its output: the corrected grade-one certificate for $5n+1$ and $13n+1$ (see `ERRATA.md`) | method_5n1, prediction_13n1 |

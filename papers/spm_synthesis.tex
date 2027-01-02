@@ -33,6 +33,10 @@ and the region below the ray}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) the inheritance laws between layers (Proposition~\ref{prop:inherit}), a worked example on $3n+17$ (Figure~\ref{fig:walk3n17}), the pursuit equation with its lag law (Figure~\ref{fig:pursuit}), and a survey of demand and supply bits in 16 systems (Figure~\ref{fig:bits}). All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
+
+\noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the fixed-layer form of the ordered test (Proposition~\ref{prop:jump}, Computational result~\ref{obs:layer}), the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
+
 \begin{abstract}
 This article gathers in one place everything established so far about the super-pure Mersenne (SPM) systems
 $$T(n)=\frac{an+b}{2^{v_2(an+b)}},\qquad a=2^{r}-1,\ r\ge3,\ b\ \text{odd},\ \gcd(a,b)=1 .$$
@@ -43,9 +47,10 @@ The main results are: (i) every positive cycle is confined to $r$ admissible res
 the cycle product into a decreasing bound; (ii) for every $r\ge8$ and $b\le255$ no positive cycle has positive excess, the
 cycles with zero excess are completely classified, and for $r\ge14$ only the fixed point $n=b$ survives; (iii) how much of the
 denominator the numerator absorbs is governed by cyclotomic blocks, with an explicit law for the two-step and dipole words;
-(iv) below the ray, each fixed deficit $d$ confines the period to a window whose length grows only like $\log d$ (new here),
-so each deficit is a finite check, and the whole remaining difficulty is the distance $\delta=t\lambda-d$ of the real ray,
-a question of Diophantine approximation of $\log_2(1+1/a)$.
+(iv) below the ray, each fixed deficit $d$ confines the period to a window of width about $\frac{br}{2a}\ln t$, because the ordered bound grows exactly like $t^{\,br/(2a^{2})}$;
+so each deficit is a finite check, and the remaining difficulty is the distance $\delta=t\lambda-d$ of the real ray;
+(v) at $r=2$ (Collatz) the ordered test stops rejecting whole periods after $t=518$, and no size test of any kind can exclude all periods:
+the infinite part must come from divisibility, which is what the absorption laws of (iii) measure.
 Every statement carries its status (\PR\ or \CO), and every result taken from outside this study is labelled structural or computational.
 \end{abstract}
 
@@ -60,7 +65,8 @@ Library article 32, v2 (\texttt{spm\_denominator\_absorption}) & cyclotomic bloc
 Revised report 31 (\emph{Fertile layers in super-pure Mersenne systems}, 16 pp.\ + verification archive) & predecessor congruence, ordered product, classification for all $r\ge8$, bit-rotation argument for $r\ge14$, signed searches, deficit strip, example $8191n+129$\\
 Worked example $511n+165$ & per-deficit certificate, inherited cycle, deficits $d\le10$ at every period\\
 Conversation on $3n+1$ & the method at $r=2$, exclusion of $d=1,2$, the distance $\delta$ from the real ray\\
-Reviews (\texttt{analyses/spm\_review\_31}) & every proof checked, every script rerun, five text fixes (Section~\ref{sec:fixes})\\\bottomrule
+Parallel report 32 (\emph{The SPM method for positive Collatz cycles}, 14 pp.\ + verification archive) & stopping point of the ordered test, $t^{1/9}$ growth, extremal rotation (Halbeisen--Hungerbühler), departure cost and congruence, Experiment B, published-input bounds, limitation theorem\\
+Reviews (\texttt{analyses/spm\_review\_31}) & every proof checked, every script rerun, five text fixes (Section~\ref{sec:fixes}); report 32 reviewed the same way (\texttt{analyses/collatz\_spm\_32\_review})\\\bottomrule
 \end{tabular}
 \end{center}
 Where two sources prove the same thing, the stronger statement is kept and the weaker one is shown as a corollary, so that no idea is lost.
@@ -357,6 +363,62 @@ $4095n+253$ & 1 & 2{,}839 & 2{,}841 & 3 & 3.8\\\bottomrule
 For $511n+165$ all ten windows $d=1..10$ agree with the independent search of the worked example (lengths $11$ to $14$).
 \end{observation}
 
+\subsection{How fast the ordered bound grows}
+Put $R_t=\prod_{i=1}^{t}\big(1+\frac{b}{a\,u_i}\big)=2^{G(t)}$, so that $P_t=2^{-\lambda t}R_t$.
+\begin{theorem}[growth law]\label{thm:growth}\PR\
+For fixed $(a,b)$,
+$$\ln R_t=\frac{b\,r}{2a^{2}}\,\ln t+O(1),$$
+so $R_t$ grows like $t^{\,br/(2a^{2})}$. Removing any finite set of admissible states changes only the $O(1)$ term. The width of the deficit window of Theorem~\ref{thm:dwin} is therefore
+$$H_d-t_{\min}(d)\ \approx\ \frac{G(t)}{\lambda}\ \approx\ \frac{b\,r}{2a}\,\ln t+O(1).$$
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:adm} there are exactly $r$ admissible states in each block of length $2a$, so $u_i=\frac{2a}{r}\,i+O(a)$. Then
+$\ln(1+x)=x+O(x^{2})$ gives $\ln R_t=\frac{b}{a}\sum_{i\le t}\frac{r}{2a\,i}+O(1)$. For the width use $1/\lambda=a\ln2\,(1+O(1/a))$.
+\end{proof}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+system & exponent $\frac{br}{2a^{2}}$ & measured slope of $\ln R_t$ vs $\ln t$ ($10^{3}\le t\le2\cdot10^{5}$) & $t$ where $R_t\approx2$\\\midrule
+$3n+1$ ($r=2$) & $1/9=0.111111$ & $0.111089$ & $582$ (exact)\\
+$7n+5$ ($r=3$) & $0.153061$ & $0.153030$ & --\\
+$255n+73$ ($r=8$) & $0.004491$ & $0.004490$ & $\approx e^{154}$\\
+$511n+165$ ($r=9$) & $0.002844$ & $0.002843$ & $\approx e^{244}$\\\bottomrule
+\end{tabular}
+\end{center}
+\CO\ The last column ignores the $O(1)$ term. For $511n+165$ the predicted widths $\frac{br}{2a}\ln t$ are $8.5$ ($d=1$) to $11.9$ ($d=10$);
+the observed widths $11$ to $14$ differ by a nearly constant offset, the $O(1)$ term. The single exponent $\frac{br}{2a^{2}}$ explains why the
+method is strong for SPM and weak for Collatz: at $r=2$ it is $1/9$, at $r=9$, $b=165$ it is $0.0028$.
+
+\subsection{A sharper bound on the minimum: the extremal rotation}
+\begin{proposition}[extremal rotation; Halbeisen--Hungerbühler]\label{prop:HH}\PR\
+For $2^{k}>a^{t}$ put $f_j=\lfloor jk/t\rfloor$ and
+$$C^{*}=\sum_{j=0}^{t-1}a^{\,t-1-j}\,2^{f_j},\qquad E(t,k)=\frac{C^{*}}{2^{k}-a^{t}} .$$
+Over all words with this pair, the largest possible value of the smallest rotated numerator is exactly $C^{*}$. Hence the minimum of an integer cycle satisfies
+$$m\ \le\ \Big\lfloor \frac{b\,C^{*}}{D}\Big\rfloor .$$
+\end{proposition}
+\begin{proof}
+Extend $s_j$ by $s_{j+t}=s_j+k$ and start at an index $i$ that maximises $s_i-ik/t$. Then $s_{i+j}-s_i\le jk/t$, so every prefix of that rotation is at most $f_j$,
+and the positive coefficients give $C(\rho^{i}Q)\le C^{*}$. Equality: the word $q^{*}_j=f_{j+1}-f_j$ has every rotated prefix $\ge f_j$, since
+$\lfloor(i+j)k/t\rfloor-\lfloor ik/t\rfloor\ge\lfloor jk/t\rfloor$.
+\end{proof}
+This is the odd-step form of a construction of Halbeisen and Hungerbühler; report 32 re-proved it for $a=3$, and the proof above needs only $a>0$.
+\CO\ Brute force over all words: $a=3$, $t\le9$ (22 pairs, 63{,}240 ordered words, report 32) and here $a=3$, $t\le7$; $a=7$ and $a=15$, $t\le6$ (31 pairs): $0$ mismatches.
+
+\begin{observation}[the extremal bound in the per-deficit certificate]\CO\
+For $511n+165$ the bound $\lfloor bC^{*}/D\rfloor$, maximised over each deficit window, is smaller than the geometric bound $Z_d\,b$ by the same factor $1.386$ for every $d=1..10$
+(for example $d=9$: $5{,}379{,}495\to3{,}880{,}892$), about $28\%$ fewer starts.
+\end{observation}
+\begin{remark}
+The factor is $2\ln2=1.3863$. Writing $2^{f_j}=2^{jk/t}\,2^{-\{jk/t\}}$, the geometric bound corresponds to all fractional parts $\{jk/t\}=0$;
+when they are spread over $[0,1)$ the average of $2^{-x}$ is $\frac1{2\ln2}$.
+\end{remark}
+
+\subsection{Departures from the extremal word: size and residue together}
+Read a word at the rotation of Proposition~\ref{prop:HH}, so $s_j\le f_j$, and put $h_j=f_j-s_j\ge0$, $w_j=a^{t-1-j}2^{f_j}$. Then
+$$\Delta=C^{*}-C=\sum_{j=1}^{t-1}w_j\big(1-2^{-h_j}\big),\qquad 0\le\Delta\le C^{*}-\frac{M\,D}{b},\qquad \Delta\equiv C^{*}\ \Big(\mathrm{mod}\ \frac{D}{\gcd(D,b)}\Big)$$
+for a cycle with all states at least $M$ (the congruence is integrality of $n_0=bC/D$). This couples the numerator lost by a departure with the residue it must hit.
+If every pattern with fewer than $h$ lowered positions misses the residue, then $m\le\big\lfloor b\,(C^{*}-\ell_1-\dots-\ell_h)/D\big\rfloor$, where $\ell_i$ are the smallest costs $w_j/2$.
+At $(t,k)=(5,8)$ for $3n+1$ this lowers the bound from $24$ to $18$. It is the bridge between the size tests of this section and the absorption laws of Section~\ref{sec:absorb}.
+
 \paragraph{Consequence.} For each deficit the question is finite: at most a handful of periods, and minima at most $Z_d\,b$ with
 $Z_d<t/(a\,\delta\ln2)$, $\delta=t\lambda-d\in(0,G(t)]$ (Proposition~\ref{prop:min}). The period window never grows fast; what grows is
 $Z_d$, and it grows exactly when $t\lambda$ comes very close to an integer from above. The open problem below the ray is therefore a
@@ -438,12 +500,423 @@ $C=211,227,259,251,283,331,319$ with $C\bmod13=3,6,12,4,10,6,7$: none zero, so n
 \item With the verification bound $2^{71}$ (Barina, computational input) and continued fractions (structural step):
 $t\ge72{,}057{,}431{,}991$, $k=114{,}208{,}327{,}604$, $L\ge186{,}265{,}759{,}595$.
 \end{enumerate}
-\paragraph{Assessment.} All of this is correct, and it places Collatz inside the SPM picture: on the ray it behaves like SPM with $r\ge14$ (no
-admissible state below $b$). The difference is that the region below the ray opens at $t_0=3$ instead of $t_0=5678$ ($r=13$). It is not new for the
-Collatz problem: a deficit $d$ forces $t\approx d/\lambda\approx2.41\,d$, so excluding $d=1,2$ excludes only cycles with $t\le6$, while the
-$2^{71}$ bound already gives $t\ge7.2\times10^{10}$. The distance $\delta$ of the conversation is the classical setting of Eliahou and
-Simons--de Weger; here it is linked to the Mersenne excess by $\delta=e+t\lambda$ (Section~\ref{sec:rays}). ``Treatable for each fixed $d$''
-is true; Theorem~\ref{thm:dwin} shows why (short windows), and Proposition~\ref{prop:min} shows where the cost goes (the minimum bound).
+\subsection*{What report 32 adds at $r=2$}
+\begin{theorem}[where the ordered test stops; report 32]\label{thm:stop}\PR\ (finite exact certificate)
+For $3n+1$ let $k_0(t)=\lfloor t\log_23\rfloor+1$ and $X_t=2^{k_0}/3^{t}\in(1,2)$. The ordered test rejects the whole period $t$ exactly when $X_t>R_t$.
+This happens $93$ times for $t\le581$, the last at $t=518$; $R_t\ge2$ first at $t=582$. So for every $t\ge519$ the ordered test alone admits some $k$.
+\end{theorem}
+\CO\ Recomputed here with exact integers: first $R_t\ge2$ at $582$, $93$ rejections, last $518$. By Theorem~\ref{thm:growth} with $\frac{br}{2a^{2}}=\frac19$, $R_t\asymp t^{1/9}$,
+and removing finitely many states only shifts the constant. For SPM the same crossing lies near $e^{154}$ ($255n+73$) or $e^{244}$ ($511n+165$).
+
+\paragraph{The same test read layer by layer.}
+\begin{proposition}[jumps inside a layer]\label{prop:jump}\PR\
+For $an+b$ with divisor $h$, fix the layer $L=t+k$ and put $X_L(t)=h^{k}/a^{t}=h^{L}/(ah)^{t}$. Then
+$$X_L(t+1)=\frac{X_L(t)}{a\,h},\qquad d=(r+1)\,t-L\ \ (\text{SPM}),\qquad d\equiv-L\pmod{r+1}.$$
+So along a layer the denominator ratio moves in jumps of $ah$ ($6$ for $3n+1$, $2a$ for SPM), and the pair of the layer with the smallest ratio above one has $1<X_L\le ah$.
+For $3n+1$: $d=3t-L$, so the layer $L$ allows only the deficits $d\equiv-L\pmod3$ (for example $L=14$: $d=1,4,7,\dots$).
+\end{proposition}
+\begin{proof}
+$k=L-t$; the congruence is $d=rt-k=(r+1)t-L$.
+\end{proof}
+A pair $(t,k)$ passes the ordered test exactly when $X\le R_t$, so a layer is fully rejected exactly when its best pair fails. This regroups the pairs of Theorem~\ref{thm:stop} by layer; it excludes no new pair.
+\begin{observation}[last fully rejected layer for $3n+1$]\label{obs:layer}\CO\
+$L=1342$ passes ($t=519$, $k=823$); $L=1343$ and $1344$ are fully rejected (best $t=519$); $L=1345$ passes ($t=520$, $k=825$). The last layer whose every pair fails the ordered test is
+$$L=29{,}597{,}345,\qquad \text{best pair }(t,k)=(11{,}449{,}815,\ 18{,}147{,}530),$$
+and $R_t\ge6$ first at $t=11{,}461{,}397$, after which no layer can be rejected. Recomputed here (float64 sums over $1.17\times10^{7}$ terms, accumulated error below $10^{-8}$; decision margins $4.95\times10^{-6}$ at the last rejection and at least $6.7\times10^{-5}$ for every later pair up to $t=11{,}461{,}397$).
+\end{observation}
+So a fixed layer stays testable far longer than a fixed period ($R_t$ must reach $6$ instead of $2$), but the test still ends: this is the end of the test, not of fertility. For SPM the layer bound $2a$ is never reached in practice, since $R_t\asymp t^{br/(2a^{2})}$.
+
+\paragraph{Divisibility decides, not the pair.} At $(t,k)=(8,14)$ the primitive word $(1,1,2,2,1,1,3,3)$ has
+$$D=9823=11\cdot19\cdot47,\qquad C=11609=13\cdot19\cdot47,\qquad \frac CD=\frac{13}{11}:$$
+every prime of $D$ but one is absorbed. Swapping its second and third letters raises $C$ by $3^{5}(2^{3}-2^{2})=972$ to $12581$, coprime to $D$.
+Conversely, the word $(1,2,1,2,2)$ at $(5,8)$ has rational states $\frac1{13}(319,485,367,557,421)$ for $3n+1$, and the same word is a native integer cycle of
+$3n+13$: $3\cdot319+13=2\cdot485$, \dots, $3\cdot421+13=4\cdot319$. The offset supplies the missing $13$, exactly as $\beta\mid b$ says (Lemma~\ref{lem:appear}).
+
+\paragraph{Experiment B (local, exact).} \CO\ Raising the least allowed state $M$ and requiring both $2^{k}M^{t}\le(3M+1)^{t}$ and $MD\le C^{*}$: every admissible
+$m<1{,}086{,}055$ ($m\equiv1,5\bmod6$) falls below itself ($1{,}260{,}425$ steps, at most $110$ per start), and the first pair that passes both tests is $(4296,6809)$.
+Hence a nontrivial positive Collatz cycle has $t\ge4296$, $k\ge6809$, $L\ge11105$ and deficit $d\ge1783$. This is a teaching certificate, far weaker than the published-input bounds below.
+
+\paragraph{Published-input bounds.}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+inputs & $t\ge$ & $d\ge$ & $L\ge$\\\midrule
+Barina $2^{71}$ + neighbour fractions & $72{,}057{,}431{,}991$ & $29{,}906{,}536{,}378$ & $186{,}265{,}759{,}595$\\
+Barina + Hercher (Cor.~29) & $137{,}528{,}045{,}312$ & $57{,}079{,}296{,}007$ & $355{,}504{,}839{,}929$\\\bottomrule
+\end{tabular}
+\end{center}
+The neighbour certificate $A/B<\log_23<p/q<\log_2(3+2^{-71})<C/D$ with $BC-AD=1$ is structural; its input $2^{71}$ is computational; Hercher's bound is structural machinery fed by a computational verification bound.
+The second row uses $t\ge B+q$ on the left of $p/q$, $t\ge2q$ at $p/q$, $t\ge2q+D$ on the right.
+
+\begin{theorem}[limitation theorem; report 32]\label{thm:limit}\PR\
+For $3n+1$, fix any threshold $M$ and any $h\ge0$. For arbitrarily large prime $t$ and $k=k_0(t)$ there is a primitive word with exactly $h$ lowered prefixes whose rational
+states $C(\rho^{i}Q)/D$ all exceed $M$, and the pair passes the ordered test, the geometric-mean bound and the extremal-rotation bound.
+\end{theorem}
+\begin{proof}[Sketch]
+Take the extremal word $q^{*}_j=f_{j+1}-f_j$ (letters $1,2$, no two $1$'s adjacent) and swap $h$ non-wrapping pairs $(2,1)\to(1,2)$. Every rotated prefix exceeds $jk/t-2$, so each term of every rotated numerator exceeds $3^{t-1}/4$ and, as $D<3^{t}$, every state exceeds $t/12$. Take $t>12M$, $t\ge582$.
+\end{proof}
+\CO\ Controls with three swaps (prefix indices $2,4,7$): $(t,k)=(17,27)$, $(41,65)$, $(101,161)$, $(257,408)$, $(521,826)$, $(1009,1600)$ give rational minima $96,829,37,133,768,452$ and $\gcd(C,D)=1$ in every row.
+
+\paragraph{Meaning for this article.} No size test, however sharp, closes all periods: the infinite part must come from divisibility. In SPM language the target lemma is:
+\emph{for a primitive word below the ray, the departures needed to absorb a block $D_d$ (Theorem~\ref{thm:blocks}) cost more numerator than the budget $C^{*}-MD/b$ allows.}
+Whether an analogue of Theorem~\ref{thm:limit} holds for $r\ge3$ has not been checked.
+
+\paragraph{Assessment of the $3n+1$ material.} All of it is correct, and it places Collatz inside the SPM picture: on the ray it behaves like SPM with $r\ge14$ (no
+admissible state below $b$). The difference is that the region below the ray opens at $t_0=3$ instead of $t_0=5678$ ($r=13$), and the ordered bound grows like $t^{1/9}$
+instead of $t^{0.003}$. None of it is new for the Collatz problem itself: the published-input bounds above are far stronger than every local exclusion. The distance $\delta$ is the
+classical setting of Eliahou and Simons--de Weger, linked here to the Mersenne excess by $\delta=e+t\lambda$.
+
+%=====================================================================
+\section{Everything again with the integers injected: the layer view}\label{sec:layer}
+Before this article is approved the computations were redone in the integer lattice of pairs, with the layer $L=t+k$ fixed and $t,k$ integers.
+This section states each law in that form, re-checks it, and records what changes. In short: no earlier number changes, two new laws appear
+(Propositions~\ref{prop:adjD} and Theorem~\ref{thm:top}), and the open problem on the numerator along a layer becomes much smaller for SPM.
+
+\subsection{Coordinates}
+For the layer $L$ put
+$$D_L(t)=2^{L-t}-a^{t},\qquad X_L(t)=\frac{2^{L-t}}{a^{t}}=\frac{2^{L}}{(2a)^{t}},\qquad \mu_a=\log_2(2a)=r+1-\lambda ,$$
+$$\delta_L(t)=\log_2X_L(t)=L-t\,\mu_a=e+t\lambda,\qquad d=(r+1)\,t-L .$$
+So the real-ray distance $\delta$ of Section~\ref{sec:rays} is simply the distance of the integer $L$ above the multiple $t\mu_a$. Let $t^{*}(L)$ be the largest $t$ with
+$D_L(t)>0$ (the \emph{top pair} of the layer) and $\delta_L=\delta_L(t^{*})$. Since $\mu_a$ is irrational,
+$$0<\delta_L<\mu_a,\qquad \frac{\delta_L}{\mu_a}=\Big\{\frac{L}{\mu_a}\Big\},\qquad \delta_L(t)=\delta_L+(t^{*}-t)\,\mu_a .$$
+Moving down the layer by one pair multiplies $X$ by $2a$ (Proposition~\ref{prop:jump}) and adds $\mu_a\approx r+1$ to $\delta$.
+
+\subsection{Neighbouring denominators of one layer (new)}
+\begin{proposition}[adjacent denominators]\label{prop:adjD}\PR\
+In every layer,
+$$D_L(t)=2\,D_L(t+1)+(2a-1)\,a^{t},\qquad \gcd\big(D_L(t),D_L(t+1)\big)=\gcd\big(2a-1,\,D_L(t)\big).$$
+More generally, let $p$ be a prime with $p\nmid 2a$ and $a\equiv2^{s}\pmod p$ for some $s$. Then
+$$p\mid D_L(t)\iff L\equiv(s+1)\,t\pmod{\mathrm{ord}_p2}.$$
+In particular every prime $p\mid 2a-1$ ($s\equiv-1$) divides \emph{all} denominators of the layer $L$ or none of them, according to whether $\mathrm{ord}_p2\mid L$.
+\end{proposition}
+\begin{proof}
+$2D_L(t+1)=2^{L-t}-2a\cdot a^{t}=D_L(t)-(2a-1)a^{t}$. As $D_L$ is odd and prime to $a$, the gcd reduces to $\gcd(2a-1,D_L(t+1))$, and by the same identity to
+$\gcd(2a-1,D_L(t))$. Modulo $p$: $D_L(t)\equiv2^{L-t}-2^{st}=2^{st}\big(2^{L-(s+1)t}-1\big)$. For $p\mid2a-1$ we have $2a\equiv1$, so $s\equiv-1$.
+\end{proof}
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}\toprule
+system & $2a-1$ & $\mathrm{ord}_{p}2$ & the prime divides every $D_L(t)$ of the layer exactly when\\\midrule
+$3n+1$ & $5$ & $4$ & $4\mid L$\\
+$7n+b$ & $13$ & $12$ & $12\mid L$\\
+$511n+b$ & $1021$ (prime) & $340$ & $340\mid L$\\
+$8191n+b$ & $16381$ (prime) & $16380$ & $16380\mid L$\\\bottomrule
+\end{tabular}
+\end{center}
+Since $b\le255<1021$, in the layers $L\equiv0\pmod{340}$ every cycle of $511n+b$ must absorb the whole prime $1021$ into its numerator ($\beta\mid b$).
+\CO\ Checked with exact integers for $a\in\{3,7,15,31,63,127,255,511,8191\}$ and $L<200$: $28{,}706$ neighbouring pairs and $1{,}095{,}194$ (pair, prime) cases with $p<300$, $0$ failures.
+
+\subsection{Only the top pair of a layer can pass the ordered test (new)}
+By Theorem~\ref{thm:ordered} and the proof of Theorem~\ref{thm:dwin}, a pair $(t,L-t)$ below the ray passes the ordered test exactly when
+$$0<\delta_L(t)\le G(t),\qquad\text{equivalently}\qquad 1<X_L(t)\le R_t .$$
+\begin{theorem}[top-pair law]\label{thm:top}\PR\
+If $R_{t^{*}}<2a$ (that is $G(t^{*})<\mu_a$), then in the layer $L$ at most one pair passes the ordered test, namely the top pair, and it passes exactly when
+$$\Big\{\frac{L}{\mu_a}\Big\}\ \le\ \frac{G(t^{*}(L))}{\mu_a}.$$
+\end{theorem}
+\begin{proof}
+For $t<t^{*}$, $\delta_L(t)=\delta_L+(t^{*}-t)\mu_a>\mu_a>G(t^{*})\ge G(t)$, since $G$ increases.
+\end{proof}
+\begin{corollary}[the ordered test never ends for SPM]\PR\
+For every SPM system infinitely many layers survive the ordered test.
+\end{corollary}
+\begin{proof}
+The layers with $t^{*}(L)=t$ have $\delta_L\in\{\lceil t\mu_a\rceil-t\mu_a+j\}$, so the best of them has $\delta_L=1-\{t\mu_a\}$. As $\mu_a$ is irrational,
+$\{t\mu_a\}>1-G(t_1)$ for infinitely many $t\ge t_1$ (Kronecker), and $G$ increases.
+\end{proof}
+So in the layer view the test reads one number per layer: the fractional part of $L/\log_2(2a)$. Its share of surviving layers is about $G(t)/\mu_a$, and by
+Theorem~\ref{thm:growth} $R_t$ reaches $2a$ only near $t\approx(2a)^{2a^{2}/(br)}$, which for $511n+165$ is of order $10^{1058}$ (up to the $O(1)$ term). So for SPM every practical layer has at most one candidate pair.
+For $3n+1$ the condition $R_t<6$ holds up to $t=11{,}461{,}396$, which is why layers could still be fully rejected until $L=29{,}597{,}345$ (Computational result~\ref{obs:layer});
+after that every layer has a passing pair.
+This answers part of the open question after the limitation theorem: for SPM too, the ordered test alone never closes all layers.
+
+\subsection{The worked examples, layer by layer}
+\CO\ Every layer was tested pair by pair with exact integers ($2^{L-t}\prod a u_i\le a^{t}\prod(au_i+b)$) and compared with the one-number criterion of Theorem~\ref{thm:top}:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}\toprule
+system & layers tested & surviving & with $\ge2$ passing pairs & survivor not top & criterion mismatches\\\midrule
+$511n+165$ & $11..40{,}000$ & $141$ & $0$ & $0$ & $0$\\
+$8191n+129$ & $15..80{,}000$ & $3$ & $0$ & $0$ & $0$\\
+$3n+1$ & $4..20{,}000$ & $9{,}701$ & $0$ & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $511n+165$ the surviving layers split by deficit into $11,11,12,12,13,13,14,13,14,14$ layers for $d=1..10$: exactly the window sizes of certificate (b) in
+Section~\ref{sec:below}, regrouped. Those $127$ layers, from $L=3549$ ($t=355$, $d=1$) on, are the only layers below $38{,}989$ that needed a trace, and all were closed there; the first open layer is
+$L=38{,}989$ ($t=3900$, $d=11$). Out of the last $4000$ layers tested the surviving share is $0.0035$, against $G(t^{*})/\mu_a=0.0039$.
+For $8191n+129$ no layer below $79{,}491$ has a pair below the ray with $D>0$ at all, and up to $80{,}000$ only the layers $79{,}491$, $79{,}505$, $79{,}519$ survive
+($t=5678,5679,5680$, all $d=1$; these three are not traced here and stay open). For $3n+1$ the first surviving layer is $L=13$, the pair $(5,8)$ of the rational cycle $\frac1{13}(319,\dots)$ above, and the share of
+surviving layers near $L=20{,}000$ is $0.544$ against $G(t^{*})/\mu_a=0.547$; every layer still holds at most one passing pair, as Theorem~\ref{thm:top} requires while $R_t<6$.
+Lists of the surviving layers: \texttt{analyses/spm\_layer\_view/}.
+
+\subsection{Can the numerator keep up with the denominator? (new)}
+The cycle condition at a pair is $D\mid bC$: the numerator must absorb all of $D$ except a divisor of $b$, at least $\log_2D-\log_2b$ bits.
+Every move of the pair renews this demand. The three moves act on numerators and denominators as follows.
+\begin{proposition}[three moves]\label{prop:moves}\PR\
+Let $Q=(q_0,\dots,q_{t-1})$ be a word of the pair $(t,k)$, $s=q_0+\dots+q_{t-2}$, and $C=C(Q)$.
+\begin{enumerate}[leftmargin=1.5em]
+\item $k\to k+1$ (raise the last letter): $C$ does not change, since it does not depend on the last letter; $D'=2D+a^{t}$ and $\gcd(D,D')=1$.
+\item $t\to t+1$ with $k$ fixed (split the last letter into $x,\ q_{t-1}-x$): $C'=aC+2^{s+x}$, $D'=D-(a-1)a^{t}$, $\gcd(D,D')\mid a-1$.
+\item inside the layer, $(t,k)\to(t+1,k-1)$ (split the last letter into $x,\ q_{t-1}-1-x$): $C'=aC+2^{s+x}$, $2D'=D-(2a-1)a^{t}$, $\gcd(D,D')\mid 2a-1$.
+\end{enumerate}
+Every word of the new pair arises in this way from exactly one word of the old pair (merge its last two letters). In moves 2 and 3, $\gcd(C,C')=1$.
+Consequently a prime absorbed at the new pair ($p\mid C'$ and $p\mid D'$) was never absorbed at the old one: in move 1 it cannot divide $D$, in moves 2 and 3 it cannot divide $C$.
+\end{proposition}
+\begin{proof}
+$C=\sum_{j<t}a^{t-1-j}2^{s_j}$ uses only $s_0,\dots,s_{t-1}$, and $s_{t-1}=s$. After a split the new word has one more term, $2^{s+x}$, and the old terms are multiplied by $a$.
+$C$ is odd (its last term $a^{t-1}$ is odd and the others even), so $\gcd(C,aC+2^{s+x})=\gcd(C,2^{s+x})=1$. The denominator identities are direct, and the gcds follow
+as in Proposition~\ref{prop:adjD}, using $\gcd(D,2a)=1$.
+\end{proof}
+So nothing absorbed carries over: along a layer the numerator meets a new demand at every pair, with only the primes of $2a-1$ shared.
+\CO\ The move formulas, $\gcd(C,C')=1$ and ``no absorbed prime carried over'' were checked on all words with $a\in\{3,7,15\}$, $t\le6$: $39{,}834{,}558$ moves, $0$ failures.
+
+\paragraph{Supply against demand.} The supply at a pair is its set of words, $W=\binom{k-1}{t-1}$ of them, so at most $W$ numerators \PR. Near the ray $t/k\approx1/\log_2a$, and
+$\log_2W\le k\,H(t/k)$ with the binary entropy $H$, while the demand is about $k$ bits (exactly $\log_2D=k+\log_2(1-2^{-\delta})$, smaller only at the top pair of a layer):
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+$a$ & $3$ & $7$ & $15$ & $31$ & $511$ & $8191$\\\midrule
+$t/k$ near the ray & $0.631$ & $0.356$ & $0.256$ & $0.202$ & $0.111$ & $0.077$\\
+supply $H(t/k)$ bits per letter of $k$ & $0.950$ & $0.939$ & $0.821$ & $0.726$ & $0.503$ & $0.391$\\\bottomrule
+\end{tabular}
+\end{center}
+So for SPM the words can carry at most half of the bits the denominator asks for at $r=9$, and less for larger $r$; for $3n+1$ they carry $95\%$.
+\CO\ Exhaustive enumeration of all words in the middle channel ($D>0$, $C>D$), pair by pair, for $3n+b$ to $L=44$, $7n+b$ to $46$, $15n+b$ to $52$, $31n+b$ to $58$:
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+$a$ & pairs & best word has $\beta\le255$ & pairs with $W<D/256$ & absorbed bits of the best word\\\midrule
+$3$ & $281$ & $61$ & $157$ & $\approx0.76\log_2W$\\
+$7$ & $180$ & $21$ & $150$ & $\approx0.85\log_2W$\\
+$15$ & $165$ & $8$ & $160$ & $\approx0.82\log_2W$\\
+$31$ & $162$ & $6$ & $159$ & $\approx0.91\log_2W$\\\bottomrule
+\end{tabular}
+\end{center}
+The best word absorbs fewer bits than $\log_2W$, as a count predicts. The pairs where the numerator does keep up crowd towards the top of their layer, where $D$ is smallest: $25$ of $61$ for $a=3$, $17$ of $21$ for $a=7$, and all of them for $a=15$ and $31$, where every one lies on the ray ($d=0$): for example $L=44$, $(t,k)=(17,27)$ for $a=3$ has $\beta=5$, and $L=46$, $(12,34)$ for $a=7$ has $\beta=11$. These are rational cycles, integer only for the
+$b$ that $\beta$ divides.
+
+\paragraph{Answer.} \PR\ The numerator cannot carry absorption from one pair to the next (Proposition~\ref{prop:moves}), and its supply is at most $k\,H(t/k)$ bits against a demand
+of about $k$ bits. \CO\ In the enumerated range the best word absorbs about $0.8\log_2W$ bits, and the numerator keeps up only at isolated pairs, more and more confined to the top of a layer and to the ray as $a$ grows.
+What is \emph{not} proved: that no word ever hits. A count bounds how many numerators there are, not where they fall, and absorption is not random (cyclotomic blocks, dipole law).
+Turning the gap $(1-H)k$ into a proof is exactly the divisibility lemma of Section~\ref{sec:final}.
+
+\subsection{Rotation of the prime demand on both sides (the author's proposal; new)}
+The author proposed to decompose how the demand for primes rotates on each side and to look for a point after the last fertile layer where the two rotations no longer meet.
+\begin{proposition}[rotation of the denominator's primes]\label{prop:rot2}\PR\
+Let $p$ be a prime, $p\nmid2a$. Then
+$$p\mid D_L(t)\iff(2a)^{t}\equiv2^{L}\pmod p .$$
+So along the layer $L$ the prime $p$ is demanded either never (if $2^{L}\notin\langle2a\rangle$ mod $p$) or exactly on one residue class of $t$ modulo $\mathrm{ord}_p(2a)$.
+If $2\in\langle2a\rangle$ mod $p$, passing from $L$ to $L+1$ shifts that class by $\log_{2a}2$. Proposition~\ref{prop:adjD} is the case $2a\equiv1$.
+\end{proposition}
+\begin{proof}
+$D_L(t)=2^{L-t}-a^{t}\equiv0$ iff $2^{L}\equiv2^{t}a^{t}$, since $2$ is invertible mod $p$.
+\end{proof}
+On the numerator side the demand is met by the phase walk $P_{m+1}=a\,P_m+2^{s_m}\pmod{p^{e}}$, $P_1=1$, whose last value is $C$; this is the jump $C'=aC+2^{s+x}$ of
+Proposition~\ref{prop:moves} read modulo $p^{e}$. Its reachable residues were computed exactly by dynamic programming over $(m,s_m,\text{residue})$.
+
+\CO\ For $3n+17$ (primitive fertile layers $3,9,49$), $3n+1$ (only $L=3$) and $7n+5$ (primitive fertile layers $8$ and $42$ through $L=48$, by full enumeration),
+every pair with $D>0$ up to $L=62$, $56$, $56$ was tested. The demand is $\beta_{\rm req}=D/\gcd(D,b)$, factored completely; each prime power up to $6\cdot10^{4}$ was tested alone and all of them together.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & $3n+17$ & $3n+1$ & $7n+5$\\\midrule
+pairs tested (before / after the last fertile layer) & $449/275$ & $1/588$ & $216/175$\\
+rotation law failures & $0$ & $0$ & $0$\\
+after: pairs with $t\ge8$ meeting every small prime power alone & $184/184$ & $260/266$ & $77/77$\\
+after: small part (product $\le6\cdot10^{4}$) met jointly & $99/111$ & $150/257$ & $50/68$\\
+largest demanded prime power $>W$: before / after & $55\%/46\%$ & $-/53\%$ & $73\%/57\%$\\\bottomrule
+\end{tabular}
+\end{center}
+Where the whole demand was small enough to test, the pairs met jointly were exactly the known cycles and their repetitions (for example $(t,k)=(2,7)$ at $L=9$ and its double $(4,14)$ at $L=18$ for $3n+17$), which checks the method.
+
+\paragraph{What this shows.} Prime by prime there is no divergence: after the last fertile layer the numerator still reaches $0$ modulo every small demanded prime power in practically every pair with $t\ge8$,
+and even the small part jointly in most pairs. Nothing visible changes at $L^{*}$. What fails is the \emph{joint} condition, all of $\beta_{\rm req}$ at once, and it fails at the large primes of $D$, as often before $L^{*}$ as after.
+So a structural divergence, if it exists, lies in how the large primes of the top pairs rotate (Proposition~\ref{prop:rot2}) against the phase walk, not in the small primes.
+
+\paragraph{A count for comparison.} Treating each word as a random residue, the expected number of cycles at the layer $L$ is $E(L)=\sum_t\binom{k-1}{t-1}/(t\,\beta_{\rm req})$ (heuristic, not a proof). Summed over $L^{*}<L\le400$:
+$4.25$ for $3n+17$, $5.80$ for $3n+1$, but $0.096$ for $7n+5$. For $a=7$ the count already explains the end of fertility; for $a=3$ it predicts several cycles that are not seen
+(none is known for $3n+17$ beyond $L=49$, and for $3n+1$ none exists below Barina's bound, a computational result). So at $r=2$ something structural suppresses the hits, and that is where the proposed divergence should be sought; for SPM ($H(t/k)\le0.94$, falling to $0.50$ at $r=9$) the count alone leaves little to explain.
+
+\subsection{Do layers inherit primes from earlier layers? (the author's proposal; new)}
+The author expects a layer to inherit primes from the layers before it, because the order of multiplications and divisions in a word already exists in an earlier layer.
+\begin{proposition}[inheritance laws]\label{prop:inherit}\PR\
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{Numerators, prefix law.} For a word $Q=(q_0,\dots,q_{t-1})$ of the layer $L$, its prefix $Q^{-}=(q_0,\dots,q_{t-2})$ is a word of the earlier layer $L-q_{t-1}-1$, and
+$$C(Q)=a\,C(Q^{-})+2^{\,s_{t-1}},\qquad \gcd\big(C(Q),C(Q^{-})\big)=1 .$$
+So the order of steps is inherited, but no prime of the immediately preceding numerator is kept.
+\item \emph{Numerators, same $t$.} The numerators of the pair $(t,k)$ reappear unchanged at $(t,k+1)$ in the next layer (raise the last letter); the new ones are exactly the words whose last letter is $1$.
+\item \emph{Denominators, same $t$.} $D_{L+m}(t)=2^{m}D_L(t)+(2^{m}-1)\,a^{t}$. A prime $p$ divides both $D_L(t)$ and $D_{L+m}(t)$ iff $\mathrm{ord}_p2\mid m$: at a fixed $t$ a denominator prime returns exactly every $\mathrm{ord}_p2$ layers and never in between.
+\item \emph{Denominators, the whole plane.} If $p\mid D_L(t)$, then $p\mid D_{L+m}(t+n)$ iff $2^{m}\equiv(2a)^{n}\pmod p$. The positions where $p$ is demanded form a translate of a lattice $\Lambda_p\subset\mathbb Z^{2}$ of index $|\langle2,a\rangle|$ in $(\mathbb Z/p)^{*}$, usually about $p$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) and (2) are Proposition~\ref{prop:moves}. (3) follows from the identity, since $\gcd(p,a)=1$. (4) is Proposition~\ref{prop:rot2} applied at both points.
+\end{proof}
+\CO\ The return law (3) was checked on $52{,}032$ cases ($a=3,7,15,511$, $L<70$, $m\le24$), $0$ failures.
+
+So a prime $P$ of a top pair can have been demanded earlier only if a point of $P+\Lambda_P$ falls in the earlier triangle $\{L'<L,\ D_{L'}(t')>0\}$, whose area is about $L^{2}/(2\mu_a)$.
+For $P\gg L^{2}$ this is rare. \CO\ For the top pair of every layer:
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & $3n+17$ ($L\le110$) & $3n+1$ ($L\le110$) & $7n+5$ ($L\le100$)\\\midrule
+largest prime demanded earlier, $L\le L^{*}$ & $8/46$ & $-$ & $7/38$\\
+largest prime demanded earlier, $L>L^{*}$ & $6/61$ & $14/107$ & $8/58$\\
+all primes demanded earlier, $L\le L^{*}$ & $47/90$ & $-$ & $36/77$\\
+all primes demanded earlier, $L>L^{*}$ & $124/208$ & $178/305$ & $112/205$\\\bottomrule
+\end{tabular}
+\end{center}
+The decisive pairs themselves: the last fertile pair of $3n+17$, $(t,k)=(18,31)$ at $L=49$, has $D=17\cdot239\cdot433193$. The $17$ is supplied by $b$; $239$ was demanded before (first at $L=28$, $t=3$);
+$433193$ was never demanded in any earlier layer. The cycle word's prefix numerators contain $239$ and $433193$ only at the last step, $j=18$. For $7n+5$ the pair $(11,31)$ at $L=42$ has
+$D=34031381$, a prime never demanded before.
+
+\paragraph{What this shows.} Inheritance is real and exact (Proposition~\ref{prop:inherit}), but it does not separate the fertile layers from the rest: the largest prime at the top pair is new in
+most layers before $L^{*}$ as well as after, and the last fertile cycles of both systems absorbed a brand-new prime in one final step. So the end of fertility is not a break of inheritance;
+the deciding demand is always fresh, and the question stays one of joint divisibility at a new prime.
+
+\subsection{Worked example: how $3n+17$ demands and supplies primes (new)}
+Cycles of $3n+17$: the fixed point $17$ ($L=3$), the cycle through $1$ ($(t,k)=(2,7)$, $L=9$) and the cycle through $23$ ($(18,31)$, $L=49$); none other is known.
+At the top pair of each layer the demand is $M=D/\gcd(D,17)$. All words of each pair were enumerated \CO; ``absorbing'' means $p^{e}\mid C$, and ``random'' is $W/p^{e}$.
+\begin{center}\footnotesize
+\begin{tabular}{@{}rrrrp{6.2cm}r@{}}\toprule
+$L$ & $(t,k)$ & words $W$ & cycle words & primes demanded (first earlier layer; words absorbing / random) & left over\\\midrule
+$9$ & $(2,7)$ & $6$ & $2$ & $7$ (from $L=6$; $2/0.9$); the $17$ of $D=7\cdot17$ comes from $b$ & $1$\\
+$20$ & $(7,13)$ & $924$ & $0$ & $5$ ($L=4$; $147/185$), $1201$ (new; $0/0.8$) & $1201$\\
+$30$ & $(11,19)$ & $43{,}758$ & $0$ & $347141$ (new; $0/0.1$) & all\\
+$40$ & $(15,25)$ & $1.96$M & $0$ & $5^{2}$ ($L=4$; $76725/78450$), $768221$ (new; $6/2.6$) & $25$\\
+$45$ & $(17,28)$ & $13.0$M & $0$ & $419$ (new; $30872/31117$), $332447$ (new; $17/39$) & $419$\\
+$48$ & $(18,30)$ & $51.9$M & $0$ & $5,7,59,2617$ (inherited), $127$ (new); each near random & $5$\\
+$\mathbf{49}$ & $(18,31)$ & $119.8$M & $\mathbf{18}$ & $239$ ($L=28$; $501336/501087$), $433193$ (new; $216/277$); $17$ from $b$ & $\mathbf 1$\\
+$50$ & $(19,31)$ & $86.5$M & $0$ & $19$ ($L=10$), $23$ ($L=7$), $2254513$ (new; $19/38$) & $437=19\cdot23$\\
+$51$ & $(19,32)$ & $206$M & $0$ & $11$ ($L=8$), $431$ ($L=13$), $660769$ (new; $418/312$) & $431$\\
+$52$ & $(20,32)$ & $141$M & $0$ & $5,13,499$ (inherited), $24917$ (new; $10005/5664$) & $13$\\
+$53$ & $(20,33)$ & $347$M & $0$ & $73$ ($L=16$), $4057$, $17231$ (both new) & $4057$\\
+$54$ & $(20,34)$ & $819$M & $0$ & $7$ ($L=6$), $10289$ ($L=27$), $190121$ (new; $15080/4307$) & $10289$\\
+$55$ & $(21,34)$ & $573$M & $0$ & $33587$, $200063$ (both new; near random) & $33587$\\\bottomrule
+\end{tabular}
+\end{center}
+The top pairs of $L=3,6,\dots,15$ lie on the ray and hold only repetitions of the fixed point $17$. The $18$ cycle words at $L=49$ are the $18$ rotations of the one cycle.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\textwidth]{figures/walk_3n17.pdf}
+\caption{$3n+17$, top pair of each layer. (a) Demand $\log_2M$, supply $\log_2W$ and, for the best word, $\log_2(M/\max\gcd(C,M))$, from a full enumeration at the sampled layers.
+(b) Supply minus demand for every layer $6\le L\le200$ (a count, not an enumeration); orange diamonds: $17\mid D$, which lowers the demand by $\log_217=4.1$ bits.}
+\label{fig:walk3n17}
+\end{figure}
+
+\paragraph{What the example shows.}
+\begin{enumerate}[leftmargin=1.5em]
+\item \CO\ The denominator keeps renewing its largest prime: every sampled top pair from $L=20$ on has a prime never demanded before. The inherited primes are the small ones ($5,7,11,13,19,23,\dots$), returning on their lattices (Proposition~\ref{prop:inherit}).
+\item \CO\ The numerator treats each prime like a random residue: the number of words absorbing a prime is close to $W/p$ in every row, small and large primes alike.
+\item \CO\ Prime by prime the numerator keeps up from $L=40$ on, but never all at once: after $L=49$ the best word still leaves a factor ($437$, $431$, $13$, $4057$, \dots). Up to $L=35$ it cannot even absorb the single large prime ($W<p$).
+\item \CO\ The decisive quantity is supply minus demand (Figure~\ref{fig:walk3n17}b). After $L=20$ it is non-negative only at $L=44$ ($+0.07$ bits, no cycle), $L=49$ ($+0.21$, the cycle) and $L=119$ ($+0.46$).
+At $L=49$ and $119$ the supply wins only because $17\mid D$: the offset $b$ itself pays $4.1$ bits of the demand.
+\item \PR\ Where $b$ pays lies on a lattice: $17\mid D_L(t)$ iff $6^{t}\equiv2^{L}\pmod{17}$ (Proposition~\ref{prop:rot2}). Since $2^{10}\equiv6^{4}\pmod{17}$ and $10/4=2.5$ is close to $\log_26=2.585$, the lattice follows the top pairs with step $(\Delta L,\Delta t)=(10,4)$ from $L=49$ to $119$, drifts off, and returns at $L=168$, by which time the gap is $-4$ bits.
+\end{enumerate}
+So in this example the author's picture of two rotations that must meet is right in one precise sense: fertility after $L\approx20$ needs the lattice of the prime of $b$ to sit on a top pair, and even then only a count decides. The open pair is $(t,k)=(46,73)$ at $L=119$: the only later top pair where the count does not speak against a cycle (lower pairs of a layer can have a smaller lag, but there the minimum bound forces a small cycle element, which direct search excludes; see Section~10.10). Whether it holds one is the question ``is $L=49$ the last fertile layer of $3n+17$'' in its sharpest form.
+
+\subsection{The pursuit: an equation for the numerator and the lag it cannot close (new)}
+The author's picture: the numerator is built from earlier layers and moves slowly, the denominator is fresh in every layer, and the two part when the numerator falls behind for good. Here is that picture as equations, worked on $3n+17$.
+
+\paragraph{The numerator's equation \PR.}
+Write a word of the pair $(t,k)$ by its exponents $0=s_0<s_1<\dots<s_{t-1}\le k-1$. Then
+$$C=\sum_{i=0}^{t-1}a^{\,t-1-i}\,2^{s_i},\qquad C(s_0,\dots,s_{t-1})=a\,C(s_0,\dots,s_{t-2})+2^{s_{t-1}}.$$
+So for a prime $p\nmid 6$ the number of words that absorb $p$ obeys an exact recurrence over residues. With $f_m(j,r)$ the number of words with $m$ letters, last exponent $j$ and $C\equiv r\pmod p$:
+$$f_1(0,1)=1,\qquad f_m(j,r)=\sum_{i<j}f_{m-1}\!\big(i,\;a^{-1}(r-2^{j})\big),\qquad \#\{p\mid C\}=\sum_{j\le k-1}f_t(j,0).$$
+This is the numerator's memory: layer $L$ is built from the residues of earlier layers. The numerators do not carry primes forward ($\gcd(C,C')=1$, Proposition~\ref{prop:moves}); they carry the \emph{arrangement} of residues. The denominator $D=2^k-a^t$ has no such memory: it is a closed form, new in every layer. The recurrence was checked against full enumeration for 42 cases (pairs up to $(8,14)$, primes $5$ to $1201$), 0 failures \CO.
+
+\paragraph{The lag.}
+At the top pair of layer $L$, let the demand be $M=D/\gcd(D,b)$ and the supply $W=\binom{k-1}{t-1}$, and define the lag
+$$\Lambda(L)=\log_2 M-\log_2 W .$$
+With $\delta=k-t\log_2a\in(0,\log_2 2a]$ (the distance to the ray) one has $\log_2D=k+\log_2(1-2^{-\delta})$ exactly, so
+$$\Lambda(L)=\underbrace{k-\log_2\binom{k-1}{t-1}}_{\text{smooth part}}\;+\;\log_2\!\big(1-2^{-\delta}\big)\;-\;\log_2\gcd(D,b).$$
+This identity is exact \PR.
+
+\paragraph{The pursuit step by step \PR.}
+From one layer to the next the top pair makes either a $k$-step or a $t$-step, and
+$$\Delta\Lambda=\begin{cases}1-\log_2\dfrac{k}{k-t+1}+\big[c(\delta+1)-c(\delta)\big]-\Delta\log_2 g, & k\to k+1,\\[10pt]
+\log_2\dfrac{t}{k-t}+\big[c(\delta-\log_2a)-c(\delta)\big]-\Delta\log_2 g, & t\to t+1,\end{cases}$$
+with $c(\delta)=\log_2(1-2^{-\delta})$ and $g=\gcd(D,b)$. For $a=3$ ($t/k\to0.631$) the numerator gains $0.44$ bits on each $k$-step and loses $0.77$ bits on each $t$-step. The $c$ and $g$ terms telescope, so over many layers only the smooth steps remain.
+
+\paragraph{The lag cannot be closed in the count \PR.}
+By Robbins' form of Stirling's formula (structural, outside result), with $p=t/k$, $q=1-p$ and $H$ the binary entropy,
+$$\Lambda(L)\;\ge\;k\big(1-H(p)\big)+\tfrac12\log_2(2\pi kpq)+\log_2\frac{k}{t}-\frac{1}{12k\ln2}+\log_2\!\big(1-2^{-\delta}\big)-\log_2 b .$$
+The first term grows linearly, at
+$$\rho_a=\big(1-H(1/\log_2a)\big)\,\frac{\log_2a}{\log_2 2a}\quad\text{bits per layer}.$$
+Only two terms can pull the lag down. One is $b$, which pays at most $\log_2 b$ bits once ($4.1$ bits for $b=17$). The other is a small $\delta$, i.e.\ $k/t$ unusually close to $\log_2a$. By Baker's theory of linear forms in logarithms (structural, outside result; constant not used here), $\delta\ge k^{-C}$, so that term costs only $O(\log k)$ bits. Hence $\Lambda(L)\to\infty$: from some layer on the supply of words stays below the demand for ever, as the author pictured.
+
+\paragraph{What $3n+17$ shows \CO.}
+\begin{itemize}[leftmargin=1.5em]
+\item All top pairs $6\le L\le4000$, exact integers (Figure~\ref{fig:pursuit}). $\Lambda\le0$ only at $L=8,13,44,49,119$. At $49$ and $119$ it is $17\mid D$ that brings the lag below $0$.
+\item Measured drift from $L=50$ to $4000$: $0.0315$ bits per layer, against $\rho_3=0.0307$. The mean step is $+0.714$ over $2449$ $k$-steps and $-1.050$ over $1545$ $t$-steps; these include the $c$ terms, which cancel over time.
+\item The Stirling form of the smooth part, $k(1-H(p))+\tfrac12\log_2(2\pi kpq)+\log_2(k/t)$, plus the $\delta$ and $\gcd$ terms matches the exact lag to within $0.03$ bits for $L\ge20$.
+\item The drift is slow for $a=3$ and fast for SPM:
+$$\rho_3=0.031,\ \rho_7=0.045,\ \rho_{15}=0.143,\ \rho_{31}=0.228,\ \rho_{511}=0.447,\ \rho_{8191}=0.565 .$$
+\end{itemize}
+
+\paragraph{What this does not prove.}
+The lag counts words; it does not forbid one lucky word. The random count is $\sum 2^{-\Lambda}$ over the later top pairs. For $3n+17$ it is $10.1$ over $50\le L\le4000$ and still $1.02$ over $121\le L\le4000$, because the drift of $0.031$ bits per layer is so slow. So for $a=3$ the count alone cannot close the problem: turning ``behind in the count'' into ``no word at all'' is the divisibility lemma. For SPM the drift is $15$ to $18$ times faster, which is why the same count leaves far less room there.
+\begin{figure}[ht]\centering
+\includegraphics[width=\textwidth]{figures/lag_3n17.pdf}
+\caption{The lag $\Lambda(L)=\log_2M-\log_2W$ of the numerator behind the denominator at the top pair of every layer of $3n+17$, exact. Grey: the smooth part. Orange diamonds: $17\mid D$. (a) $L\le300$. (b) $L\le4000$.}
+\label{fig:pursuit}
+\end{figure}
+
+\subsection{A survey of bits: demand against supply in 16 systems (new)}
+\paragraph{What a bit means here.}
+A bit is one doubling. The number of bits of a positive number $X$ is $\log_2X$: how many times 1 must be doubled to reach $X$. So $8$ has $3$ bits, $1024$ has $10$, and $6005$ has $12.55$, since $2^{12}=4096<6005<8192=2^{13}$. Bits turn products into sums, which is why demand and supply can be compared on one scale:
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Demand bits} of a pair $(t,k)$: $\log_2M$, with $M=D/\gcd(D,b)$ and $D=2^k-a^t$. A cycle needs one numerator $C$ with $M\mid C$.
+\item \emph{Supply bits}: $\log_2W$, with $W=\binom{k-1}{t-1}$ the number of words, so the number of numerators the pair can offer.
+\item \emph{Lag} $\Lambda=\log_2M-\log_2W$. If the numerators fell on residues mod $M$ at random, a pair would expect $W/M=2^{-\Lambda}$ hits. A lag of $1$ bit means half a hit; a lag of $10$ bits means about one chance in a thousand.
+\end{itemize}
+
+\paragraph{One small worked layer: $3n+17$, $L=20$, top pair $(t,k)=(7,13)$.}
+$$D=2^{13}-3^{7}=8192-2187=6005=5\cdot1201,\qquad \gcd(6005,17)=1,\qquad \log_2 6005=12.55\ \text{bits}.$$
+$$W=\binom{12}{6}=924,\qquad \log_2 924=9.85\ \text{bits},\qquad \Lambda=12.55-9.85=2.70\ \text{bits}.$$
+So the demand is $2^{2.70}\approx6.5$ times the number of words, and at random one would expect $924/6005\approx0.15$ hits. All $924$ words were tried \CO: the best word absorbs only the $5$ ($2.32$ bits) and leaves $1201$ ($10.23$ bits). No cycle.
+
+\paragraph{The survey \CO.}
+Systems: $3n+1$, $3n+17$, $5n+1$, $7n+5$ (SPM$_3$), $(2^r-1)n+1$ for $r=4,\dots,13$, and the library examples $511n+165$ and $8191n+129$. For each layer $L\le300$ and each pair with $D>0$ the demand, supply and lag were computed exactly. At the top pair all words were enumerated in C wherever $W\le2\cdot10^7$, which reaches layer $40$ to $84$ depending on $a$. The fertile layers come from running each map from every odd start up to $20{,}001$. Files: \texttt{analyses/bits\_survey/}.
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}lp{4.3cm}lrrrr@{}}\toprule
+system & cycles: layer, pair, lag at that pair & top lag $\le0$ at & slope & $\rho_a$ & $\Lambda(300)$ & words to $L$\\\midrule
+$3n+1$ & $3$ $(1,2)$ $0$ & $3,8,13,44$ & $0.040$ & $0.031$ & $10.4$ & $45$\\
+$3n+17$ & $3$ $(1,2)$ $0$; $9$ $(2,7)$ $+0.22$; $49$ $(18,31)$ $-0.21$ & $3,8,13,44,49,119$ & $0.040$ & $0.031$ & $10.4$ & $45$\\
+$5n+1$ & $7$ $(2,5)$ $+0.81$; $10$ $(3,7)$ $-2.32$ & $10,20,103,196$ & $0.019$ & $0.010$ & $7.5$ & $40$\\
+$7n+5$ & $4$ $(1,3)$ $0$; $8$ $(2,6)$ $-0.74$; $42$ $(11,31)$ $+0.18$ & $4,8$ & $0.054$ & $0.045$ & $17.5$ & $41$\\
+$15n+1$ & $5$ $(1,4)$ $0$ & $5$ & $0.132$ & $0.143$ & $47.8$ & $44$\\
+$31n+1$ & $6$ $(1,5)$ $0$ & $6$ & $0.239$ & $0.228$ & $75.5$ & $49$\\
+$63n+1$ & $7$ $(1,6)$ $0$ & $7$ & $0.313$ & $0.299$ & $99.1$ & $55$\\
+$127n+1$ & $8$ $(1,7)$ $0$ & $8$ & $0.354$ & $0.357$ & $115.5$ & $59$\\
+$255n+1$ & $9$ $(1,8)$ $0$ & $9$ & $0.400$ & $0.406$ & $129.5$ & $62$\\
+$511n+1$ & $10$ $(1,9)$ $0$ & $10$ & $0.457$ & $0.447$ & $136.9$ & $68$\\
+$1023n+1$ & $11$ $(1,10)$ $0$ & $11$ & $0.475$ & $0.483$ & $152.7$ & $68$\\
+$2047n+1$ & $12$ $(1,11)$ $0$ & $12$ & $0.461$ & $0.514$ & $154.8$ & $72$\\
+$4095n+1$ & $13$ $(1,12)$ $0$ & $13$ & $0.524$ & $0.541$ & $168.8$ & $67$\\
+$8191n+1$ & $14$ $(1,13)$ $0$ & $14$ & $0.559$ & $0.565$ & $178.7$ & $70$\\
+$511n+165$ & $10$ $(1,9)$ $0$; $20$ $(2,18)$ $+0.87$ & $10$ & $0.423$ & $0.447$ & $131.8$ & $68$\\
+$8191n+129$ & $14$ $(1,13)$ $0$; $28$ $(2,26)$ $+2.34$ & $14$ & $0.570$ & $0.565$ & $178.7$ & $84$\\\bottomrule
+\end{tabular}
+\end{center}
+``Slope'' is the measured growth of the top-pair lag from $L=150$ to $300$ in bits per layer; $\rho_a$ is the predicted drift of Section~10.9. $\Lambda(300)$ is the top-pair lag at $L=300$. ``Words to $L$'' is the last layer at which every word of the top pair was tried.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\textwidth]{figures/bits_survey.pdf}
+\caption{Bits survey, $L\le300$. Blue: lag at the top pair. Dashed: smallest lag over all pairs of the layer. Black dots: bits of demand left after the best word (every word of the top pair tried). Orange: layers of the cycles found.}
+\label{fig:bits}
+\end{figure}
+
+\paragraph{What the survey shows \CO.}
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{The lag grows in every system}, at close to the predicted rate $\rho_a$ (within about $10\%$ for $a\ge15$). By $L=300$ the supply is short of the demand by $10$ bits for $a=3$ and by $179$ bits for $a=8191$.
+\item \emph{In SPM the supply starts from nothing.} At low layers the top pair has $t=1$ or $2$, so $W=1$ or a handful of words, while the demand is already $r$ to $2r$ bits. In the SPM systems with $b=1$, every top-pair word with nothing left over is a repetition of the fixed point (layers $r+1,2(r+1),\dots$). In $511n+165$ and $8191n+129$ the $t=2$ cycle and its repetitions are added.
+\item \emph{The lag is a measure of odds, not a test.} Cycles exist at pairs with a positive lag: $5n+1$ at $L=7$ ($+0.81$), $7n+5$ at $L=42$ ($+0.18$), $3n+17$ at $L=9$ ($+0.22$), $511n+165$ at $L=20$ ($+0.87$) and $8191n+129$ at $L=28$ ($+2.34$). Conversely $3n+1$ has a lag $\le0$ at $L=8,13,44$ and no cycle there: the best word leaves $2.32$, $3.70$ and $2.32$ bits.
+\item \emph{Below the top pair, for $a=3$.} The smallest lag over all pairs (dashed) grows much more slowly than the top-pair lag, because lower pairs have more words: $H(t/k)$ is largest at $t/k=\tfrac12$. For $3n+17$ there are $72$ lower pairs with $\Lambda\le1$ up to $L=300$. The counting argument is weak there, but the minimum bound $m<bt/(a\delta\ln2)$ \PR\ is strong. For these $72$ pairs it gives a smallest element below $50$, and the direct run from every odd start up to $20{,}001$ finds only the three known cycles. So none of them holds a new cycle. For SPM the dashed line stays close to the top-pair line.
+\end{enumerate}
+
+\subsection{What changes and what does not}
+\begin{enumerate}[leftmargin=1.5em]
+\item No earlier number changes: the period windows, $Z_d$, the traces, the ray classification and the $3n+1$ layer results are the same pairs regrouped by layer.
+\item The ordered test, the deficit window and the minimum bound all depend on the layer only through $\delta_L=\mu_a\{L/\mu_a\}$ and $t^{*}(L)$. For the surviving pair the two minimum bounds read
+$$m\ \le\ \frac{b}{a\,(2^{\delta_L/t^{*}}-1)},\qquad m\ \le\ \Big\lfloor\frac{b\,C^{*}(t^{*},L-t^{*})}{D_L(t^{*})}\Big\rfloor .$$
+\item The numerator question along a layer (Problem below) shrinks for SPM: since two pairs of one layer never both pass, one needs the numerator only at the top pair. A law between neighbouring numerators is needed only for $3n+1$ beyond $t=11{,}461{,}397$.
+\item The denominator has a layer-wide divisibility law (Proposition~\ref{prop:adjD}) and a period lattice for each prime (Proposition~\ref{prop:inherit}); on the numerator side no absorbed prime carries over to the next pair (Proposition~\ref{prop:moves}). What stays open is the joint absorption of a fresh large prime.
+\end{enumerate}
 
 %=====================================================================
 \section{Corrections to the source report}\label{sec:fixes}
@@ -459,6 +932,8 @@ of \texttt{search.cpp} reported above now covers the walks too.
 \item \emph{A guard in \texttt{search.cpp}.} The line \texttt{if(k<t) continue;} would skip updating $Z^{t}$ and $(aZ\pm1)^{t}$ if it ever fired.
 It never fires for $r\ge8$ ($k\ge7t$), so no result changes; an assertion in its place is safer.
 \end{enumerate}
+\paragraph{Report 32.} Its review also found no error. Three minor points: in Experiment B the geometric candidates for $M=31$ include $(10,16)$ and $(15,24)$, powers of $(5,8)$ (they fail the $E$ test, so the table is right; a footnote would help); the date given for the Hercher corrigendum could not be confirmed, only its existence; and outside results are separated but not labelled structural/computational, which Section 11 of this article now does.
+
 An optional sixth point: in the example $8191n+129$, step 6 (``three different states at $L=42$'') concerns $e=0$; $e<0$ is already impossible there by step 10.
 
 %=====================================================================
@@ -471,16 +946,18 @@ Laurent (2008), two logarithms (Baker's method) & Thm.~\ref{thm:onedefect} & \te
 Continued fractions, $\|t\lambda\|\ge1/(2q_{n+1})$ & Thm.~\ref{thm:onedefect}; Sec.~\ref{sec:collatz} & \textbf{structural} inequality, evaluated by our own computation\\
 Barina (2025): all $n<2^{71}$ reach $1$ under $3n+1$ & Sec.~\ref{sec:collatz} only & \textbf{computational} (machine verification); the derived bound on $t$ is a structural step on a computational input\\
 Eliahou (1993); Simons--de Weger (2005); Steiner (1977) & comparison only & mixed: structural method (product formula, Baker) with computational input (verification bounds, LLL, searches); not an input to any SPM result\\
+Halbeisen--Hungerbühler, extremal rational cycle word & Prop.~\ref{prop:HH} & \textbf{structural}; re-proved here for any $a$\\
+Hercher (2023), no $m$-cycles with $m\le91$, Cor.~29 ($K>1.375\cdot10^{11}$ odd steps) & Sec.~\ref{sec:collatz} only & \textbf{structural + computational}: proof machinery fed by a verification bound; a corrigendum to Thm.~21 exists on the journal page\\
 Lagarias (1990), rational cycles & background & \textbf{structural}\\\bottomrule
 \end{tabular}
 \end{center}
 No verification bound from the Collatz literature enters any SPM result.
 
 %=====================================================================
-\section{What is proved, what is computed, what is open}
+\section{What is proved, what is computed, what is open}\label{sec:final}
 \paragraph{Proved for every SPM system.} Injection relations; appearance law $\beta\mid b$; repetition; renormalisation and binary picture;
 predecessor congruence; window; first fertile layer $r+1$; ordered product; two-step law (iff); cyclotomic blocks, norm, conjugate and dipole laws;
-birth bound; $\delta=e+t\lambda$ and the minimum bound; deficit window of logarithmic length; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
+birth bound; $\delta=e+t\lambda$ and the minimum bound; adjacent-denominator law; top-pair law; three-move law (no absorption carries over); rotation law of the denominator's primes; inheritance laws between layers; deficit window of logarithmic length; growth law $R_t\asymp t^{br/(2a^{2})}$; extremal-rotation bound; limitation theorem at $r=2$; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
 
 \paragraph{Proved with an exact finite computation.} $r=8..13$, $b\le255$: $e\le0$ and the list of eight two-cycles; deficit strips of
 Section~\ref{sec:below} (given the searches); $511n+165$, $d\le10$; one-defect cycles for $r=10..16$ (pending the Laurent constants).
@@ -490,6 +967,15 @@ Section~\ref{sec:below} (given the searches); $511n+165$, $d\le10$; one-defect c
 \begin{problem}
 Exclude every deficit $d\ge1$ for $r\ge8$ and $b\le255$ at once. By Theorem~\ref{thm:dwin} and Proposition~\ref{prop:min} this reduces to
 controlling the minimum when $t\lambda$ is within $G(t)$ of an integer from above: a question about the continued fraction of $\log_2(1+1/a)$.
+\end{problem}
+\begin{problem}[the divisibility lemma]
+For a primitive word below the ray, show that the departures from the extremal word that are needed to absorb a cyclotomic block $D_d$ cost more numerator than the budget $C^{*}-MD/b$ allows. By Theorem~\ref{thm:limit} some such divisibility statement is unavoidable.
+\end{problem}
+\begin{problem}[numerator along a layer]
+Along a fixed layer the denominator ratio jumps by $ah$ (Proposition~\ref{prop:jump}) and neighbouring denominators satisfy $D_L(t)=2D_L(t+1)+(2a-1)a^{t}$ (Proposition~\ref{prop:adjD}). The numerator law is $C'=aC+2^{s+x}$ with $\gcd(C,C')=1$ (Proposition~\ref{prop:moves}), so no absorption carries over. Show that the new demand cannot be met beyond some layer. For SPM only the top pair of each layer matters (Theorem~\ref{thm:top}); a law between neighbouring numerators is needed only where $R_t\ge ah$, as for $3n+1$ beyond $t=11{,}461{,}397$.
+\end{problem}
+\begin{problem}
+Does the full limitation theorem hold for SPM ($r\ge3$)? For the ordered test it does: infinitely many layers survive (corollary to Theorem~\ref{thm:top}).
 \end{problem}
 \begin{problem}
 Cycles with $e\le-1$ and two or more runs of equal letters (Simons--de Weger type lattice reduction).
@@ -501,9 +987,9 @@ A closed form of $\gcd(C,D)$ for three levels of partial excesses.
 Primes $p\mid t$ dividing two cyclotomic blocks (seen only at $t=6$, $p=3$).
 \end{problem}
 
-\paragraph{Data and code.}
+\paragraph{Data and code.}\sloppy
 Revised report 31 verification archive (\texttt{ray.py}, \texttt{deficit.py}, \texttt{audit.py}, \texttt{search.cpp}, \texttt{example\_8191.py});
 \texttt{analyses/spm\_review\_31/} (independent checks and the full rerun);
-\texttt{analyses/spm\_example\_511n165/}; \texttt{analyses/ray\_gcd\_law/}; \texttt{analyses/spm\_large\_b/}; \texttt{analyses/mersenne\_pure/}.
+\texttt{analyses/spm\_example\_511n165/}; report 32 verification archive (\texttt{check.py}) and \texttt{analyses/collatz\_spm\_32\_review/}; \texttt{analyses/ray\_gcd\_law/}; \texttt{analyses/spm\_large\_b/}; \texttt{analyses/mersenne\_pure/}; \texttt{analyses/spm\_layer\_view/} (layer-view checks of Section~\ref{sec:layer}).
 
 \end{document}
