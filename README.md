@@ -32,32 +32,53 @@ The cycle is *native* when $\beta=b$ and *inherited* from a smaller system when 
 
 ## Reading order
 
-The library is being arranged as a book of 20 articles in five parts. The table lists the papers that exist now, in the order of that outline. A paper may later be merged with others or split. The articles without a paper yet are described in the [outline](outline/library_book_outline.md).
+Read the papers from top to bottom. The number before the dot is the chapter and the number after it is the place inside the chapter, so each paper has its own number. The third column says what each paper adds to the ones before it. The papers were not written in this order, so a paper may cite one that comes later in the table.
 
-| Outline article | Paper | Files |
-|:-:|:--|:--|
-| | **Part I: Foundations** | |
-| 1 | Analysis of Two-Branch Transformations on the Odd Integers Using a Three-Channel Framework | [PDF](papers/three_channel_framework.pdf) · [TeX](papers/three_channel_framework.tex) |
-| 2 | Which Systems Are No-MM? The Generating Relations for Every Divisor $h$ | [PDF](papers/no_mm_selection_conditions.pdf) · [TeX](papers/no_mm_selection_conditions.tex) |
-| 3, 4 | From Transformation Layers to Positive-Cycle Pair Space in Odd Accelerated Affine Systems | [PDF](papers/Pair_Transfer_Framework_Odd_Affine_Systems.pdf) |
-| 4, 5 | The Tail-Family Law for Active Nuclei in Accelerated Affine Systems | [PDF](papers/Tail_Family_Law_Article.pdf) |
-| 5 | Shared-Relations Injection for Every Divisor $h$ | [PDF](papers/injection_general_h.pdf) · [TeX](papers/injection_general_h.tex) |
-| | **Part II: The family** | |
-| 8 | Totally Sterile Systems $an+b$: The Support Sieve of the Root | [PDF](papers/sterile_systems_sieve.pdf) · [TeX](papers/sterile_systems_sieve.tex) |
-| 9 | The Birth Lattice of Native Cycles | [PDF](papers/birth_lattice_random_systems.pdf) · [TeX](papers/birth_lattice_random_systems.tex) |
-| | **Part IV: The saw knot** | |
-| 15 | Algorithms for Cycles of Systems $an+b$: What the Literature Has, What This Archive Uses | [PDF](papers/algorithms_comparison.pdf) · [TeX](papers/algorithms_comparison.tex) |
-| | **Part V: Applications** | |
-| 17 | An Eight-Step Method for Root Systems $an+b$, Calibrated on $5n+1$ | [PDF](papers/method_5n1.pdf) · [TeX](papers/method_5n1.tex) |
-| 17 | Predicting Before Computing: the Eight-Step Method Applied Blind to $13n+1$ | [PDF](papers/prediction_13n1.pdf) · [TeX](papers/prediction_13n1.tex) |
-| 18 | Pure Mersenne Systems $an+b$, $a=2^r-1$ | [PDF](papers/mersenne_pure_systems.pdf) · [TeX](papers/mersenne_pure_systems.tex) |
-| 18 | Super-Pure Mersenne (SPM) Systems: How the Fertile Layers Thin Out as $r$ Grows ($r=2,\dots,12$) | [PDF](papers/spm_fertile_layers.pdf) · [TeX](papers/spm_fertile_layers.tex) |
-| 18 | Denominator Absorption in Super-Pure Mersenne Systems: Cyclotomic Blocks, Ray Cycles of Every Length, and One-Defect Cycles | [PDF](papers/spm_denominator_absorption.pdf) · [TeX](papers/spm_denominator_absorption.tex) |
-| 18 | Super-Pure Mersenne Systems: A Unified Account (fertile layers, denominator absorption, the ordered product, the region below the ray) | [PDF](papers/spm_synthesis.pdf) · [TeX](papers/spm_synthesis.tex) |
-| 16, 18 | Mersenne No-MM Systems $(2^r-1)n+b$ and the Structural Cut Problem (the "Saw-Knot") | [PDF](papers/mersenne_systems_sawknot.pdf) · [TeX](papers/mersenne_systems_sawknot.tex) |
-| 19 | All Tools on One New System: the Composite Child $7n+45$ | [PDF](papers/system_7n45.pdf) · [TeX](papers/system_7n45.tex) |
-| 19 | A Pure Native Cycle Born Late: the System $7n+61$ | [PDF](papers/system_7n61.pdf) · [TeX](papers/system_7n61.tex) |
-| 20 | The Escaping Word of the Root System $3n+1$ | [PDF](papers/escaping_word_3n1.pdf) · [TeX](papers/escaping_word_3n1.tex) |
+| No. | Paper | What it adds | Files |
+|:-:|:--|:--|:--|
+| | **PART I: FOUNDATIONS** | | |
+| | **Chapter 1: The three channels** | | |
+| **1.1** | Analysis of Two-Branch Transformations on the Odd Integers Using a Three-Channel Framework | **Start here.** Derives the equations of each layer and splits their constants into a lower, a middle and an upper channel. | [PDF](papers/three_channel_framework.pdf) · [TeX](papers/three_channel_framework.tex) |
+| | **Chapter 2: Which systems to study** | | |
+| **2.1** | Which Systems Are No-MM? The Generating Relations for Every Divisor $h$ | 1.1 works for a triple $(a,b,h)$. This paper fixes which triples are worth studying. | [PDF](papers/no_mm_selection_conditions.pdf) · [TeX](papers/no_mm_selection_conditions.tex) |
+| | **Chapter 3: Word and layer** | | |
+| **3.1** | From Transformation Layers to Positive-Cycle Pair Space in Odd Accelerated Affine Systems | Takes the layers of 1.1 and keeps only the pairs $(t,k)$ that can hold a positive cycle. | [PDF](papers/Pair_Transfer_Framework_Odd_Affine_Systems.pdf) |
+| | **Chapter 4: The cycle criterion** | | |
+| **4.1** | The Tail-Family Law for Active Nuclei in Accelerated Affine Systems | Inside the pairs of 3.1, the last letter of the word restricts the starting number to a few residue families. | [PDF](papers/Tail_Family_Law_Article.pdf) |
+| | **Chapter 5: The injection method** | | |
+| **5.1** | Shared-Relations Injection for Every Divisor $h$ | Puts all the relations between $a,b,h$ and the cycle equation together, and gives the cycle criterion for every $h$ chosen in 2.1. | [PDF](papers/injection_general_h.pdf) · [TeX](papers/injection_general_h.tex) |
+| | **PART II: THE FAMILY OF SYSTEMS** | | |
+| | *Chapters 6 and 7 (the father and his children; the mixing law): planned* | | |
+| | **Chapter 8: Sterile and fertile systems** | | |
+| **8.1** | Totally Sterile Systems $an+b$: The Support Sieve of the Root | Applies the criterion of chapter 5 to all values of $b$ at once: which systems have a cycle at all? | [PDF](papers/sterile_systems_sieve.pdf) · [TeX](papers/sterile_systems_sieve.tex) |
+| | **Chapter 9: The birth lattice** | | |
+| **9.1** | The Birth Lattice of Native Cycles | 8.1 says which systems can have a cycle. This paper says in which pairs $(t,k)$ a native cycle can be born. | [PDF](papers/birth_lattice_random_systems.pdf) · [TeX](papers/birth_lattice_random_systems.tex) |
+| | **PART III: INSIDE THE MIDDLE CHANNEL** | | |
+| | *Chapters 10 to 12 (blocks and grades; the denominator and the shape of the word; numerator generation): planned* | | |
+| | **PART IV: THE SAW KNOT** | | |
+| | *Chapters 13 and 14 (local and network locks; what has been closed by proof): planned* | | |
+| | **Chapter 15: Search algorithms** | | |
+| **15.1** | Algorithms for Cycles of Systems $an+b$: What the Literature Has, What This Archive Uses | Turns the criterion and the sieve into complete searches, and compares them with published methods. | [PDF](papers/algorithms_comparison.pdf) · [TeX](papers/algorithms_comparison.tex) |
+| | *Chapter 16 (the last fertile layer): planned. Paper 18.2 already treats it for Mersenne systems* | | |
+| | **PART V: APPLICATIONS** | | |
+| | **Chapter 17: Testing the tools on two roots** | | |
+| **17.1** | An Eight-Step Method for Root Systems $an+b$, Calibrated on $5n+1$ | Gathers the tools into one method and tests it where the cycles are already known. | [PDF](papers/method_5n1.pdf) · [TeX](papers/method_5n1.tex) |
+| **17.2** | Predicting Before Computing: the Eight-Step Method Applied Blind to $13n+1$ | Uses the method of 17.1 on a new root: predictions first, computation after. | [PDF](papers/prediction_13n1.pdf) · [TeX](papers/prediction_13n1.tex) |
+| | **Chapter 18: Mersenne systems, $a=2^r-1$** | | |
+| **18.1** | Pure Mersenne Systems $an+b$, $a=2^r-1$ | Shows what the special form of $a$ adds: self-similarity, and a law for the fertile layers. | [PDF](papers/mersenne_pure_systems.pdf) · [TeX](papers/mersenne_pure_systems.tex) |
+| **18.2** | Mersenne No-MM Systems $(2^r-1)n+b$ and the Structural Cut Problem (the "Saw-Knot") | Asks the main question about these systems: why do new cycles stop after some layer? | [PDF](papers/mersenne_systems_sawknot.pdf) · [TeX](papers/mersenne_systems_sawknot.tex) |
+| **18.3** | Super-Pure Mersenne (SPM) Systems: How the Fertile Layers Thin Out as $r$ Grows ($r=2,\dots,12$) | Follows the question of 18.2 as $r$ grows, for $b\le255$: from $r=8$ on, one or two positive fertile layers remain. | [PDF](papers/spm_fertile_layers.pdf) · [TeX](papers/spm_fertile_layers.tex) |
+| **18.4** | Denominator Absorption in Super-Pure Mersenne Systems: Cyclotomic Blocks, Ray Cycles of Every Length, and One-Defect Cycles | Looks for the reason behind 18.3: how much of the denominator the numerator can absorb. | [PDF](papers/spm_denominator_absorption.pdf) · [TeX](papers/spm_denominator_absorption.tex) |
+| **18.5** | Super-Pure Mersenne Systems: A Unified Account (fertile layers, denominator absorption, the ordered product, the region below the ray) | Joins 18.3 and 18.4 in one account, adds the region below the ray, and states what remains open. | [PDF](papers/spm_synthesis.pdf) · [TeX](papers/spm_synthesis.tex) |
+| | **Chapter 19: Two systems under the microscope** | | |
+| **19.1** | All Tools on One New System: the Composite Child $7n+45$ | Runs every tool on one system whose cycles are all inherited. | [PDF](papers/system_7n45.pdf) · [TeX](papers/system_7n45.tex) |
+| **19.2** | A Pure Native Cycle Born Late: the System $7n+61$ | The opposite case to 19.1: a system with a native cycle of its own, born at layer 50. | [PDF](papers/system_7n61.pdf) · [TeX](papers/system_7n61.tex) |
+| | **Chapter 20: Back to the Collatz root** | | |
+| **20.1** | The Escaping Word of the Root System $3n+1$ | Returns to $3n+1$: what would a word that never reaches 1 look like, and what is still open? | [PDF](papers/escaping_word_3n1.pdf) · [TeX](papers/escaping_word_3n1.tex) |
+
+**Short on time?** Read 1.1, 5.1 and 8.1 for the method, then 18.5 for the most recent results.
+
+The library is planned as a book of 20 chapters, called articles in the [outline](outline/library_book_outline.md). Chapters marked as planned have no paper yet, and the outline describes them.
 
 The [inventory of ideas](outline/idea_inventory.md) lists 311 definitions, results, tools and open questions, each with its source, its status and its place in the outline.
 
