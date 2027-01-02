@@ -51,6 +51,7 @@ The library is being arranged as a book of 20 articles in five parts. The table 
 | 17 | An Eight-Step Method for Root Systems $an+b$, Calibrated on $5n+1$ | [PDF](papers/method_5n1.pdf) · [TeX](papers/method_5n1.tex) |
 | 17 | Predicting Before Computing: the Eight-Step Method Applied Blind to $13n+1$ | [PDF](papers/prediction_13n1.pdf) · [TeX](papers/prediction_13n1.tex) |
 | 18 | Pure Mersenne Systems $an+b$, $a=2^r-1$ | [PDF](papers/mersenne_pure_systems.pdf) · [TeX](papers/mersenne_pure_systems.tex) |
+| 18 | Super-Pure Mersenne (SPM) Systems: How the Fertile Layers Thin Out as $r$ Grows ($r=2,\dots,12$) | [PDF](papers/spm_fertile_layers.pdf) · [TeX](papers/spm_fertile_layers.tex) |
 | 16, 18 | Mersenne No-MM Systems $(2^r-1)n+b$ and the Structural Cut Problem (the "Saw-Knot") | [PDF](papers/mersenne_systems_sawknot.pdf) · [TeX](papers/mersenne_systems_sawknot.tex) |
 | 19 | All Tools on One New System: the Composite Child $7n+45$ | [PDF](papers/system_7n45.pdf) · [TeX](papers/system_7n45.tex) |
 | 19 | A Pure Native Cycle Born Late: the System $7n+61$ | [PDF](papers/system_7n61.pdf) · [TeX](papers/system_7n61.tex) |
