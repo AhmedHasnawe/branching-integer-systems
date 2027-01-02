@@ -1,0 +1,115 @@
+{
+ "3n+17": {
+  "after": {
+   "pairs": 65,
+   "layers": "50-58",
+   "pairs_W20": 56,
+   "u_mean": 0.661,
+   "u_lt_005": 0.0,
+   "u_lt_05": 0.304,
+   "n_u": 56,
+   "hits_pairs": 0,
+   "best_is_repetition": 0.354,
+   "lam_primes": 126,
+   "share_inherited": 0.508,
+   "share_small": 0.254,
+   "share_div_b": 0.0
+  },
+  "before": {
+   "pairs": 378,
+   "layers": "10-49",
+   "pairs_W20": 324,
+   "u_mean": 0.496,
+   "u_lt_005": 0.103,
+   "u_lt_05": 0.648,
+   "n_u": 310,
+   "hits_pairs": 14,
+   "best_is_repetition": 0.312,
+   "lam_primes": 494,
+   "share_inherited": 0.474,
+   "share_small": 0.334,
+   "share_div_b": 0.0
+  }
+ },
+ "3n+1": {
+  "after": {
+   "pairs": 453,
+   "layers": "6-58",
+   "pairs_W20": 380,
+   "u_mean": 0.52,
+   "u_lt_005": 0.092,
+   "u_lt_05": 0.599,
+   "n_u": 369,
+   "hits_pairs": 13,
+   "best_is_repetition": 0.322,
+   "lam_primes": 643,
+   "share_inherited": 0.493,
+   "share_small": 0.342,
+   "share_div_b": 0.0
+  }
+ },
+ "7n+5": {
+  "after": {
+   "pairs": 125,
+   "layers": "43-58",
+   "pairs_W20": 109,
+   "u_mean": 0.568,
+   "u_lt_005": 0.101,
+   "u_lt_05": 0.404,
+   "n_u": 109,
+   "hits_pairs": 0,
+   "best_is_repetition": 0.32,
+   "lam_primes": 235,
+   "share_inherited": 0.498,
+   "share_small": 0.298,
+   "share_div_b": 0.017
+  },
+  "before": {
+   "pairs": 211,
+   "layers": "8-42",
+   "pairs_W20": 161,
+   "u_mean": 0.554,
+   "u_lt_005": 0.078,
+   "u_lt_05": 0.549,
+   "n_u": 153,
+   "hits_pairs": 9,
+   "best_is_repetition": 0.336,
+   "lam_primes": 305,
+   "share_inherited": 0.492,
+   "share_small": 0.384,
+   "share_div_b": 0.023
+  }
+ },
+ "511n+165": {
+  "after": {
+   "pairs": 177,
+   "layers": "21-68",
+   "pairs_W20": 132,
+   "u_mean": 0.669,
+   "u_lt_005": 0.023,
+   "u_lt_05": 0.336,
+   "n_u": 128,
+   "hits_pairs": 4,
+   "best_is_repetition": 0.322,
+   "lam_primes": 333,
+   "share_inherited": 0.384,
+   "share_small": 0.21,
+   "share_div_b": 0.063
+  },
+  "before": {
+   "pairs": 10,
+   "layers": "12-20",
+   "pairs_W20": 0,
+   "u_mean": NaN,
+   "u_lt_005": NaN,
+   "u_lt_05": NaN,
+   "n_u": 0,
+   "hits_pairs": 1,
+   "best_is_repetition": 0.0,
+   "lam_primes": 14,
+   "share_inherited": 0.143,
+   "share_small": 0.5,
+   "share_div_b": 0.143
+  }
+ }
+}

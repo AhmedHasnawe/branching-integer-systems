@@ -33,7 +33,7 @@ and the region below the ray}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) the inheritance laws between layers (Proposition~\ref{prop:inherit}), a worked example on $3n+17$ (Figure~\ref{fig:walk3n17}), the pursuit equation with its lag law (Figure~\ref{fig:pursuit}), and a survey of demand and supply bits in 16 systems (Figure~\ref{fig:bits}). All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
+\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) the inheritance laws between layers (Proposition~\ref{prop:inherit}), a worked example on $3n+17$ (Figure~\ref{fig:walk3n17}), the pursuit equation with its lag law (Figure~\ref{fig:pursuit}), and a survey of demand and supply bits in 16 systems (Figure~\ref{fig:bits}), and a survey for an inherited defect after the last fertile layer. All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
 
 \noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the fixed-layer form of the ordered test (Proposition~\ref{prop:jump}, Computational result~\ref{obs:layer}), the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
 
@@ -806,7 +806,7 @@ The top pairs of $L=3,6,\dots,15$ lie on the ray and hold only repetitions of th
 At $L=49$ and $119$ the supply wins only because $17\mid D$: the offset $b$ itself pays $4.1$ bits of the demand.
 \item \PR\ Where $b$ pays lies on a lattice: $17\mid D_L(t)$ iff $6^{t}\equiv2^{L}\pmod{17}$ (Proposition~\ref{prop:rot2}). Since $2^{10}\equiv6^{4}\pmod{17}$ and $10/4=2.5$ is close to $\log_26=2.585$, the lattice follows the top pairs with step $(\Delta L,\Delta t)=(10,4)$ from $L=49$ to $119$, drifts off, and returns at $L=168$, by which time the gap is $-4$ bits.
 \end{enumerate}
-So in this example the author's picture of two rotations that must meet is right in one precise sense: fertility after $L\approx20$ needs the lattice of the prime of $b$ to sit on a top pair, and even then only a count decides. The open pair is $(t,k)=(46,73)$ at $L=119$: the only later top pair where the count does not speak against a cycle (lower pairs of a layer can have a smaller lag, but there the minimum bound forces a small cycle element, which direct search excludes; see Section~10.10). Whether it holds one is the question ``is $L=49$ the last fertile layer of $3n+17$'' in its sharpest form.
+So in this example the author's picture of two rotations that must meet is right in one precise sense: fertility after $L\approx20$ needs the lattice of the prime of $b$ to sit on a top pair, and even then only a count decides. The open pair is $(t,k)=(46,73)$ at $L=119$: the only later top pair where the word count does not speak against a cycle; counted by rotation classes its lag is $+5.07$ bits, see Section~10.11 (lower pairs of a layer can have a smaller lag, but there the minimum bound forces a small cycle element, which direct search excludes; see Section~10.10). Whether it holds one is the question ``is $L=49$ the last fertile layer of $3n+17$'' in its sharpest form.
 
 \subsection{The pursuit: an equation for the numerator and the lag it cannot close (new)}
 The author's picture: the numerator is built from earlier layers and moves slowly, the denominator is fresh in every layer, and the two part when the numerator falls behind for good. Here is that picture as equations, worked on $3n+17$.
@@ -848,7 +848,7 @@ $$\rho_3=0.031,\ \rho_7=0.045,\ \rho_{15}=0.143,\ \rho_{31}=0.228,\ \rho_{511}=0
 \end{itemize}
 
 \paragraph{What this does not prove.}
-The lag counts words; it does not forbid one lucky word. The random count is $\sum 2^{-\Lambda}$ over the later top pairs. For $3n+17$ it is $10.1$ over $50\le L\le4000$ and still $1.02$ over $121\le L\le4000$, because the drift of $0.031$ bits per layer is so slow. So for $a=3$ the count alone cannot close the problem: turning ``behind in the count'' into ``no word at all'' is the divisibility lemma. For SPM the drift is $15$ to $18$ times faster, which is why the same count leaves far less room there.
+The lag counts words; it does not forbid one lucky word. The random count is $\sum 2^{-\Lambda}$ over the later top pairs. For $3n+17$ it is $10.1$ over $50\le L\le4000$ and still $1.02$ over $121\le L\le4000$, because the drift of $0.031$ bits per layer is so slow. (Counted by rotation classes, as Section~10.11 shows it should be, these become $0.32$ and $0.016$.) So for $a=3$ the count alone cannot close the problem: turning ``behind in the count'' into ``no word at all'' is the divisibility lemma. For SPM the drift is $15$ to $18$ times faster, which is why the same count leaves far less room there.
 \begin{figure}[ht]\centering
 \includegraphics[width=\textwidth]{figures/lag_3n17.pdf}
 \caption{The lag $\Lambda(L)=\log_2M-\log_2W$ of the numerator behind the denominator at the top pair of every layer of $3n+17$, exact. Grey: the smooth part. Orange diamonds: $17\mid D$. (a) $L\le300$. (b) $L\le4000$.}
@@ -908,6 +908,53 @@ $8191n+129$ & $14$ $(1,13)$ $0$; $28$ $(2,26)$ $+2.34$ & $14$ & $0.570$ & $0.565
 \item \emph{The lag is a measure of odds, not a test.} Cycles exist at pairs with a positive lag: $5n+1$ at $L=7$ ($+0.81$), $7n+5$ at $L=42$ ($+0.18$), $3n+17$ at $L=9$ ($+0.22$), $511n+165$ at $L=20$ ($+0.87$) and $8191n+129$ at $L=28$ ($+2.34$). Conversely $3n+1$ has a lag $\le0$ at $L=8,13,44$ and no cycle there: the best word leaves $2.32$, $3.70$ and $2.32$ bits.
 \item \emph{Below the top pair, for $a=3$.} The smallest lag over all pairs (dashed) grows much more slowly than the top-pair lag, because lower pairs have more words: $H(t/k)$ is largest at $t/k=\tfrac12$. For $3n+17$ there are $72$ lower pairs with $\Lambda\le1$ up to $L=300$. The counting argument is weak there, but the minimum bound $m<bt/(a\delta\ln2)$ \PR\ is strong. For these $72$ pairs it gives a smallest element below $50$, and the direct run from every odd start up to $20{,}001$ finds only the three known cycles. So none of them holds a new cycle. For SPM the dashed line stays close to the top-pair line.
 \end{enumerate}
+
+\subsection{Is there an inherited defect after the last fertile layer? (new)}
+The author's question: after the last fertile layer $L^*$, is there a defect, inherited from earlier layers and lying dormant in every later layer, that stops the numerator from absorbing the whole denominator? Or is it a ghost?
+
+\paragraph{What is measured.}
+For a word with numerator $C$ in the pair $(t,k)$, the \emph{leftover} is the exact denominator of $n=bC/D$:
+$$\lambda=\frac{D}{\gcd(D,\;bC)} .$$
+A cycle is exactly $\lambda=1$. For every pair with at most $3\cdot10^7$ words and $D<2^{62}$, every word was tried and the best one (smallest $\lambda$) kept, with its letters. Systems and layers: $3n+17$ ($L^*=49$; layers $10$--$58$), $3n+1$ ($6$--$58$), $7n+5$ ($L^*=42$; $8$--$58$) and $511n+165$ ($L^*=20$; $12$--$72$). That is $1{,}419$ pairs in all \CO.
+
+\paragraph{Two structural facts first \PR.}
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{Rotations share one leftover.} The $t$ rotations of a word are the $t$ elements of one rational cycle, so they have the same $\lambda$. A pair with $W$ words therefore offers only about $W/t$ independent chances, not $W$.
+\item \emph{Repetitions inherit the leftover exactly.} If a word is $w^m$ ($w$ repeated $m$ times), it describes the same rational cycle as $w$, so $\lambda(w^m)=\lambda(w)$. Checked on all $455$ repetition words met here, with no failure \CO.
+\end{enumerate}
+The second fact is a real inherited defect, but a harmless one. A repetition fails exactly when the shorter word failed in an earlier layer, and it never blocks a new word.
+
+\paragraph{The yardstick.}
+If the numerators were random, the best leftover among $W/t$ chances would follow an exact law. It can be computed prime by prime from the factorisation of $D$ (the primes are independent by the Chinese remainder theorem). For each pair the \emph{score} $u$ is the probability that random numerators would have done worse than the actual best word. Under ``no defect'' $u$ is spread evenly over $[0,1]$. A dormant defect would show as many scores near $0$.
+
+\begin{center}\small
+\begin{tabular}{@{}llrrrr@{}}\toprule
+system & side of $L^*$ & pairs & mean $u$ & share $u<0.05$ & share $u>0.95$\\\midrule
+$3n+17$ & before & 281 & 0.63 & 0.007 & 0.23\\
+$3n+17$ & after & 56 & 0.73 & 0.000 & 0.43\\
+$3n+1$ & after ($L^*=3$) & 340 & 0.65 & 0.006 & 0.27\\
+$7n+5$ & before & 130 & 0.66 & 0.008 & 0.26\\
+$7n+5$ & after & 109 & 0.66 & 0.009 & 0.34\\
+$511n+165$ & after & 108 & 0.71 & 0.000 & 0.41\\\bottomrule
+\end{tabular}
+\end{center}
+(pairs with at least $20$ rotation classes and no cycle; a random model would give mean $0.5$ and share $0.05$ below $0.05$.)
+
+\paragraph{What the survey shows \CO.}
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{No defect is born at $L^*$.} The scores are the same before and after the last fertile layer, and the best word is almost never unusually bad: under $1\%$ of pairs score below $0.05$, against $5\%$ for random numerators. If anything the best words do slightly better than random; the surplus near $u=1$ comes from repetitions, whose leftover belongs to a shorter, earlier word.
+\item \emph{After $L^*$ the nearest miss of a layer is usually an old one.} The best word of the whole layer is a repetition in $8$ of the $9$ layers $50$--$58$ of $3n+17$, in $12$ of $16$ for $7n+5$, in $37$ of $53$ for $3n+1$ and in $32$ of $48$ for $511n+165$. Examples for $3n+17$: $L=50$ has $\lambda=509$, $L=54$ has $\lambda=11\cdot23$ and $L=56$ has $\lambda=5^3$, each carried over unchanged from a shorter word.
+\item \emph{The primes left over show no preferred type.} About half of them already divided some $D$ of an earlier layer ($0.47$ before and $0.51$ after $L^*$ for $3n+17$; $0.49$ and $0.50$ for $7n+5$). About a third are below $100$, and almost none divide $b$. None of these shares changes at $L^*$.
+\end{enumerate}
+So, within the pairs that can be searched completely, the dormant defect is a ghost. The only inheritance is the proved one: repetitions carry an earlier failure forward. This survey cannot see pairs with more than $3\cdot10^7$ words, which after $L^*$ means the top pairs of $a=3$; there the earlier full enumerations of the top pairs $L=50$--$55$ (Section~10.8) gave the same picture.
+
+\paragraph{A correction to the counts of Sections 10.8--10.10.}
+Fact 1 means that the odds of a \emph{cycle} at a pair are $(W/t)/M$, not $W/M$: the lag should be read with $\log_2 t$ extra bits. The growth rate $\rho_a$ is unchanged, since $\log_2t$ grows only slowly. But the small numbers change:
+\begin{itemize}[leftmargin=1.5em]
+\item For $3n+17$ at $L=119$ the lag becomes $+5.07$ bits, not $-0.46$. So no top pair after $L=49$ is favoured by the count.
+\item At $L=49$ it becomes $+3.96$ bits: the known cycle had odds of about $1$ in $16$.
+\item The random count of cycles over the top pairs is $0.32$ for $50\le L\le4000$ and $0.016$ for $121\le L\le4000$, instead of $10.1$ and $1.02$.
+\end{itemize}
 
 \subsection{What changes and what does not}
 \begin{enumerate}[leftmargin=1.5em]
