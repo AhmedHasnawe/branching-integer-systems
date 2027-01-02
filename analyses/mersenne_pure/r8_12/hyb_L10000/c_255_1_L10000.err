@@ -1,0 +1,2 @@
+INFO a=255 b=1..255 (64 systems) sign=1 Lmax=10000 Zmax=2618.655318 Mmax=662520
+STATS nodes=520128 leaves=520128 walked=10515660 steps=11183221710 bigwalks=10515308 cycles=66 (at tree nodes 66) over=0 sec=1691.117

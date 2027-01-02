@@ -1,0 +1,278 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Super-Pure Mersenne (SPM) Systems $an+b$, $a=2^{r}-1$:\\
+How the Fertile Layers Thin Out as $r$ Grows ($r=2,\dots,12$)}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{January 2027}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Version 2 (1 January 2027).} Adds Theorem~\ref{thm:cap} and Corollary~\ref{cor:cap} (a length-free cap on the excess, suggested in an external review).\\
+\textbf{Version 3 (2 January 2027).} Adds Section~\ref{sec:external}: every result used from outside this study is marked structural or computational.
+
+\begin{abstract}
+We follow the fertile layers (layers that hold a cycle) of the pure Mersenne systems
+$T(n)=(an+b)/2^{v_2(an+b)}$, $a=2^{r}-1$, $b$ odd, $b\le255$, $\gcd(a,b)=1$, from $r=2$ (the Collatz family $3n+b$)
+to $r=12$ ($a=4095$). Writing the layer of a positive cycle as $L=t(r+1)+e$ with $e=k-rt$, we prove that
+$e$ lies in a window that shrinks with $r$, that every cycle with $t<1/\log_2(1+1/a)$ has $e\ge0$ and minimum
+at most $b$, and that a two-step cycle on the ray $e=0$ exists \emph{if and only if}
+$\beta_q=(2^{r+1}-1)/(2^{\gcd(r+1,q+1)}-1)$ divides $b$; hence no such cycle exists when $r+1$ is prime. A length-free cap shows that for $r\ge10$ no positive cycle has $e>0$.
+An exact big-integer search, checked against an independent algebraic enumeration and the hybrid engine,
+shows that for $r=8,\dots,12$ the only fertile layers are $r+1$ (the fixed point $n=b$) and, rarely, $2(r+1)$.
+The number of positive fertile layers falls from $85$ at $r=2$ to $1$ or $2$ from $r=8$ on, and the negative side
+is empty from $r=10$. Search bounds and the status (proved or computed) of every statement are given.
+\end{abstract}
+
+\section{Setting}
+\begin{definition}
+An \emph{SPM system} (super-pure Mersenne) is $T(n)=(an+b)/2^{v_2(an+b)}$ on odd $n$ with
+$$a=2^{r}-1\ (r\ge3),\qquad h=2,\qquad b \text{ odd},\qquad \gcd(a,b)=1 .$$
+These are pure No-MM systems: $a\equiv b\pmod 2$ and $a,b$ share no prime. We also show $r=2$ ($a=3$) for comparison.
+Negative cycles ($n<0$) are written with $m=-n>0$, i.e.\ as cycles of $m\mapsto(am-b)/2^{v}$.
+\end{definition}
+
+A cycle $n_0\to n_1\to\dots\to n_{t-1}\to n_0$ has $t$ odd steps (multiplications) and letters
+$q_i=v_2(an_i+b)$ with $k=q_0+\dots+q_{t-1}$ divisions. Its \emph{layer} and \emph{excess} are
+$$L=t+k,\qquad e=k-rt,\qquad\text{so}\qquad L=t\,(r+1)+e .$$
+The cycle equation read from $n_0$ is
+$$n_0\,D=b\,C,\qquad D=2^{k}-a^{t},\qquad C=\sum_{i=0}^{t-1}a^{\,t-1-i}\,2^{\,q_0+\dots+q_{i-1}} .$$
+\textbf{Relations between the variables (injection).} $C$ is odd (its term $i=0$ is $a^{t-1}$, odd, and the others are even);
+$\gcd(C,a)=1$ (modulo a prime $p\mid a$ only the term $i=t-1$ survives, $C\equiv 2^{q_0+\dots+q_{t-2}}\not\equiv0$);
+$\gcd(D,2a)=1$; the residual support
+$$\beta=\frac{|D|}{\gcd(|D|,C)}\quad\text{satisfies}\quad \beta\mid b,\qquad \gcd(\beta,2a)=1,$$
+since $n_0=bC/D$ is an integer and $\gcd(C/\gcd(D,C),\beta)=1$. Common factors of $a$ and $b$ are excluded by purity.
+A layer is \emph{fertile} if some pure $b\le255$ has a cycle there.
+
+\section{Proved results}
+\begin{theorem}[first fertile layer]\label{thm:first}
+For every SPM system the smallest positive fertile layer is $L=r+1$, held by the fixed point $n=b$ (word $(r)$, $t=1$, $e=0$).
+\end{theorem}
+\begin{proof}
+A positive cycle needs $D>0$, i.e.\ $2^{k}>a^{t}$. For $t=1$ this is $k\ge r$, so $L\ge r+1$. For $t\ge2$,
+$k>t\log_2a\ge t(r-1)$ (as $a\ge2^{r-1}$), so $L=t+k>tr\ge2r>r+1$. Finally $ab+b=2^{r}b$, so $T(b)=b$.
+\end{proof}
+
+\begin{theorem}[the band window]\label{thm:window}
+For every positive cycle,
+$$-t\lambda<e\le t\mu,\qquad \lambda=\log_2\!\Big(1+\frac1a\Big),\qquad \mu=\log_2\!\Big(1+\frac{b-1}{2^{r}}\Big).$$
+\end{theorem}
+\begin{proof}
+Multiplying $2^{q_i}n_{i+1}=an_i+b$ around the cycle gives
+$$2^{k}=\prod_{i=0}^{t-1}\Big(a+\frac{b}{n_i}\Big).$$
+Each factor lies in $(a,\,a+b]$ because $n_i\ge1$. Hence $t\log_2a<k\le t\log_2(a+b)$. Subtract $rt$ and use
+$a/2^{r}=1/(1+1/a)$ and $(a+b)/2^{r}=1+(b-1)/2^{r}$.
+\end{proof}
+
+\begin{corollary}[ray theorem]\label{cor:ray}
+If $t<1/\lambda$ then $e\ge0$ and the minimum of the cycle is at most $b$.
+If moreover $t(\lambda+\mu)<1$ then $e=0$ and $L=t(r+1)$ exactly.
+\end{corollary}
+\begin{proof}
+From Theorem~\ref{thm:window}, $e>-t\lambda>-1$, so $e\ge0$. Dividing the product by $a^{t}$,
+$$\prod_{i}\Big(1+\frac{b}{a\,n_i}\Big)=2^{e}\Big(1+\frac1a\Big)^{t}\ \ge\ \Big(1+\frac1a\Big)^{t},$$
+so some factor is at least $1+1/a$, i.e.\ some $n_i\le b$. The second claim: the window then holds one integer only.
+\end{proof}
+
+\begin{corollary}
+If $b\le 2^{r}$ then $\mu<1$, so a cycle with $t=1$ has $e=0$: the only one-step positive cycle is the fixed point $n=b$.
+For $r\ge8$ this holds for every $b\le255$.
+\end{corollary}
+
+\begin{theorem}[a length-free cap on the excess]\label{thm:cap}
+Put
+$$B(a,b)=\prod_{\substack{1\le n<b\\ n\ \text{odd}}}\frac{an+b}{(a+1)\,n}.$$
+Every positive cycle of the system $(a,b)$, of any length, satisfies $2^{e}\le B(a,b)$. In particular, if $B(a,b)<2$ then $e\le0$.
+\end{theorem}
+\begin{proof}
+Dividing $2^{k}=\prod_i(a+b/n_i)$ by $2^{rt}=(a+1)^{t}$ gives
+$$2^{e}=\prod_{i=0}^{t-1}f(n_i),\qquad f(n)=\frac{an+b}{(a+1)\,n}=1+\frac{b-n}{(a+1)\,n}.$$
+So $f(n)\le1$ for $n\ge b$ and $f(n)>1$ for $n<b$. The elements $n_i$ of a cycle are distinct odd positive integers, so dropping the
+factors with $n_i\ge b$ and adding the missing odd $n<b$ can only increase the product.
+\end{proof}
+
+\begin{corollary}[no positive excess for $r\ge10$]\label{cor:cap}
+Exactly (rational arithmetic),
+$$B(a,255)=12.1627\ldots,\ 3.7780\ldots,\ 1.99517\ldots,\ 1.4234\ldots,\ 1.1956\ldots\qquad(r=8,\dots,12),$$
+and each factor of $B(a,255)$ decreases as $a$ grows. Hence for $r\ge10$ and every $b\le255$ every positive cycle has $e\le0$,
+whatever its length. With Corollary~\ref{cor:ray}: for $r\ge10$, $b\le255$ and $t<1/\lambda$,
+$$k=rt,\qquad L=t\,(r+1).$$
+For $r=8$ the same holds ($e\le0$ for all cycles) when $b\le79$, and for $r=9$ when $b\le143$ (the largest pure $b$ with $B(a,b)<2$;
+for $r=2,\dots,7$ the thresholds are $b\le1,5,7,15,25,45$).
+\end{corollary}
+\begin{remark}
+This cap was suggested in an external review of the first version of this article (January 2027) and checked here: the values of
+$B(a,b)$ were recomputed exactly, and none of the $122$ cycles with $e>0$ in our lists (Section~4 and the census for $r\le7$) lies in a system with $B(a,b)<2$.
+\end{remark}
+
+\begin{theorem}[two-step ray births]\label{thm:two}
+Let $1\le q\le 2r-1$, $q\ne r$. The SPM system with parameter $b$ has a positive cycle with word $(q,\,2r-q)$ (so $t=2$, $e=0$, $L=2(r+1)$)
+if and only if
+$$\beta_q=\frac{2^{r+1}-1}{2^{\gcd(r+1,\,q+1)}-1}\ \ \text{divides}\ \ b .$$
+\end{theorem}
+\begin{proof}
+Here $D=2^{2r}-a^{2}=(2^{r}-a)(2^{r}+a)=2^{r+1}-1$ and $C=a+2^{q}$.
+Modulo $D$ we have $2^{r+1}\equiv1$, so $2C=2^{r+1}-2+2^{q+1}\equiv 2^{q+1}-1$; as $D$ is odd,
+$$\gcd(D,C)=\gcd\big(2^{r+1}-1,\,2^{q+1}-1\big)=2^{\gcd(r+1,q+1)}-1,$$
+and $\beta=D/\gcd(D,C)=\beta_q$. \emph{Necessity:} $n_0=bC/D$ is an integer iff $\beta_q\mid b$.
+\emph{Sufficiency:} put $n_0=bC/D$, a positive odd integer. Then
+$$an_0+b=\frac{b\,(aC+D)}{D}=\frac{b\,2^{q}\big(a+2^{2r-q}\big)}{D},$$
+and $a+2^{2r-q}$ is odd, so the first letter is exactly $q$ and $n_1=b(a+2^{2r-q})/D$. The same computation from $n_1$
+(with $q$ and $2r-q$ exchanged) gives the letter $2r-q$ and returns to $n_0$.
+\end{proof}
+
+\begin{corollary}\label{cor:prime}
+If $r+1$ is prime then $\gcd(r+1,q+1)=1$ for every $q\le 2r-1$ with $q\ne r$ (as $2\le q+1\le 2r<2(r+1)$), so $\beta_q=2^{r+1}-1$:
+no SPM system with $b<2^{r+1}-1$ has a two-step cycle. (Examples: $r=4,6,10,12$.)
+\end{corollary}
+
+\begin{proposition}[negative one-step cycles]\label{prop:neg}
+A negative cycle with $t=1$ and letter $k$ exists iff $k<r$ and $(2^{r}-1-2^{k})\mid b$; its element is $m=b/(2^{r}-1-2^{k})$.
+For $b\le255$ none exists once $r\ge10$, since the smallest divisor is $2^{r-1}-1>255$.
+\end{proposition}
+\begin{proof}
+$am-b=2^{k}m$ gives $m(a-2^{k})=b$.
+\end{proof}
+
+\section{Methods and search bounds}
+\paragraph{Minimum tracer (exact, big integers).} By Corollary~\ref{cor:ray} every positive cycle with
+$t\le T=\lceil1/\lambda\rceil-1$ has minimum $m\le b$. For every odd $m\le b$ we iterate $T$ with Python integers for at most $T$
+odd steps, stopping when the orbit falls below $m$; a return to $m$ is a cycle with minimum $m$. This finds \emph{all} positive
+cycles with $t\le T$:
+$$T=177,\ 354,\ 709,\ 1419,\ 2838\qquad(r=8,\dots,12).$$
+A cycle with $L\le T\,(r+1-\lambda)$ has $t\le T$, so the search is complete up to about
+$L=1600,\,3500,\,7800,\,17000,\,36900$. On the negative side the same product argument gives
+$m_{\min}\le b\big/\big(a\,(1-2^{-1/t}(1+1/a))\big)$, and we walked every odd $m$ up to this bound for $t\le166,333,666,1334,2668$.
+
+\paragraph{Hybrid engine \texttt{hyb.c}.} The word-tree/minimum-bound engine of the library (10{,}240-bit walks) was run
+for $r=8,\dots,12$ to $L=5000$ and for $r=8,9,10$ to $L=10000$, both signs. Its exclusion bounds use \texttt{long double},
+so its contribution is \emph{computed}, not proved. Four walks overflowed ($a=255$, negative side, $b=227,229,233,241$);
+re-walked with big integers, none closes before $L=10000$. Runs for $r=11$ to $L=20000$ and $r=12$ to $L=40000$ overflowed
+the buffer in every long walk and were discarded.
+
+\paragraph{Algebraic check.} Every primitive word with $t\le4$ and $e$ in the window of Theorem~\ref{thm:window} was enumerated;
+$\beta$ computed; each pure $b$ that is an odd multiple of $\beta$ tested from $n_0=bC/D$. The resulting cycle list equals
+the tracer's for every $r=5,\dots,12$. For $r=5,6,7$ the tracer also reproduces the earlier census exactly.
+
+\begin{observation}[coverage]
+Combining the three: the positive and negative cycle lists below are complete for $b\le255$ up to
+$$L\le10000\ (r=8,9,10),\qquad L\lesssim17000\ (r=11),\qquad L\lesssim36900\ (r=12).$$
+The region $e<0$ (possible only for $t>1/\lambda$) was searched for $r=8,9,10$ up to $L=10000$ and found empty;
+for $r=11,12$ it lies beyond the covered layers. By Corollary~\ref{cor:cap}, for $r\ge10$ no cycle beyond the covered layers can have $e>0$:
+only $e=0$ or $e<0$ remain possible there.
+\end{observation}
+
+\section{Results}
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+$r$ & $a$ & pure $b$ & fertile layers & positive fertile layers\\
+\midrule
+2 & 3 & 85 & 85 & $3,\dots,251$ (most with $e\ne0$)\\
+3 & 7 & 110 & 21 & $4$–$10$, $12$–$14$, $16$, $21$, $23$–$25$, $32,37,38,42,46,50$\\
+4 & 15 & 68 & 11 & $5$–$10$, $12,15,18,20,25$\\
+5 & 31 & 124 & 7 & $6,7,8,9,12,14,18$\\
+6 & 63 & 73 & 5 & $7,8,9,14,16$\\
+7 & 127 & 127 & 3 & $8,9,16$\\
+8 & 255 & 64 & 2 & $9,18$\\
+9 & 511 & 108 & 2 & $10,20$\\
+10 & 1023 & 74 & 1 & $11$\\
+11 & 2047 & 121 & 2 & $12,24$\\
+12 & 4095 & 54 & 1 & $13$\\
+\bottomrule
+\end{tabular}
+\caption{Positive fertile layers (union over pure $b\le255$). $r=2$: census $L\le300$; $r=3..7$: $L\le1000$; $r=8..12$: see coverage above.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/spm_fertile_layers_vs_r.png}
+\caption{(a) Every positive fertile layer $L$ against $r$, by type of birth: fixed point $n=b$ ($t=1$, $e=0$),
+ray birth ($t\ge2$, $e=0$), off-ray birth ($e\ne0$). Dashed: the ray layers $L=t(r+1)$, $t=1,2,3$.
+(b) Number of fertile layers per $r$. Off-ray births vanish from $r=8$.}
+\end{figure}
+
+\begin{observation}
+The share of positive cycles on the ray $e=0$ rises from $27\%$ at $r=2$ to $99\%$ at $r=7$ and is $100\%$ for $r=8,\dots,12$.
+No cycle with $t\ge3$ occurs for $r\ge8$.
+\end{observation}
+
+\paragraph{Births at $2(r+1)$.} By Theorem~\ref{thm:two} they are governed by the factorisation of $2^{r+1}-1$:
+\begin{center}
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$r$ & $2^{r+1}-1$ & smallest $\beta_q$ & pure $b\le255$ with a birth at $2(r+1)$\\
+\midrule
+8 & $511=7\cdot73$ & $73$ ($q=2,5$) & $73$\\
+9 & $1023=3\cdot11\cdot31$ & $33$ ($q=4$) & $33,\ 99,\ 165$\\
+10 & $2047=23\cdot89$ & $2047$ & none ($r+1=11$ prime)\\
+11 & $4095=3^{2}\cdot5\cdot7\cdot13$ & $65$ ($q=5$) & $65,\ 195$\\
+12 & $8191$ (prime) & $8191$ & none ($r+1=13$ prime)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{No births at $3(r+1)$.} The smallest residual support over all ray words with $t=3$ is
+$$5293,\quad 784897,\quad 23629,\quad 292483,\quad 50319361\qquad(r=8,\dots,12),$$
+all above $255$; with $t=4$ it is at least $104653$. Since $\beta\mid b$ is necessary, no pure $b\le255$ has a birth there
+(exact: all words enumerated).
+
+\paragraph{Worked example: $255n+73$ ($r=8$).} Three cycles, all on the ray:
+$$73\to73\quad(L=9),$$
+$$37\xrightarrow{\;q=2\;}2377\xrightarrow{\;q=14\;}37,\qquad 255\cdot37+73=2^{2}\cdot2377,\quad 255\cdot2377+73=2^{14}\cdot37,$$
+$$41\xrightarrow{\;q=5\;}329\xrightarrow{\;q=11\;}41,\qquad 255\cdot41+73=2^{5}\cdot329,\quad 255\cdot329+73=2^{11}\cdot41 .$$
+Here $D=2^{16}-255^{2}=511$ and $\beta_2=\beta_5=511/7=73=b$: both two-step cycles are native.
+
+\paragraph{Same $b$ across $r$.} $b=1$: only $L=r+1$ for every $r$. $b=73$: $\{9,18\}$ at $r=8$, only $r+1$ at $r=10,11,12$.
+$b=33$: $\{10,20\}$ at $r=9$. $b=65$: $\{12,24\}$ at $r=11$.
+
+\paragraph{Negative side.} $r=8$: seven cycles, $m=1$, $b=2^{8}-1-2^{k}$ ($k=1,\dots,7$), layers $2,\dots,8$.
+$r=9$: one cycle ($b=255$, $L=9$). $r=10,11,12$: none found, and none with $t=1$ can exist (Proposition~\ref{prop:neg}).
+
+\section{Results from outside this study, and their nature}\label{sec:external}
+Rule of the library: a bound or result not derived here is marked \emph{structural} (proved from equations) or \emph{computational} (verified by search or machine).
+\begin{itemize}[leftmargin=1.5em]
+\item $\gcd(2^{m}-1,2^{n}-1)=2^{\gcd(m,n)}-1$ (used in Theorem~\ref{thm:two}): \textbf{structural}, classical.
+\item The length-free cap (Theorem~\ref{thm:cap}) was \emph{suggested} by an external review, but it is proved here: \textbf{structural}. The values of $B(a,b)$ in Corollary~\ref{cor:cap} are our own exact rational computation.
+\item No search bound from the Collatz literature (for example the verification of $3n+1$ up to about $2^{71}$) is used anywhere in this article.
+\end{itemize}
+Every other statement is either proved here (Section~2) or computed by our own code, with its search bound stated (Sections~3 and~4).
+
+\section{Conclusion}
+The Collatz family $r=2$ is the richest and least ordered of the Mersenne families. As $r$ grows the window of
+Theorem~\ref{thm:window} closes, births are pulled onto the ray layers $L=t(r+1)$, and for $r\ge8$ (with $b\le255$)
+only the fixed point layer $r+1$ and the exactly characterised layer $2(r+1)$ remain.
+
+\begin{problem}
+For $r=11,12$, search the region $e<0$ (layers beyond $17000$ and $36900$); this needs a hybrid engine with a larger buffer.
+\end{problem}
+\begin{problem}
+Give a closed rule, like Theorem~\ref{thm:two}, for the ray words with $t=3$, and find the first $b$ with a birth at $3(r+1)$ for each $r$.
+\end{problem}
+
+\paragraph{Data and code.} \texttt{analyses/mersenne\_pure/r8\_12/} (\texttt{min\_trace\_search.py}, \texttt{cycles\_r2\_12.json},
+hybrid outputs, \texttt{plot\_fertile\_layers.py}) and \texttt{analyses/mersenne\_pure/fertile\_layers\_vs\_r.md}.
+
+\end{document}

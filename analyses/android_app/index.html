@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مستكشف الدورات</title>
+<meta name="claude:search" content="Arabic phone-friendly calculator that searches for integer cycles of generalized Collatz systems an+b. It has three programs: a minimum-based search, a necklace word explorer, and a hybrid residue-tree search; the last two can also scan a range of b. The person enters a, b and a depth L, watches progress, stops at any time, and sees each cycle drawn as a ring of beads on a lapis blue band.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1230);--ink:light-dark(#121a3d,#eef0fb);--soft:light-dark(#edf0fc,#1a2350);--line:light-dark(#c6cdea,#36417c);--mute:light-dark(#4d567d,#b1b9de);--lapis:light-dark(#2145b8,#1b3696);--link:light-dark(#2145b8,#a9bcff);--red:light-dark(#c93a22,#ff8a70);--btn:#c93a22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Alexandria,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.band,main{padding:20px max(5vw,16px)}
+.in{max-width:1080px;margin:auto}
+.band{background:var(--lapis);color:#fff}
+.hero{display:grid;gap:8px 32px;align-items:center}
+h1{font-size:32px;line-height:1.15;margin:0 0 6px;font-weight:700}
+h2{font-size:20px;margin:28px 0 10px}
+p{margin:0 0 8px;max-width:65ch}
+#ring{width:100%;height:min(82vw,380px);display:block}
+#cap{text-align:center;min-height:1.6em;font-size:14px}
+form{display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:0;margin:0;padding:0}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg label{position:relative;display:grid;place-items:center;text-align:center;min-height:46px;padding:6px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:15px;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--lapis);border-color:var(--lapis);color:#fff}
+.seg label:has(:focus-visible),button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nums label{font-size:14px;color:var(--mute)}
+.nums input{display:block;width:100%;height:48px;font:600 18px/1 Alexandria,system-ui,sans-serif;direction:ltr;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px Alexandria,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);cursor:pointer}
+#go{background:var(--btn);border-color:var(--btn);color:#fff;font-size:18px;min-height:52px}
+.note{font-size:14px;color:var(--mute)}
+.bad{color:var(--red);font-weight:600}
+[hidden]{display:none!important}
+.bar{height:10px;background:var(--soft);border-radius:5px;overflow:hidden;margin:16px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+bdi,.ltr{direction:ltr;unicode-bidi:isolate}
+details.c{border-top:1px solid var(--line)}
+details.c summary{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:10px;align-items:center;min-height:58px;padding:8px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.min{font-size:21px;font-weight:700;overflow-wrap:anywhere}
+.dim{font-size:14px;color:var(--mute)}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--soft);white-space:nowrap}
+.tag.n{background:var(--btn);color:#fff}
+dl{margin:0 0 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere;text-align:right;max-height:12em;overflow-y:auto}
+.bs{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:6px}
+.bs button{display:grid;text-align:start;padding:8px 12px;gap:0}
+.bs button[aria-pressed=true]{border:2px solid var(--red)}
+.bs small{font-weight:400;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#help summary{min-height:44px;font-weight:600;cursor:pointer;color:var(--link);padding-top:10px}
+@media(min-width:680px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}h1{font-size:44px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in hero">
+<div><h1>مستكشف الدورات</h1>
+<p>دورات النظام <bdi id="sysname">3n+5</bdi>. كل دورة عقد مغلق، وكل حبة فيه حرف من الكلمة، وحجمها عدد القسمات على 2.</p>
+<p id="sum"></p></div>
+<div><svg id="ring" role="img" aria-label="رسم الدورات كعقود متحدة المركز"></svg><div id="cap"></div></div>
+</div></header>
+<main><div class="in">
+<form id="f">
+<div class="seg" role="radiogroup" aria-label="البرنامج">
+<label><input type="radio" name="prog" id="p-min" value="min" checked>البحث بالحد الأدنى</label>
+<label><input type="radio" name="prog" id="p-neck" value="neck">مستكشف العقود</label>
+<label><input type="radio" name="prog" id="p-hyb" value="hyb">الهجين</label></div>
+<p class="note" id="about"></p>
+<div class="seg" id="modes" role="radiogroup" aria-label="النمط">
+<label><input type="radio" name="mode" id="m-one" value="one" checked>نظام واحد</label>
+<label><input type="radio" name="mode" id="m-cens" value="cens">مسح مدى من b</label></div>
+<div class="nums">
+<label>a<input id="a" inputmode="numeric" autocomplete="off" value="3"></label>
+<label><span id="lb">b</span><input id="b" inputmode="numeric" autocomplete="off" value="5"></label>
+<label id="b2w">b إلى<input id="b2" inputmode="numeric" autocomplete="off" value="99"></label>
+<label>أقصى L<input id="L" inputmode="numeric" autocomplete="off" value="44"></label></div>
+<div class="chips" id="chips" aria-label="أنظمة جاهزة"></div>
+<div class="seg three" role="radiogroup" aria-label="الإشارة">
+<label><input type="radio" name="sg" id="s-0" value="0" checked>الموجبة والسالبة</label>
+<label><input type="radio" name="sg" id="s-1" value="1">الموجبة</label>
+<label><input type="radio" name="sg" id="s-2" value="-1">السالبة</label></div>
+<p class="note" id="est" aria-live="polite"></p>
+<button id="go" type="submit">ابدأ البحث</button>
+</form>
+<div class="bar"><i id="pb"></i></div>
+<p id="st" aria-live="polite"></p>
+<section id="bsec" hidden><h2>الأنظمة في المدى</h2><p class="note">اضغط نظامًا لرؤية دوراته. الترتيب حسب عدد الدورات الأصلية.</p><div class="bs" id="bs"></div><p><button id="more" type="button" hidden>اعرض المزيد</button></p></section>
+<section><div class="row"><h2 id="lt">الدورات</h2><button id="copy" type="button">انسخ الجدول CSV</button></div><div id="list"></div></section>
+<details id="help"><summary>معاني الرموز وحدود البرامج الثلاثة</summary>
+<p>t عدد خطوات الضرب، وk عدد القسمات على 2، وL = t + k، وD = 2<sup>k</sup> − a<sup>t</sup>. كلمة الدورة تُقرأ من أصغر عناصرها بالقيمة المطلقة، والعنصر الأصغر يساوي b·C/D.</p>
+<p>الدعم β = |D| / gcd(|D|, C). الدورة أصلية إذا كان β = b، وموروثة إذا كان β قاسمًا أصغر من b، وعندها هي دورة النظام an+β مضروبة في b/β.</p>
+<p>مركبة: يمكن تقطيع أحد تدويرات الكلمة إلى كتلتين أو أكثر، دعم كل منها أصغر من دعم الكلمة. ذرية: لا يمكن ذلك. لا يُحسب هذا التصنيف إذا زاد t على 60.</p>
+<p>النتيجة كاملة ضمن أقصى L المكتوب فقط، ولا تقول شيئًا عما بعده. إذا أوقفت البحث يذكر السطر أعلاه المدى المكتمل.</p>
+<p>الهجين: يضع z = x/b، فتصير حروف كل الأنظمة an+b هي حروف الجذر an+1، وتخدم شجرة واحدة كل قيم b. إذا أوقفته قبل نهايته فلا يذكر مدى مكتملًا.</p>
+<p>الدورات السالبة في an+b هي نفسها الدورات الموجبة في an−b بعد عكس الإشارة.</p>
+<p>أبقِ الشاشة مضاءة والصفحة مفتوحة أثناء الحساب، فالهاتف قد يوقف الصفحات التي في الخلفية.</p></details>
+</div></main>
+<script>
+// Runs inside each Web Worker. Plain numbers while every value stays below 2^53, BigInt beyond that: always exact.
+function CORE(){
+  const SAFE=2**53, abs=x=>x<0n?-x:x, gcd=(x,y)=>{while(y){const r=x%y;x=y;y=r}return x};
+  // D and C of a word (BigInt)
+  function DC(q,a){let C=0n,d=0n,A=1n;for(const x of q){C=C*a+(1n<<d);d+=BigInt(x);A*=a}return[(1n<<d)-A,C]}
+  // Composite: some rotation splits into >=2 contiguous blocks, each with smaller support
+  function composite(q,a,B){
+    const t=q.length,small=q.map(()=>[]);
+    for(let i=0;i<t;i++){let C=0n,d=0n,A=1n;
+      for(let n=1;n<t;n++){const x=q[(i+n-1)%t];C=C*a+(1n<<d);d+=BigInt(x);A*=a;const D=abs((1n<<d)-A);small[i][n]=D/gcd(D,C)<B}}
+    for(let s=0;s<t;s++){const ok=[true];
+      for(let j=1;j<=t;j++){ok[j]=false;for(let i=j===t?1:0;i<j;i++)if(ok[i]&&small[(s+i)%t][j-i]){ok[j]=true;break}}
+      if(ok[t])return true}
+    return false}
+  // Full record of a word; els are its elements in the system an+beta
+  function record(q,a){
+    a=BigInt(a);let[D,C]=DC(q,a);const beta=abs(D)/gcd(abs(D),C);
+    let x=beta*C/D,els=[];
+    for(const v of q){els.push(x);const w=a*x+beta;if(w&((1n<<BigInt(v))-1n))throw Error('orbit');x=w>>BigInt(v)}
+    if(x!==els[0])throw Error('orbit does not close');
+    let i=0;els.forEach((e,j)=>{if(abs(e)<abs(els[i]))i=j});
+    const w=q.slice(i).concat(q.slice(0,i)),t=q.length;C=DC(w,a)[1];
+    return{q:w,sg:D>0n?1:-1,t,k:q.reduce((s,x)=>s+x,0),D,C,beta,els:els.slice(i).concat(els.slice(0,i)),comp:t>60?null:t>1&&composite(w,a,beta)}}
+
+  // Program 1 (cyc.c): walk from each odd x, stop below x or past L
+  function minSearch({a,b,sg,L,x0,x1},hit){
+    const skip=b%a!==0,lim=(SAFE-b)/a,A=BigInt(a),B=BigInt(b*sg);
+    for(let x=x0;x<=x1;x+=2){
+      if(skip&&x%a===0)continue;
+      let v=x,n=0,big=false;const q=[];
+      for(;;){
+        if(v>lim){big=true;break}
+        let w=v*a+sg*b,z=0;if(w<=0)break;
+        while((w|0)===0){w/=4294967296;z+=32}
+        const l=w|0,c=31-Math.clz32(l&-l);w/=2**c;z+=c;
+        q.push(z);n+=1+z;if(n>L||w<x)break;
+        v=w;if(v===x){hit(q);break}
+      }
+      if(big){let V=BigInt(v);const X=BigInt(x);
+        for(;;){let w=V*A+B,z=0,l;
+          while(!(l=Number(BigInt.asIntN(32,w)))){w>>=32n;z+=32}
+          const c=31-Math.clz32(l&-l);w>>=BigInt(c);z+=c;
+          q.push(z);n+=1+z;if(n>L||w<X)break;
+          V=w;if(V===X){hit(q);break}}}
+    }}
+
+  // Program 2 (neck.c): Lyndon words of t letters with sum k; C carried modulo M
+  function necklaces({a,b,t,k,bmax},hit,prog){
+    const A=BigInt(a),D=(1n<<BigInt(k))-A**BigInt(t),aD=abs(D);if(!aD)return 0;
+    let M=aD,mods;
+    if(bmax){mods=[];for(let s=1;s<=bmax;s+=2)if(aD%BigInt(s)===0n)mods.push(aD/BigInt(s))}
+    else{M=aD/gcd(aD,BigInt(b));mods=[M]}
+    const small=M*(A+1n)<BigInt(SAFE),Q=new Array(t),cv=small?Number:x=>x;
+    const P=[];for(let d=0;d<=k;d++)P.push(cv((1n<<BigInt(d))%M));
+    const m=mods.map(cv),nm=m.length,N=cv(M);let lyn=0;
+    const count=()=>{if(!(++lyn&1048575))prog(1048576)};
+    function genN(pos,p,sum,C){
+      const r=t-pos,lo=pos?Q[pos-p]:1;let x=C*a+P[sum];x-=Math.floor(x/N)*N;if(x<0)x+=N;else if(x>=N)x-=N;
+      if(r===1){const j=k-sum;if(j<lo||(pos&&j===lo&&p!==t))return;
+        Q[pos]=j;count();
+        for(let i=0;i<nm;i++)if(x%m[i]===0){hit(Q.slice());break}
+        return}
+      const max=pos?k-sum-(r-1)*Q[0]:Math.floor(k/r);
+      for(let j=lo;j<=max;j++){Q[pos]=j;genN(pos+1,j===lo&&pos?p:pos+1,sum+j,x)}}
+    function genB(pos,p,sum,C){
+      const r=t-pos,lo=pos?Q[pos-p]:1,x=(C*A+P[sum])%N;
+      if(r===1){const j=k-sum;if(j<lo||(pos&&j===lo&&p!==t))return;
+        Q[pos]=j;count();
+        for(let i=0;i<nm;i++)if(x%m[i]===0n){hit(Q.slice());break}
+        return}
+      const max=pos?k-sum-(r-1)*Q[0]:Math.floor(k/r);
+      for(let j=lo;j<=max;j++){Q[pos]=j;genB(pos+1,j===lo&&pos?p:pos+1,sum+j,x)}}
+    small?genN(0,1,0,0):genB(0,1,0,0n);
+    return lyn}
+  const gcdN=(x,y)=>{while(y)[x,y]=[y,x%y];return x};
+  // Program 3 (hyb.c): word tree read from the minimum. A prefix fixes the start mod 2^(d+1); prefixes that must
+  // drop below the start or break the minimum bound are cut; when a class holds at most one start per b it is walked.
+  function hybrid({a,bs,sg,L,q1},hit){
+    const la=Math.log2(a),A=BigInt(a),S=BigInt(sg),MG=1e-6,bmax=Math.max(...bs),path=[];
+    const cop=bs.map(b=>gcdN(a,b)===1);
+    const ZT=new Float64Array(L+2),SZ=new Float64Array(L+3);
+    for(let t=1;t<L;t++){let k=sg>0?Math.floor(t*la)+1:Math.floor(t*la);if(sg<0&&t+k>L)k=L-t;if(k<t||t+k>L)continue;
+      ZT[t]=1/Math.abs(a*Math.expm1((k-t*la)/t*Math.LN2))}
+    for(let t=L;t>=1;t--)SZ[t]=Math.max(ZT[t],SZ[t+1]);
+    const ord=[];for(let t=1;t<L;t++)if(ZT[t]>0)ord.push(t);ord.sort((x,y)=>ZT[y]-ZT[x]);
+    const TZ=ord.map(t=>ZT[t]),TT=[];ord.forEach((t,j)=>TT.push(j?Math.max(TT[j-1],t):t));
+    const tmax=z=>{let lo=0,hi=TZ.length-1,ans=-1;while(lo<=hi){const m=(lo+hi)>>1;if(TZ[m]*(1+MG)>=z){ans=m;lo=m+1}else hi=m-1}return ans<0?0:TT[ans]};
+    const inv=(y,M)=>{let x=y;for(let j=0;j<7;j++)x=(x*(2n-y*x))%M;return(x%M+M)%M};
+    function walk(x,b,i0){
+      const Tm=tmax(x/b);if(!Tm)return;
+      const lim=(SAFE-b)/a,q=path.slice(0,0);let v=x,n=0,nt=0,big=false;
+      for(;;){
+        if(v>lim){big=true;break}
+        let w=v*a+sg*b,z=0;if(w<=0)return;
+        while((w|0)===0){w/=4294967296;z+=32}
+        const l=w|0,c=31-Math.clz32(l&-l);w/=2**c;z+=c;
+        q.push(z);n+=1+z;nt++;if(n>L)return;
+        if(w===x){if(nt>i0)hit(q);return}
+        if(w<x||nt>=Tm)return;v=w}
+      let V=BigInt(v);const X=BigInt(x),B=BigInt(b*sg);
+      for(;;){let w=V*A+B,z=0,l;if(w<=0n)return;
+        while(!(l=Number(BigInt.asIntN(32,w)))){w>>=32n;z+=32}
+        const c=31-Math.clz32(l&-l);w>>=BigInt(c);z+=c;
+        q.push(z);n+=1+z;nt++;if(n>L)return;
+        if(w===X){if(nt>i0)hit(q);return}
+        if(w<X||nt>=Tm)return;V=w}}
+    function leaf(r,e,zlo,zhi,i0){
+      const P=2**e,R=Number(r%(1n<<BigInt(e))),rh=Math.floor(R/67108864),rl=R%67108864,P2=2**Math.max(0,e-26);
+      for(let j=0;j<bs.length;j++){const b=bs[j];
+        let x=e>26?((rh*b)%P2)*67108864+rl*b:R*b;x%=P;
+        if(x===0||x>b*zhi*(1+1e-12)+1e-6||x<b*zlo*(1-1e-12)-1e-6)continue;
+        if(cop[j]&&x%a===0)continue;
+        walk(x,b,i0)}}
+    function closeHere(C,D,t,k){if(t+k>L)return;const beta=D/gcd(D,C);
+      for(const b of bs)if(BigInt(b)%beta===0n){hit(path.slice(0,t));return}}
+    function node(r,e,i,d,ai,ci,zlo,zhi,hC,hD){
+      zhi=Math.min(zhi,SZ[i+1]*(1+MG));if(i+1>=L||zhi<zlo)return;
+      const cap=bmax*zhi;if(2**e>cap){leaf(r,e,zlo,zhi,i);return}
+      const i1=i+1,ai1=ai*A,ci1=ci*A+(1n<<BigInt(d)),n0=(ai1*r+S*ci1)>>BigInt(e);
+      let q0=1;while(2**(e+q0-1)<=cap)q0++;
+      const M=1n<<BigInt(q0),t0=((-n0*inv(ai1%M,M))%M+M)%M;
+      for(let q=1;q<q0;q++){if(i===0&&q!==q1)continue;
+        const d1=d+q;if(i1+d1>L)break;
+        const u=(t0+(1n<<BigInt(q-1)))&((1n<<BigInt(q))-1n),r1=r+(u<<BigInt(e)),P=1n<<BigInt(d1);
+        let lo=zlo,hi=zhi,C=hC,D=hD,closes=false;
+        if(sg>0){if(P>ai1){const Dn=P-ai1;if(D===0n||ci1*D<C*Dn){C=ci1;D=Dn;closes=true}hi=Math.min(hi,Number(ci1)/Number(Dn)*(1+1e-12))}}
+        else{if(ai1<=P)continue;const Dn=ai1-P;if(D===0n||ci1*D>C*Dn){C=ci1;D=Dn;closes=true}lo=Math.max(lo,Number(ci1)/Number(Dn)*(1-1e-12))}
+        if(hi<lo)continue;
+        path[i]=q;if(closes)closeHere(C,D,i1,d1);
+        node(r1,e+q,i1,d1,ai1,ci1,lo,hi,C,D)}
+      if(i===0&&q1!==0)return;
+      leaf(r+((t0&((1n<<BigInt(q0-1))-1n))<<BigInt(e)),e+q0-1,zlo,zhi,i)}
+    node(1n,1,0,0,1n,0n,0,SZ[1]*(1+MG),0n,0n)}
+  return{minSearch,necklaces,hybrid,record};
+}
+const WORKER=`const K=(${CORE})();onmessage=({data:T})=>{try{
+ const hit=q=>postMessage({hit:K.record(q,T.a)});let n=T.w;
+ if(T.kind==='min')K.minSearch(T,hit);else if(T.kind==='hyb')K.hybrid(T,hit);else n=K.necklaces(T,hit,p=>postMessage({prog:p}));
+ postMessage({done:1,n})}catch(e){postMessage({err:String(e)})}}`;
+
+// ---- planning (main thread) ----
+const gcdN=(x,y)=>{while(y)[x,y]=[y,x%y];return x};
+// largest possible minimum of a cycle with t+k<=L
+function bound(a,b,sg,L){let M=0;const la=Math.log2(a);
+  for(let t=1;t<L;t++){const k=sg>0?Math.floor(t*la)+1:Math.min(Math.floor(t*la),L-t);
+    if(t+k>L||k<t)continue;const e=a*Math.expm1((k/t-la)*Math.LN2),m=b/Math.abs(e);if(m>M)M=m}
+  return Math.floor(M*(1+1e-9))+1}
+// number of necklaces (primitive) with t letters and sum k
+function neckCount(t,k){const g=gcdN(t,k);let s=0;
+  const C=(n,r)=>{let c=1;for(let i=1;i<=r;i++)c=c*(n-r+i)/i;return Math.round(c)};
+  const mu=n=>{let m=1;for(let p=2;p*p<=n;p++)if(n%p===0){n/=p;if(n%p===0)return 0;m=-m}return n>1?-m:m};
+  for(let d=1;d<=g;d++)if(g%d===0)s+=mu(d)*C(k/d-1,t/d-1);
+  return Math.round(s/t)}
+function plan(p){
+  const tasks=[],sgs=p.sg?[p.sg]:[1,-1],base={a:p.a,b:p.b};
+  if(p.prog==='hyb'){const bs=[];for(let b=p.b;b<=(p.mode==='cens'?p.b2:p.b);b+=2)bs.push(b);const bm=bs[bs.length-1];
+    const Ms=sgs.map(sg=>bound(p.a,bm,sg,p.L));
+    for(const [j,sg] of sgs.entries()){let q0=1;while(2**q0<=Ms[j])q0++;for(let q1=0;q1<q0;q1++)tasks.push({...base,kind:'hyb',bs,sg,L:p.L,q1,w:1})}
+    return{total:tasks.length,Ms,sgs,cost:Ms.reduce((s,m)=>s+m,0)*(p.a>4?p.L/50:1/20),n:tasks.length,task:i=>tasks[i]}}
+  if(p.prog==='min'){const Ms=sgs.map(sg=>bound(p.a,p.b,sg,p.L)),top=Math.max(...Ms);let total=Ms.reduce((s,m)=>s+Math.ceil(m/2),0);
+    const step=2*Math.max(5000,Math.min(200000,Math.ceil(total/400)));
+    return{total,Ms,sgs,n:Math.ceil(top/step)*sgs.length,task(i){const sg=sgs[i%sgs.length],M=Ms[i%sgs.length],x0=1+step*Math.floor(i/sgs.length),x1=Math.min(M,x0+step-1);
+      return{...base,kind:'min',sg,L:p.L,x0,x1,w:x1<x0?0:Math.ceil((x1-x0+1)/2),mark:x0+step-1}}}}
+  let total=0;const la=Math.log2(p.a);
+  for(let L=2;L<=p.L;L++){const layer=[];for(let t=1;t<=L/2;t++){const k=L-t,s=k>t*la?1:-1;if(p.sg&&s!==p.sg)continue;
+      const w=neckCount(t,k);total+=w;layer.push({...base,kind:'neck',t,k,w,mark:L,bmax:p.mode==='cens'?p.b2:0})}
+    layer.sort((x,y)=>y.w-x.w);tasks.push(...layer)}
+  return{total,n:tasks.length,task:i=>tasks[i]}}
+
+{
+const $=i=>document.getElementById(i),val=n=>document.querySelector(`[name=${n}]:checked`).value;
+const nf=x=>`<bdi>${String(x).replace(/\B(?=(\d{3})+$)/g,',')}</bdi>`;
+const IDS=['a','b','b2','L'],RAD={prog:{min:'p-min',neck:'p-neck',hyb:'p-hyb'},mode:{one:'m-one',cens:'m-cens'},sg:{0:'s-0',1:'s-1','-1':'s-2'}};
+const PRE=[[3,1],[3,5],[3,23],[5,1],[5,27],[13,1]];
+let run=null,cur=null,recs=[],selB=5,sel=null,shown=60;const open=new Set();
+
+const read=()=>({prog:val('prog'),mode:val('prog')!=='min'?val('mode'):'one',sg:+val('sg'),...Object.fromEntries(IDS.map(i=>[i,Number($(i).value.trim()||NaN)]))});
+const state=()=>({...Object.fromEntries(IDS.map(i=>[i,$(i).value])),prog:val('prog'),mode:val('mode'),sg:val('sg')});
+function restore(s){if(!s)return;for(const i of IDS)if(s[i]!=null)$(i).value=s[i];for(const n in RAD)if(RAD[n][s[n]])$(RAD[n][s[n]]).checked=true}
+const save=()=>{try{localStorage.setItem('cycles-form',JSON.stringify(state()))}catch{}};
+
+function check(p){
+  const odd=x=>Number.isInteger(x)&&x%2===1;
+  if(!odd(p.a)||p.a<3||p.a>9999)return'اكتب a عددًا فرديًا من 3 إلى 9999.';
+  if(!odd(p.b)||p.b<1||p.b>999999)return'اكتب b عددًا فرديًا موجبًا لا يزيد على 999999. للنظام an−b اختر الدورات السالبة.';
+  if(p.mode==='cens'&&(!odd(p.b2)||p.b2<p.b||p.b2>9999))return'اكتب نهاية المدى عددًا فرديًا لا يقل عن بدايته ولا يزيد على 9999.';
+  if(!Number.isInteger(p.L)||p.L<2)return'اكتب L عددًا صحيحًا من 2 فأكثر.';
+  if(p.prog!=='neck'&&p.L>20000)return'أقصى L لهذا البرنامج 20000.';
+  if(p.prog==='hyb'&&p.mode==='cens'&&p.b2>4999)return'في الهجين اجعل نهاية المدى لا تزيد على 4999.';
+  if(p.prog==='neck'&&p.L>64)return'أقصى L لهذا البرنامج 64، لأن عدد العقود يتضاعف نحو 1.6 مرة مع كل طبقة. للأعمق استعمل البحث بالحد الأدنى.';
+}
+function describe(){
+  const p=read(),neck=p.prog==='neck',hyb=p.prog==='hyb',cens=p.mode==='cens';
+  $('modes').hidden=!(neck||hyb);$('b2w').hidden=!cens;$('lb').textContent=cens?'b من':'b';
+  $('about').textContent=hyb?'يجمع الطريقتين: يبني الكلمة حرفًا حرفًا من أصغر عنصر، ويحذف كل بقية تنزل تحت البداية، ثم يمشي على العدد الوحيد الباقي. الأسرع لـ a = 3، ويمسح مدى b كله في شجرة واحدة. لا يُظهر نسبة تقدم دقيقة.':neck?'يولّد كل كلمة مرة واحدة بعد حذف التدويرات. يصلح لمسح أنظمة كثيرة معًا، وعمقه العملي على الهاتف نحو L = 44 إلى 50.':'يبدأ من كل عدد فردي يمكن أن يكون أصغر عناصر دورة. هو الأسرع لنظام واحد، ويصل إلى L بالآلاف.';
+  const e=check(p);$('est').className=e?'bad':'note';
+  if(e){$('est').textContent=e;return}
+  if(neck){const n=plan(p).total;$('est').innerHTML=`سيمر على ${nf(n)} عقد.`+(n>3e9?' قد يستغرق ساعات على الهاتف.':'')}
+  else{const pl=plan(p);$('est').innerHTML=(hyb&&cens?'لأكبر b في المدى: ':'')+'أصغر عنصر في أي دورة لا يتجاوز '+pl.sgs.map((s,i)=>nf(pl.Ms[i])+(pl.sgs.length>1?(s>0?' للموجبة':' للسالبة'):'')).join(' و')+'.'+(!hyb&&(pl.total>2e9||(p.a>4&&pl.total*p.L>3e9))||hyb&&pl.cost>1e9?' قد يستغرق هذا وقتًا طويلًا جدًا على الهاتف.':'')}
+}
+const cycles=b=>{const B=BigInt(b);return recs.filter(r=>B%r.beta===0n).map(r=>({...r,b,f:B/r.beta,min:r.els[0]*(B/r.beta),L:r.t+r.k,key:r.q.join(' ')}))
+  .sort((x,y)=>y.sg-x.sg||x.L-y.L||(x.min*BigInt(x.sg)<y.min*BigInt(y.sg)?-1:1))};
+
+function start(){
+  const p=read(),e=check(p);describe();if(e)return;
+  stop();save();cur=p;recs=[];selB=p.b;sel=null;shown=60;open.clear();
+  const pl=plan(p),W=Math.max(1,Math.min(6,(navigator.hardwareConcurrency||2)-1,pl.n)),url=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}));
+  const r=run={pl,next:0,left:pl.n,work:0,live:0,t0:performance.now(),ws:[],busy:new Map(),url,seen:new Set()};
+  $('go').textContent='أوقف البحث';
+  const feed=w=>{if(r.next<pl.n){const T=pl.task(r.next++);r.busy.set(w,{T,p:0});w.postMessage(T)}else r.busy.delete(w)};
+  for(let i=0;i<W;i++){const w=new Worker(url);r.ws.push(w);
+    w.onmessage=({data:d})=>{if(run!==r)return;const o=r.busy.get(w);
+      if(d.hit){const key=d.hit.q.join(' ');if(!r.seen.has(key)){r.seen.add(key);recs.push(d.hit);r.dirty=true}}
+      else if(d.prog){r.work+=d.prog;o.p+=d.prog}
+      else if(d.err)finish('خطأ في الحساب: '+d.err);
+      else{r.work+=o.T.w-o.p;r.left--;feed(w);if(!r.left)finish()}};
+    w.onerror=()=>run===r&&finish('تعذر تشغيل الحساب في هذا المتصفح.');
+    feed(w)}
+  r.timer=setInterval(tick,250);draw();tick()}
+function kill(r){clearInterval(r.timer);r.ws.forEach(w=>w.terminate());URL.revokeObjectURL(r.url);$('go').textContent='ابدأ البحث'}
+const secs=s=>s<60?`<bdi>${s<10?s.toFixed(1):Math.round(s)}</bdi> ثانية`:s<5400?`<bdi>${Math.round(s/60)}</bdi> دقيقة`:`<bdi>${(s/3600).toFixed(1)}</bdi> ساعة`;
+function tick(){const r=run;if(!r)return;const f=r.pl.total?r.work/r.pl.total:1,s=(performance.now()-r.t0)/1e3;
+  $('pb').style.width=f*100+'%';
+  $('st').innerHTML=`<bdi>${(f*100).toFixed(f<.1?1:0)}%</bdi>`+(s>2&&f>.002?`، بقي نحو ${secs(s*(1-f)/f)}`:'');
+  if(r.dirty){r.dirty=false;draw()}}
+function finish(err){const r=run;run=null;kill(r);
+  const s=secs((performance.now()-r.t0)/1e3);
+  if(err){$('st').innerHTML=`<span class="bad"></span>`;$('st').firstChild.textContent=err}
+  else{$('pb').style.width='100%';$('st').innerHTML=`اكتمل حتى <bdi>L = ${cur.L}</bdi> في ${s}.`}
+  draw()}
+function stop(){const r=run;if(!r)return;run=null;kill(r);
+  // contiguous part that is certainly complete
+  let m=Infinity;for(const{T}of r.busy.values())m=Math.min(m,cur.prog==='min'?T.x0-1:T.mark-1);
+  $('st').innerHTML='أوقفته. '+(cur.prog==='hyb'?'البحث الهجين لم يكتمل، فالجدول ناقص.':cur.prog==='min'?`المكتمل: كل دورة أصغر عناصرها لا يتجاوز ${nf(Math.max(0,m))} وعمقها حتى <bdi>L = ${cur.L}</bdi>.`:`المكتمل: كل الطبقات حتى <bdi>L = ${m}</bdi>.`);
+  draw()}
+
+function draw(){
+  const cens=cur.mode==='cens';$('bsec').hidden=!cens;
+  if(cens){const out=[];for(let b=cur.b;b<=cur.b2;b+=2){let n=0,i=0,d=0;const B=BigInt(b);
+      for(const r of recs)if(r.beta===B){n++;d=Math.max(d,r.t+r.k)}else if(B%r.beta===0n)i++;out.push({b,n,i,d})}
+    out.sort((x,y)=>y.n-x.n||x.b-y.b);
+    $('bs').innerHTML=out.slice(0,shown).map(o=>`<button type="button" data-b="${o.b}" aria-pressed="${o.b===selB}"><bdi>${cur.a}n+${o.b}</bdi><small>أصلية ${o.n}، موروثة ${o.i}${o.n?`<br>أعمق أصلية <bdi>L = ${o.d}</bdi>`:''}</small></button>`).join('');
+    $('more').hidden=out.length<=shown}
+  const cs=cycles(selB),nat=cs.filter(c=>c.f===1n).length;
+  $('sysname').textContent=`${cur.a}n+${selB}`;$('lt').innerHTML=`دورات <bdi>${cur.a}n+${selB}</bdi>`;
+  $('sum').innerHTML=`وُجدت <bdi>${cs.length}</bdi>: أصلية <bdi>${nat}</bdi>، وموروثة <bdi>${cs.length-nat}</bdi>، حتى <bdi>L = ${cur.L}</bdi>.`;
+  $('list').innerHTML=cs.slice(0,200).map(c=>`<details class="c" data-k="${c.key}"${open.has(c.key)?' open':''}><summary><bdi class="min">${c.min}</bdi><span class="dim"><bdi>L = ${c.L}</bdi><br><bdi>t = ${c.t}, k = ${c.k}</bdi></span><span class="tag${c.f===1n?' n':''}">${c.f===1n?'أصلية':'موروثة'}</span></summary><dl>
+<dt>الكلمة</dt><dd><bdi>${c.key}</bdi></dd><dt>العناصر</dt><dd><bdi>${c.els.map(e=>e*c.f).join(' → ')}</bdi></dd>
+<dt>النوع</dt><dd>${c.f===1n?'أصلية':`موروثة من <bdi>${cur.a}n+${c.beta}</bdi> بضرب <bdi>${c.f}</bdi>`}${c.comp===null?'':c.comp?'، مركبة':'، ذرية'}</dd>
+<dt>D</dt><dd><bdi>${c.D}</bdi></dd><dt>C</dt><dd><bdi>${c.C}</bdi></dd><dt>β</dt><dd><bdi>${c.beta}</bdi></dd></dl></details>`).join('')+(cs.length>200?`<p class="note">تظهر أول 200 دورة من ${cs.length}. النسخ يشملها كلها.</p>`:'')||`<p class="note">${run?'لم تظهر دورة بعد.':'لا توجد دورات في المدى المكتمل.'}</p>`;
+  rings(cs)}
+
+function rings(cs){
+  const el=$('ring'),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  let s=cs.slice().sort((x,y)=>x.L-y.L).slice(0,9);const pick=cs.find(c=>c.key===sel);
+  if(pick&&!s.includes(pick)){s[8]=pick}
+  const R=Math.min(W,H)/2-14,r0=30,gap=s.length>1?(R-r0)/(s.length-1):0,col=q=>['','#fff','#ffc94d','#ff7a5c'][q]||'#5fe0d6';
+  el.innerHTML=`<g transform="translate(${W/2} ${H/2})">`+s.map((c,i)=>{
+    const r=s.length>1?r0+gap*i:R*.75,on=!pick||c===pick,room=2*Math.PI*r/c.t,big=Math.min(gap?gap*.44:18,room*.46,13);
+    return`<g data-k="${c.key}" opacity="${on?1:.3}" style="cursor:pointer"><circle r="${r}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><circle r="${r}" fill="none" stroke="transparent" stroke-width="${Math.max(14,gap*.9)}"/>`+
+    (c.t>400?'':c.q.map((q,j)=>{const w=2*Math.PI*j/c.t-Math.PI/2;return`<circle cx="${(r*Math.cos(w)).toFixed(1)}" cy="${(r*Math.sin(w)).toFixed(1)}" r="${(big*Math.min(1,.5+q*.125)).toFixed(1)}" fill="${col(q)}"/>`}).join(''))+'</g>'}).join('')+'</g>';
+  $('cap').innerHTML=pick?`الدورة <bdi>${pick.min}</bdi>، <bdi>L = ${pick.L}</bdi>`:s.length<cs.length?`أقصر ${s.length} دورات من ${cs.length}. اضغط عقدًا لتمييزه.`:cs.length?'اضغط عقدًا لتمييزه.':''}
+
+function csv(){const h='a,b,sign,min,t,k,L,beta,cls,scale,block,D,C,word_from_min';
+  const bs=[];if(cur.mode==='cens')for(let b=cur.b;b<=cur.b2;b+=2)bs.push(b);else bs.push(cur.b);
+  return h+'\n'+bs.flatMap(b=>cycles(b).map(c=>[cur.a,b,c.sg,c.min,c.t,c.k,c.L,c.beta,c.f===1n?'Native':'Inherited',c.f,c.comp===null?'':c.comp?'Composite':'Atomic',c.D,c.C,c.key].join(','))).join('\n')}
+
+$('chips').innerHTML=PRE.map(([a,b])=>`<button type="button" data-a="${a}" data-b="${b}"><bdi>${a}n+${b}</bdi></button>`).join('');
+$('chips').onclick=e=>{const t=e.target.closest('button');if(!t)return;$('a').value=t.dataset.a;$('b').value=t.dataset.b;$('m-one').checked=true;describe();save()};
+$('f').oninput=()=>{describe();save()};
+$('f').onsubmit=e=>{e.preventDefault();document.activeElement?.blur?.();run?stop():start()};
+$('bs').onclick=e=>{const t=e.target.closest('button');if(!t)return;selB=+t.dataset.b;sel=null;open.clear();draw();$('lt').scrollIntoView({block:'start'})};
+$('more').onclick=()=>{shown+=60;draw()};
+$('list').addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(!k)return;const had=open.has(k);if(e.target.open===had)return;if(e.target.open){open.add(k);sel=k}else{open.delete(k);if(sel===k)sel=null}rings(cycles(selB))},true);
+$('ring').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;sel=k===sel?null:k||null;rings(cycles(selB))};
+$('copy').onclick=async e=>{const t=e.target;try{await navigator.clipboard.writeText(csv());t.textContent='نُسخ'}catch{t.textContent='تعذر النسخ'}setTimeout(()=>t.textContent='انسخ الجدول CSV',1800)};
+const ro=new ResizeObserver(()=>cur&&rings(cycles(selB)));ro.observe($('ring'));
+window.claude?.hot?.snapshot?.(state);
+const boot=d=>{let s=null;try{s=JSON.parse(localStorage.getItem('cycles-form'))}catch{}restore(d&&d.a?d:s);describe();
+  const p=read(),pl0=check(p)?null:plan(p);if(pl0&&(pl0.cost??pl0.total*(p.a>4&&p.prog==='min'?p.L/50:1))<3e6)start();else{cur={...p,a:3,b:5,L:44,mode:'one'};selB=5;$('st').textContent='اضغط ابدأ البحث.';if(check(p))draw();else{cur=p;selB=p.b;draw()}}};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
