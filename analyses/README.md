@@ -26,6 +26,7 @@ The programs, small data tables and notes behind the papers. Folder names match 
 | `bits_survey` | `best_absorb.c` (every word of a pair: best gcd with the demand), `bits_survey.py` (demand, supply and lag in bits for every pair of every layer up to 300 in 16 systems: 3n+1, 3n+17, 5n+1, 7n+5, (2^r-1)n+1 for r=4..13, 511n+165, 8191n+129), one CSV per system | spm_synthesis |
 | `inherited_defect` | `bestword.c` (every word of a pair: best leftover and the best word), `inherited_defect.py` (best leftover per pair against an exact random yardstick, repetitions, inherited primes; 3n+17, 3n+1, 7n+5, 511n+165) | spm_synthesis |
 | `same_shape` | `same_shape.py` (D written in the numerator's shape: identity check on 632,938 words, average-letter law n = b/(Qbar - a), joint prefix walk) | spm_synthesis |
+| `shape_scan` | `shape_scan.py`, `bestword_n1.c` (same-shape scan over a=3,5,7 and SPM r=4..9, b=±1..31: 337 cycles, best near miss of 5,127 layers with n >= 1; cancellation depth kappa = (n/\|b\|) x mean pull >= max(1, n/\|b\|), sign of Qbar - a = sign of b; no shape marks fertile layers) | spm_synthesis |
 | `mersenne_scanner` | Source of the Mersenne scanner | mersenne_pure_systems |
 | `effective_nuclei_scanner` | `scanner_check.py`, a re-implementation of the scanner's engine (native test corrected 2027-01-01) | mersenne_systems_sawknot, system_7n45, system_7n61 |
 | `grade1_certificate` | `grade1_certificate.py` and its output: the corrected grade-one certificate for $5n+1$ and $13n+1$ (see `ERRATA.md`) | method_5n1, prediction_13n1 |

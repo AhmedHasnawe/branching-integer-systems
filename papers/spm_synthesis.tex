@@ -33,7 +33,7 @@ and the region below the ray}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) the inheritance laws between layers (Proposition~\ref{prop:inherit}), a worked example on $3n+17$ (Figure~\ref{fig:walk3n17}), the pursuit equation with its lag law (Figure~\ref{fig:pursuit}), and a survey of demand and supply bits in 16 systems (Figure~\ref{fig:bits}), a survey for an inherited defect after the last fertile layer, and the denominator written in the numerator's shape. All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
+\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) the inheritance laws between layers (Proposition~\ref{prop:inherit}), a worked example on $3n+17$ (Figure~\ref{fig:walk3n17}), the pursuit equation with its lag law (Figure~\ref{fig:pursuit}), and a survey of demand and supply bits in 16 systems (Figure~\ref{fig:bits}), a survey for an inherited defect after the last fertile layer, the denominator written in the numerator's shape, and a scan of that shape over many systems (Figure~\ref{fig:shapescan}). All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
 
 \noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the fixed-layer form of the ordered test (Proposition~\ref{prop:jump}, Computational result~\ref{obs:layer}), the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
 
@@ -1000,6 +1000,72 @@ It gives an exact reading of the cycle equation letter by letter: $n$ is the fix
 
 It gives no new obstruction. Following $C$ and $D$ together for a fixed $n$ is, step for step, running the map from $n$ ($R_m$ is the distance travelled, scaled by $2^{d_m}$). So any obstruction read off the joint walk is an obstruction on orbits, which is the original question. The gain is in interpretation and in the bounds, not a new exclusion.
 
+\subsection{A scan of many systems in the numerator's shape (new)}
+\label{sec:shapescan}
+Section~10.12 wrote $C$ and $D$ on the same word. Here that view is applied to many pure systems at once, to see whether the shape of a word tells a cycle from a word that just misses.
+
+\paragraph{What was scanned \CO.}
+The systems are $an+b$ with $a\in\{3,5,7,15,31,63,127,255,511\}$ and $b=\pm1,\pm3,\dots,\pm31$ coprime to $a$, so $a=3$, $a=5$, SPM with $r=3$ ($a=7$) and SPM with $r=4,\dots,9$, with both signs of $b$.
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Cycles.} Every cycle reached from an odd start below $2001$ within $300$ steps: $337$ primitive cycles.
+\item \emph{Near misses.} In every layer $L$ (up to $26$ for $a=3$, $24$ for $a=5,7$, $40$ for SPM $r\ge4$), all words of every pair $(t,k)$ with $D$ of the sign of $b$ and at most $200{,}000$ words were enumerated. Only words whose candidate $n=|b|C/|D|$ is at least $1$ are kept. Among pairs that hold no cycle, the word with the smallest leftover $\lambda=|D|/\gcd(D,bC)$ is the layer's best near miss: $5{,}127$ layers, of which $3{,}689$ give a primitive word. These layers are of three types: a \emph{birth} layer holds a primitive cycle ($21$), a \emph{repeat} layer only repetitions of one ($385$), a \emph{sterile} layer no cycle word ($3{,}283$).
+\end{itemize}
+For each word we record the average letter $\bar Q$, the shares of letters that pull down ($2^{q}<a$), push up ($2^{q}>a$) and lie on the ray ($2^q=a+1$), and the \emph{cancellation depth}
+$$\kappa=\frac{\sum_i\big|w_i(2^{q_i}-a)\big|}{|D|},$$
+which is $1$ when all letters pull the same way and large when $D$ is the small rest of large opposing pulls.
+
+\paragraph{Two exact laws \PR.}
+Since $D=bC/n$, dividing gives
+$$\kappa=\frac{n}{|b|}\cdot\bar P,\qquad \bar P=\frac{\sum_i w_i\,|2^{q_i}-a|}{\sum_i w_i}.$$
+Every pull is an odd number, so $|2^{q_i}-a|\ge1$ and $\bar P\ge1$. Hence
+$$\kappa\;\ge\;\max\!\Big(1,\ \frac{n}{|b|}\Big).$$
+The cancellation depth is the element's size measured in units of $|b|$, times the mean pull. A cycle with a large element must cancel deeply; a cycle with $n\le|b|$ need not cancel at all. The bound held on all $337$ cycles and all near misses, with no exception \CO.
+
+Second, from $n=b/(\bar Q-a)$ with $n>0$:
+$$\bar Q>a\iff b>0 .$$
+For $b>0$ the weighted average letter lies above $a$, for $b<0$ below. This is why pushing letters dominate for $b>0$ and pulling letters for $b<0$.
+
+\paragraph{What the scan shows \CO.}
+Table~\ref{tab:shapescan} and Figure~\ref{fig:shapescan}.
+\begin{table}[!htbp]\centering\small
+\begin{tabular}{llrrrrrr}
+\toprule
+family & sign & \multicolumn{3}{c}{cycles} & \multicolumn{3}{c}{best near misses (primitive)}\\
+ & & number & $\log_2\kappa$ & pull / push & number & $\log_2\kappa$ & pull / push\\
+\midrule
+$a=3$ & $b>0$ & 44 & 0.48 & 0.33 / 0.67 & 131 & 0.97 & 0.48 / 0.52\\
+      & $b<0$ & 42 & 2.32 & 0.72 / 0.28 & 133 & 0.41 & 0.83 / 0.17\\
+$a=5$ & $b>0$ & 85 & 4.95 & 0.53 / 0.47 & 164 & 0.66 & 0.45 / 0.55\\
+      & $b<0$ & 26 & 0.00 & 0.88 / 0.12 & 140 & 0.32 & 0.85 / 0.15\\
+SPM $r=3$ & $b>0$ & 31 & 0.00 & 0.23 / 0.77 & 173 & 0.92 & 0.38 / 0.62\\
+      & $b<0$ & 20 & 1.29 & 0.68 / 0.32 & 138 & 0.57 & 0.79 / 0.21\\
+SPM $r\ge4$ & $b>0$ & 81 & 0.00 & 0.05 / 0.95 & 1451 & 5.00 & 0.50 / 0.50\\
+      & $b<0$ & 8 & 0.00 & 1.00 / 0.00 & 1359 & 4.50 & 0.68 / 0.32\\
+\bottomrule
+\end{tabular}
+\caption{Same-shape scan. $\log_2\kappa$ is the median; pull and push are mean shares of letters. For SPM $r\ge4$, $89\%$ of the letters of positive cycles lie on the ray.}
+\label{tab:shapescan}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/shape_scan.pdf}
+\caption{(a) Cancellation depth against element size, $\log_2\kappa$ against $\log_2(n/|b|)$, for the $337$ cycles (filled) and the $3{,}689$ primitive best near misses (open). Every point lies on or above the proved floor $\kappa=\max(1,n/|b|)$ (dashed). (b) $\log_2\kappa$ of the best near miss by layer type (b birth, r repeat, s sterile); boxes show quartiles, bars medians. No family separates birth from sterile layers.}
+\label{fig:shapescan}
+\end{figure}
+
+Step by step:
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{Cycles sit on the floor.} Most cycles have $\kappa$ close to $\max(1,n/|b|)$: their mean pull is small. Deep cancellation appears only in cycles with a large element; the deepest are those of $3n-23$ (smallest elements $2963$ and $3415$, $\log_2\kappa=7.7$ and $7.6$). The SPM cycles with $r\ge4$ are almost all on the ray, with $\kappa=1$ for the fixed points: no cancellation at all.
+\item \emph{Fertile and sterile layers look alike.} The median $\log_2\kappa$ of the best near miss is $0.27$, $0.22$, $0.80$ in birth, repeat and sterile layers of $a=3$; $0.62$, $0.32$, $0.44$ for $a=5$; $0.30$, $0.08$, $0.92$ for $a=7$; and $4.93$, $4.96$ in repeat and sterile layers of SPM $r\ge4$. The shares of pulling letters overlap in the same way ($0.58$ to $0.66$ for $a=3$). The shape of the best word does not announce whether a layer is fertile.
+\item \emph{Cycles and near misses look alike.} Inside each family a cycle has the same kind of shape as a near miss with the same element size; what differs is only $\lambda=1$ against $\lambda>1$.
+\item \emph{Within a family, deeper cancellation goes with a smaller leftover.} The rank correlation of $\log_2\kappa$ with $\log_2\lambda/L$ over the best near misses is $-0.45$ ($a=3$), $-0.41$ ($a=5$), $-0.57$ ($a=7$) and $-0.01$ (SPM $r\ge4$). This is expected: deep cancellation makes $|D|$ small, and a small $D$ leaves less to absorb.
+\item \emph{$a=3$ against SPM.} For $a=3$, $5$, $7$ the best near misses cancel little ($\kappa$ below $2$ in the median). For SPM $r\ge4$ they cancel deeply ($\kappa\approx2^{5}$) although their element is smaller than $|b|$ (median $\log_2(n/|b|)$ between $-3$ and $-2$): their letters stand far from $r$, so the mean pull $\bar P$ is large (median $\log_2\bar P\approx7.5$). The SPM cycles avoid this by staying on the ray.
+\end{enumerate}
+
+\paragraph{Verdict.}
+The shape of a word is fixed by two exact laws: the sign of $\bar Q-a$ is the sign of $b$, and $\kappa=(n/|b|)\,\bar P$. Inside these laws the scan finds no shape that marks fertile layers or cycles. So the shape view explains \emph{how} $D$ becomes small (cancellation, tied to the element size) but not \emph{whether} $D$ divides $bC$. That last step is divisibility, as in Sections~10.10 and 10.11. Code and data: \texttt{analyses/shape\_scan/}.
+
+\clearpage
 \subsection{What changes and what does not}
 \begin{enumerate}[leftmargin=1.5em]
 \item No earlier number changes: the period windows, $Z_d$, the traces, the ray classification and the $3n+1$ layer results are the same pairs regrouped by layer.
