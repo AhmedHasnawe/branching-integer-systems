@@ -1,4 +1,4 @@
-# NO-MM Pure Mersenne Nuclei Scanner (HybridNucleiScanner.exe, version 3, 2027-01-02)
+# NO-MM Pure Mersenne Nuclei Scanner (HybridNucleiScanner.exe, version 3.1, 2027-01-02)
 
 Windows 10/11, English window. It has the layout and options of the **NO-MM Effective Nuclei Scanner**
 (`NO_MM_Nuclei_Scanner_EN.exe`, see ../effective_nuclei_scanner/original_program): title bar, sections
@@ -25,7 +25,7 @@ Inside it joins two earlier programs:
 | Lmin, Lmax | layer range; every cycle in it is found (Lmax at most 20,000) |
 | Calculate recommended depth | runs the hybrid at $L=100,200,400,\dots$ and proposes the largest $L$ whose search (both signs) ended within 3 s |
 | Start / Stop scan | run, or end the search at once |
-| Layers | counter of scanned layers (the hybrid finishes all layers in one run) |
+| Progress bar | real progress: the share of the search space (odd residue classes of the hybrid tree) already finished, with the time left; at the end "100 %, all layers Lmin..Lmax complete" |
 | Copy report, Clear results, Save CSV, Save JSON | as in the nuclei scanner; CSV has every report field and the odd elements |
 | Effective nuclei tab | #, nucleus (smallest element, with sign), $L$, $(t,k)$, $Q$, cycle (odd elements), channel of $C$, native or inherited, $\beta$, status, C-defect; double-click a row for its full report |
 | Detailed report tab | the report of every cycle |
@@ -67,6 +67,11 @@ and the full text report of all cycles as TXT.
 Command line: `HybridNucleiScanner.exe --cli a b_lo b_hi sign(0 both,1,-1) Lmax native(0/1) out.csv`.
 Build: `source/build.sh` (MinGW-w64 and Boost headers). Linux test driver of the same report core:
 `./hyb a b b sign L | ./nrep` (`source/nrep_cli.cpp`).
+
+## Version 3.1 (same day)
+- The window opens at 1100 × 700 (it was 1400 × 900) and can be maximized.
+- The moving bar was replaced by a real progress bar. `hyb.c` now counts the finished share of the residue classes: a class mod $2^{E}$ weighs $2^{-(E-1)}$, and the finished shares add up to exactly 1 at the end (checked on 7 systems). On $7n+61$ and $7n+5$ the share grows almost linearly with time, so the time-left estimate is usable.
+- Cycles unchanged: the same 6 systems give the same rows. Version 3 is in the git history of this folder.
 
 ## Version 3 checks (COMPUTED, exe under Wine against the Linux build)
 - $3n+1$ ($L\le1000$, positive native; both signs), $7n+61$, $31n+5$, $127n+7$ (positive), $7n+5$ with $L_{\min}=10$: same rows.

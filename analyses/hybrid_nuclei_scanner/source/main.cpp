@@ -25,7 +25,7 @@
 #include <cmath>
 #include "nreport.hpp"
 extern "C" int hyb_main(int,char**);
-extern "C" { FILE* HYBOUT=0; }
+extern "C" { FILE* HYBOUT=0; extern void (*HYB_PROGRESS)(double); }
 using std::wstring; using std::string;
 
 enum{ IA=100,IREF,IH,INB,ISHOW,IB,ISG,IKIND,ICHK,ILMIN,ILMAX,IREC,IRECNOTE,IGO,ISTOP,IBAR,ILAY,ICOPY,ICLR,ICSV,IJSON,ISTAT,ITAB,ILIST,IREP,ILAYS,
@@ -43,32 +43,37 @@ static string pureWhy(long a,long b){ int r=mersR(a); if(r<2) return "a must be 
 
 struct Cyc{ Report R; };
 struct Job{ long a,b; int sign; bool native; int Lmin,Lmax; std::atomic<bool> stop{false},done{false}; std::mutex mx; std::vector<Cyc> cyc; string err; double sec=0; HANDLE child=0; std::thread th;
-  bool rec=false; int recL=0; double recSec=0; wstring stage; };
+  bool rec=false; int recL=0; double recSec=0; wstring stage; wstring prog; int phase=0,nphase=1; };
 static std::unique_ptr<Job> J; static bool running=false, autoRun=false; static DWORD T0;
 
 static bool runChild(Job& j,const string& args,string& out){ wchar_t me[MAX_PATH]; GetModuleFileNameW(0,me,MAX_PATH);
   wchar_t dir[MAX_PATH],tf[MAX_PATH]; GetTempPathW(MAX_PATH,dir); if(!GetTempFileNameW(dir,L"pmn",0,tf)){ j.err="cannot create a temporary file"; return false; }
-  wstring cmd=L"\""+wstring(me)+L"\" --hyb \""+tf+L"\" "+w(args); std::vector<wchar_t> cb(cmd.begin(),cmd.end()); cb.push_back(0);
+  wchar_t pf[MAX_PATH]; if(!GetTempFileNameW(dir,L"pmp",0,pf)){ DeleteFileW(tf); j.err="cannot create a temporary file"; return false; }
+  { std::lock_guard<std::mutex> g(j.mx); j.prog=pf; }
+  wstring cmd=L"\""+wstring(me)+L"\" --hyb \""+tf+L"\" \""+pf+L"\" "+w(args); std::vector<wchar_t> cb(cmd.begin(),cmd.end()); cb.push_back(0);
   STARTUPINFOW si{sizeof si}; PROCESS_INFORMATION pi{};
-  if(!CreateProcessW(0,cb.data(),0,0,FALSE,CREATE_NO_WINDOW,0,0,&si,&pi)){ DeleteFileW(tf); j.err="cannot start the hybrid search"; return false; }
+  if(!CreateProcessW(0,cb.data(),0,0,FALSE,CREATE_NO_WINDOW,0,0,&si,&pi)){ DeleteFileW(tf); DeleteFileW(pf); j.err="cannot start the hybrid search"; return false; }
   j.child=pi.hProcess; WaitForSingleObject(pi.hProcess,INFINITE); DWORD code=0; GetExitCodeProcess(pi.hProcess,&code); CloseHandle(pi.hProcess); CloseHandle(pi.hThread); j.child=0;
   HANDLE h=CreateFileW(tf,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,0,OPEN_EXISTING,0,0);
   if(h!=INVALID_HANDLE_VALUE){ char b[65536]; DWORD n; while(ReadFile(h,b,sizeof b,&n,0)&&n) out.append(b,n); CloseHandle(h); } DeleteFileW(tf);
+  { std::lock_guard<std::mutex> g(j.mx); j.prog.clear(); } DeleteFileW(pf);
   if(j.stop) return false; if(code!=0){ j.err="hybrid search stopped with code "+std::to_string(code); return false; }
   if(out.find("END")==string::npos){ j.err="hybrid search gave no end mark (output lost)"; return false; } return true; }
-static void work(Job* jp){ Job& j=*jp; DWORD t0=GetTickCount(); FamilyTable T=familyTable(j.a,j.b);
+static void work(Job* jp){ Job& j=*jp; DWORD t0=GetTickCount(); FamilyTable T=familyTable(j.a,j.b); j.nphase=j.sign==0?2:1; j.phase=0;
   for(int s:{1,-1}){ if((j.sign>0&&s<0)||(j.sign<0&&s>0)||j.stop) continue;
     { std::lock_guard<std::mutex> g(j.mx); j.stage=s>0?L"positive cycles":L"negative cycles"; }
     string out; if(!runChild(j,std::to_string(j.a)+" "+std::to_string(j.b)+" "+std::to_string(j.b)+" "+std::to_string(s)+" "+std::to_string(j.Lmax)+(j.native?" native":""),out)) break;
     std::istringstream in(out); string line;
     while(std::getline(in,line)){ if(line.size()<2||line[0]!='W') continue; std::istringstream ls(line.substr(2)); long a,b; int sg,t,k; ls>>a>>b>>sg>>t>>k; Word q(t); for(auto& x:q) ls>>x;
-      if(t+k<j.Lmin) continue; Cyc c{makeReport(a,b,sg,q,T)}; std::lock_guard<std::mutex> g(j.mx); j.cyc.push_back(c); } }
+      if(t+k<j.Lmin) continue; Cyc c{makeReport(a,b,sg,q,T)}; std::lock_guard<std::mutex> g(j.mx); j.cyc.push_back(c); }
+    j.phase++; }
   std::sort(j.cyc.begin(),j.cyc.end(),[](const Cyc& x,const Cyc& y){ if(x.R.sign!=y.R.sign) return x.R.sign>y.R.sign; if(x.R.L!=y.R.L) return x.R.L<y.R.L; return x.R.minEl<y.R.minEl; });
   j.sec=(GetTickCount()-t0)/1000.0; j.done=true; }
 // recommended depth: the largest L (doubling from 100) whose positive+negative hybrid search ends within 3 s
 static void recWork(Job* jp){ Job& j=*jp; int best=0; double bs=0;
+  j.nphase=16; j.phase=0;
   for(int L=100;L<=20000&&!j.stop;L*=2){ { std::lock_guard<std::mutex> g(j.mx); j.stage=L"trying L = "+std::to_wstring(L); }
-    DWORD t0=GetTickCount(); bool ok=true; for(int s:{1,-1}){ string out; if(!runChild(j,std::to_string(j.a)+" "+std::to_string(j.b)+" "+std::to_string(j.b)+" "+std::to_string(s)+" "+std::to_string(L),out)){ ok=false; break; } }
+    DWORD t0=GetTickCount(); bool ok=true; for(int s:{1,-1}){ string out; if(!runChild(j,std::to_string(j.a)+" "+std::to_string(j.b)+" "+std::to_string(j.b)+" "+std::to_string(s)+" "+std::to_string(L),out)){ ok=false; break; } j.phase++; }
     double sec=(GetTickCount()-t0)/1000.0; if(!ok) break; best=L; bs=sec; if(sec>3.0) break; if(L>=16000){ best=20000; break; } }
   j.recL=best; j.recSec=bs; j.done=true; }
 
@@ -114,18 +119,17 @@ static void refreshB(){ long a=AV[SendMessageW(H[IA],CB_GETCURSEL,0,0)]; long lo
   long keep=0; int bi=(int)SendMessageW(H[IB],CB_GETCURSEL,0,0); if(bi>=0&&bi<(int)BV.size()) keep=BV[bi];
   BV.clear(); SendMessageW(H[IB],CB_RESETCONTENT,0,0); for(long b=1;(long long)BV.size()<nb;b+=2) if(gcdl(a,b)==1){ BV.push_back(b); SendMessageW(H[IB],CB_ADDSTRING,0,(LPARAM)std::to_wstring(b).c_str()); }
   int sel=0; for(size_t i=0;i<BV.size();i++) if(BV[i]==keep) sel=(int)i; SendMessageW(H[IB],CB_SETCURSEL,sel,0);
-  int r=mersR(a); wstring s=L"\u2713 Pure Mersenne system: a = 2^"+std::to_wstring(r)+L" \u2212 1 = "+std::to_wstring(a)+(r>=3?L" (SPM_"+std::to_wstring(r)+L")":L" (PM_2, Collatz family)")+L", h = 2, b odd, gcd(a,b) = 1. Exact NO-MM: SATISFIED. Engine: hybrid tree.";
-  text(ICHK,s); text(IRECNOTE,L"Click \u201cCalculate recommended depth\u201d when needed."); }
+  int r=mersR(a); wstring s=L"\u2713 Pure Mersenne: a = 2^"+std::to_wstring(r)+L" \u2212 1 = "+std::to_wstring(a)+(r>=3?L" (SPM_"+std::to_wstring(r)+L")":L" (PM_2, Collatz)")+L", h = 2, b odd, gcd(a,b) = 1.  NO-MM: SATISFIED.";
+  text(ICHK,s); text(IRECNOTE,L"Optional: the largest Lmax that ends in about 3 s."); }
 static bool readSpec(long& a,long& b,int& Lmin,int& Lmax){ int ai=(int)SendMessageW(H[IA],CB_GETCURSEL,0,0), bi=(int)SendMessageW(H[IB],CB_GETCURSEL,0,0);
   if(ai<0||bi<0||bi>=(int)BV.size()){ MessageBoxW(W,L"Choose a and a legal value b from the lists.",TITLE,MB_OK|MB_ICONWARNING); return false; }
   a=AV[ai]; b=BV[bi]; string why=pureWhy(a,b); if(!why.empty()){ MessageBoxW(W,(L"This is not a pure Mersenne system: "+w(why)).c_str(),TITLE,MB_OK|MB_ICONERROR); return false; }
   Lmin=_wtoi(gettext(ILMIN).c_str()); Lmax=_wtoi(gettext(ILMAX).c_str());
   if(Lmin<2||Lmax<Lmin||Lmax>20000){ MessageBoxW(W,L"Layer range: 2 \u2264 Lmin \u2264 Lmax \u2264 20000.",TITLE,MB_OK|MB_ICONWARNING); return false; } return true; }
 static void setBusy(bool b){ running=b; EnableWindow(H[IGO],!b); EnableWindow(H[ISTOP],b); EnableWindow(H[IREC],!b); EnableWindow(H[IA],!b); EnableWindow(H[IB],!b); EnableWindow(H[IREF],!b); EnableWindow(H[ISHOW],!b);
-  LONG st=GetWindowLongW(H[IBAR],GWL_STYLE); if(b){ SetWindowLongW(H[IBAR],GWL_STYLE,st|PBS_MARQUEE); SendMessageW(H[IBAR],PBM_SETMARQUEE,TRUE,30); }
-  else { SendMessageW(H[IBAR],PBM_SETMARQUEE,FALSE,0); SetWindowLongW(H[IBAR],GWL_STYLE,st&~PBS_MARQUEE); SendMessageW(H[IBAR],PBM_SETRANGE32,0,1000); }
+  if(b) SendMessageW(H[IBAR],PBM_SETPOS,0,0);
   InvalidateRect(H[IGO],0,TRUE); InvalidateRect(H[ISTOP],0,TRUE); }
-static void clearResults(){ ListView_DeleteAllItems(H[ILIST]); ListView_DeleteAllItems(H[ILAYS]); text(IREP,L""); text(ISTAT,L"No scan has been started yet."); text(ILAY,L"Layers: 0 / 0");
+static void clearResults(){ ListView_DeleteAllItems(H[ILIST]); ListView_DeleteAllItems(H[ILAYS]); text(IREP,L""); text(ISTAT,L"No scan has been started yet."); text(ILAY,L"Progress: 0 %");
   SendMessageW(H[IBAR],PBM_SETPOS,0,0); EnableWindow(H[ICOPY],FALSE); EnableWindow(H[ICSV],FALSE); EnableWindow(H[IJSON],FALSE); }
 static void fill(){ Job& j=*J; HWND l=H[ILIST]; SendMessageW(l,WM_SETREDRAW,FALSE,0); ListView_DeleteAllItems(l); int i=0;
   for(auto& c:j.cyc){ auto& R=c.R; std::vector<wstring> v={std::to_wstring(i+1),w(nucleus(R)),std::to_wstring(R.L),L"("+std::to_wstring(R.t)+L","+std::to_wstring(R.k)+L")",w(wordStr(R.Q)),w(chain(R,16)),w(R.channel),R.native?L"native":L"inherited",w(S(R.beta)),w(R.status),R.sign>0?w(R.Estatus):L"\u2014"};
@@ -140,21 +144,25 @@ static void fill(){ Job& j=*J; HWND l=H[ILIST]; SendMessageW(l,WM_SETREDRAW,FALS
   SendMessageW(s,WM_SETREDRAW,TRUE,0);
   text(IREP,w(fullReport(j))); size_t pos=0; for(auto& c:j.cyc) pos+=c.R.sign>0; char b[32]; snprintf(b,32,"%.3f",j.sec);
   text(ISTAT,L"System "+std::to_wstring(j.a)+L"n+"+std::to_wstring(j.b)+L"  |  layers "+std::to_wstring(j.Lmin)+L"\u2013"+std::to_wstring(j.Lmax)+L"  |  effective nuclei: "+std::to_wstring(j.cyc.size())+L" ("+std::to_wstring(pos)+L" positive, "+std::to_wstring(j.cyc.size()-pos)+L" negative)  |  elapsed: "+w(b)+L" s"+(j.err.size()?L"  |  ERROR: "+w(j.err):L""));
-  text(ILAY,L"Layers: "+std::to_wstring(j.Lmax-j.Lmin+1)+L" / "+std::to_wstring(j.Lmax-j.Lmin+1)); SendMessageW(H[IBAR],PBM_SETPOS,1000,0);
+  text(ILAY,L"Progress: 100 %  \u2014  all layers "+std::to_wstring(j.Lmin)+L".."+std::to_wstring(j.Lmax)+L" complete"); SendMessageW(H[IBAR],PBM_SETPOS,1000,0);
   EnableWindow(H[ICOPY],TRUE); EnableWindow(H[ICSV],TRUE); EnableWindow(H[IJSON],TRUE); }
 static void start(){ long a,b; int Lmin,Lmax; if(!readSpec(a,b,Lmin,Lmax)) return; clearResults();
   J.reset(new Job); J->a=a; J->b=b; J->Lmin=Lmin; J->Lmax=Lmax; int s=(int)SendMessageW(H[ISG],CB_GETCURSEL,0,0); J->sign=s==0?1:s==1?-1:0; J->native=SendMessageW(H[IKIND],CB_GETCURSEL,0,0)==1;
-  text(ISTAT,L"Scan started: system "+std::to_wstring(a)+L"n+"+std::to_wstring(b)+L", L = "+std::to_wstring(Lmin)+L".."+std::to_wstring(Lmax)); text(ILAY,L"Layers: 0 / "+std::to_wstring(Lmax-Lmin+1));
+  text(ISTAT,L"Scan started: system "+std::to_wstring(a)+L"n+"+std::to_wstring(b)+L", L = "+std::to_wstring(Lmin)+L".."+std::to_wstring(Lmax)); text(ILAY,L"Progress: 0 %");
   setBusy(true); T0=GetTickCount(); J->th=std::thread(work,J.get()); SetTimer(W,1,200,0); }
 static void startRec(){ long a,b; int Lmin,Lmax; if(!readSpec(a,b,Lmin,Lmax)) return; J.reset(new Job); J->a=a; J->b=b; J->rec=true; J->sign=0; J->Lmin=Lmin; J->Lmax=Lmax;
   text(IRECNOTE,L"Calculating the recommended depth (largest L finished within 3 s)..."); setBusy(true); T0=GetTickCount(); J->th=std::thread(recWork,J.get()); SetTimer(W,1,200,0); }
 static void stop(){ if(!running||!J) return; J->stop=true; if(J->child) TerminateProcess(J->child,1); text(ISTAT,L"Stop requested \u2014 ending the search..."); }
 static void tick(){ if(!running) return; Job& j=*J; double el=(GetTickCount()-T0)/1000.0; wchar_t b[64]; swprintf(b,64,L"%.1f s",el);
-  wstring st; { std::lock_guard<std::mutex> g(j.mx); st=j.stage; }
-  if(!j.done){ if(j.rec) text(IRECNOTE,L"Calculating the recommended depth: "+st+L"  ("+b+L")"); else text(ISTAT,L"Scanning system a="+std::to_wstring(j.a)+L", b="+std::to_wstring(j.b)+L", L = "+std::to_wstring(j.Lmin)+L".."+std::to_wstring(j.Lmax)+L": "+st+L"  ("+b+L")"); return; }
+  wstring st,pf; { std::lock_guard<std::mutex> g(j.mx); st=j.stage; pf=j.prog; }
+  double f=0; if(!pf.empty()){ HANDLE h=CreateFileW(pf.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,0,OPEN_EXISTING,0,0);
+    if(h!=INVALID_HANDLE_VALUE){ char c[64]={0}; DWORD n=0; ReadFile(h,c,63,&n,0); CloseHandle(h); f=atof(c); if(!(f>=0&&f<=1)) f=0; } }
+  if(!j.done){ double tot=(j.phase+f)/j.nphase; if(tot>1) tot=1; SendMessageW(H[IBAR],PBM_SETPOS,(int)(tot*1000),0);
+    if(!j.rec){ wchar_t m[200]; if(tot>0.02&&el>2){ double left=el*(1-tot)/tot; swprintf(m,200,left<90?L"Progress: %.1f %%  \u2014  about %.0f s left":L"Progress: %.1f %%  \u2014  about %.0f min left",tot*100,left<90?left:left/60); }
+      else swprintf(m,200,L"Progress: %.1f %%",tot*100); text(ILAY,m); } if(j.rec) text(IRECNOTE,L"Calculating the recommended depth: "+st+L"  ("+b+L")"); else text(ISTAT,L"Scanning system a="+std::to_wstring(j.a)+L", b="+std::to_wstring(j.b)+L", L = "+std::to_wstring(j.Lmin)+L".."+std::to_wstring(j.Lmax)+L": "+st+L"  ("+b+L")"); return; }
   KillTimer(W,1); if(j.th.joinable()) j.th.join(); setBusy(false);
   if(j.rec){ if(j.stop) text(IRECNOTE,L"Operation stopped."); else { wchar_t m[200]; swprintf(m,200,L"Recommended Lmax = %d (both signs in %.1f s).",j.recL,j.recSec); text(IRECNOTE,m); if(j.recL>0) text(ILMAX,std::to_wstring(j.recL)); } return; }
-  if(j.stop){ text(ISTAT,L"Operation stopped; no incomplete result was reported."); text(ILAY,L"Layers: 0 / "+std::to_wstring(j.Lmax-j.Lmin+1)); return; }
+  if(j.stop){ text(ISTAT,L"Operation stopped; no incomplete result was reported."); text(ILAY,L"Stopped"); SendMessageW(H[IBAR],PBM_SETPOS,0,0); return; }
   fill(); if(autoRun&&ListView_GetItemCount(H[ILIST])>1) ListView_SetItemState(H[ILIST],1,LVIS_SELECTED,LVIS_SELECTED); }
 static bool writeFile(const wchar_t* f,const string& d){ HANDLE h=CreateFileW(f,GENERIC_WRITE,0,0,CREATE_ALWAYS,0,0); if(h==INVALID_HANDLE_VALUE) return false; DWORD n=0; bool ok=WriteFile(h,d.data(),(DWORD)d.size(),&n,0)&&n==d.size(); CloseHandle(h); return ok; }
 static string csv(Job& j){ string s="# NO-MM pure Mersenne nuclei scanner (hybrid engine): a="+std::to_string(j.a)+" b="+std::to_string(j.b)+" sign="+std::to_string(j.sign)+" L="+std::to_string(j.Lmin)+".."+std::to_string(j.Lmax)+" native_only="+std::to_string(j.native)+"\n";
@@ -173,28 +181,30 @@ static void copyReport(){ wstring t=w(fullReport(*J)); if(!OpenClipboard(W)) ret
 static void detail(int i){ if(!J||i<0||i>=(int)J->cyc.size()) return; text(IREP,w(reportText(J->a,J->b,J->cyc[i].R,i+1))); TabCtrl_SetCurSel(H[ITAB],1); ShowWindow(H[ILIST],SW_HIDE); ShowWindow(H[ILAYS],SW_HIDE); ShowWindow(H[IREP],SW_SHOW); }
 
 static HWND mk(int id,const wchar_t* cls,const wchar_t* t,DWORD st,DWORD ex=0,HFONT f=0){ HWND h=CreateWindowExW(ex,cls,t,WS_CHILD|WS_VISIBLE|st,0,0,10,10,W,(HMENU)(INT_PTR)id,HI,0); SendMessageW(h,WM_SETFONT,(WPARAM)(f?f:F),TRUE); H[id]=h; return h; }
-static const int HEAD=92;
+static const int HEAD=62;
 static void layout(){ RECT rc; GetClientRect(W,&rc); int wd=rc.right,ht=rc.bottom; auto put=[](int id,int x,int y,int cx,int cy){ MoveWindow(H[id],px(x),px(y),px(cx),px(cy),TRUE); };
-  int x=16,lw=166,cw=246,y=HEAD+12;
-  put(G1,x-4,y,436,322); y+=22; put(LA,x+6,y+3,lw,22); put(IA,x+lw+10,y,cw-6,300); y+=32; put(IREF,x+6,y,418,30); y+=38;
-  put(LH,x+6,y+3,lw,22); put(IH,x+lw+10,y,cw-6,300); y+=32; put(LNB,x+6,y+3,lw,22); put(INB,x+lw+10,y,166,26); put(ISHOW,x+lw+182,y-2,64,30); y+=34;
-  put(LB,x+6,y+3,lw,22); put(IB,x+lw+10,y,cw-6,300); y+=32; put(LSG,x+6,y+3,lw,22); put(ISG,x+lw+10,y,118,300); put(IKIND,x+lw+134,y,112,300); y+=32;
-  put(ICHK,x+6,y,418,62); y=HEAD+12+328;
-  put(G2,x-4,y,436,112); y+=24; put(LLMIN,x+6,y+3,48,22); put(ILMIN,x+58,y,146,26); put(LLMAX,x+214,y+3,48,22); put(ILMAX,x+266,y,158,26); y+=32; put(IREC,x+6,y,418,30); y+=34; put(IRECNOTE,x+6,y,418,20);
-  y=HEAD+12+446; put(G3,x-4,y,436,160); y+=24; put(IGO,x+6,y,204,40); put(ISTOP,x+218,y,206,40); y+=48; put(IBAR,x+6,y,418,18); y+=24; put(ILAY,x+6,y,418,20); y+=24; put(ICOPY,x+6,y,204,32); put(ICLR,x+218,y,206,32);
-  y=HEAD+12+612; put(G4,x-4,y,436,66); y+=24; put(ICSV,x+6,y,204,32); put(IJSON,x+218,y,206,32);
-  int rx=462, rw=MulDiv(wd,96,dpi)-rx-14, rh=MulDiv(ht,96,dpi)-HEAD-12-14; put(ISTAT,rx+8,HEAD+14,rw-16,36); put(ITAB,rx,HEAD+58,rw,rh-46);
-  put(ILIST,rx+10,HEAD+92,rw-20,rh-88); put(IREP,rx+10,HEAD+92,rw-20,rh-88); put(ILAYS,rx+10,HEAD+92,rw-20,rh-88); InvalidateRect(W,0,TRUE); }
+  const int x=14,lw=128,cx=x+lw+8,cw=392-lw-8,gw=404; int y0=HEAD+8,y=y0;
+  put(G1,x-6,y,gw,222); y+=24; put(LA,x+2,y+3,lw,20); put(IA,cx,y,cw,300); y+=30;
+  put(LH,x+2,y+3,lw,20); put(IH,cx,y,56,300); put(IREF,cx+62,y-1,cw-62,27); y+=30;
+  put(LNB,x+2,y+3,lw,20); put(INB,cx,y,96,24); put(ISHOW,cx+102,y-1,cw-102,27); y+=30;
+  put(LB,x+2,y+3,lw,20); put(IB,cx,y,cw,300); y+=30;
+  put(LSG,x+2,y+3,lw,20); put(ISG,cx,y,118,300); put(IKIND,cx+124,y,cw-124,300); y+=32;
+  put(ICHK,x+2,y,386,40);
+  y=y0+228; put(G2,x-6,y,gw,104); y+=24; put(LLMIN,x+2,y+3,40,20); put(ILMIN,x+44,y,146,24); put(LLMAX,x+204,y+3,40,20); put(ILMAX,x+246,y,142,24); y+=30; put(IREC,x+2,y,386,27); y+=31; put(IRECNOTE,x+2,y,386,18);
+  y=y0+338; put(G3,x-6,y,gw,146); y+=24; put(IGO,x+2,y,188,34); put(ISTOP,x+200,y,188,34); y+=40; put(IBAR,x+2,y,386,20); y+=24; put(ILAY,x+2,y,386,20); y+=24; put(ICOPY,x+2,y,188,28); put(ICLR,x+200,y,188,28);
+  y=y0+490; put(G4,x-6,y,gw,62); y+=24; put(ICSV,x+2,y,188,28); put(IJSON,x+200,y,188,28);
+  int rx=424, rw=MulDiv(wd,96,dpi)-rx-10, rh=MulDiv(ht,96,dpi)-HEAD-8-10; put(ISTAT,rx+6,HEAD+8,rw-12,34); put(ITAB,rx,HEAD+46,rw,rh-38);
+  put(ILIST,rx+8,HEAD+76,rw-16,rh-76); put(IREP,rx+8,HEAD+76,rw-16,rh-76); put(ILAYS,rx+8,HEAD+76,rw-16,rh-76); InvalidateRect(W,0,TRUE); }
 static void drawBtn(DRAWITEMSTRUCT* d){ bool go=d->CtlID==IGO; bool en=IsWindowEnabled(d->hwndItem); COLORREF bg= go? (en?RGB(14,110,100):RGB(160,200,195)) : (en?RGB(200,60,70):RGB(225,170,175));
   HBRUSH b=CreateSolidBrush(bg); FillRect(d->hDC,&d->rcItem,b); DeleteObject(b); SetBkMode(d->hDC,TRANSPARENT); SetTextColor(d->hDC,RGB(255,255,255)); SelectObject(d->hDC,FB);
   DrawTextW(d->hDC,go?L"Start scan":L"Stop scan",-1,&d->rcItem,DT_CENTER|DT_VCENTER|DT_SINGLELINE); if(d->itemState&ODS_FOCUS){ RECT r=d->rcItem; InflateRect(&r,-3,-3); DrawFocusRect(d->hDC,&r); } }
 static LRESULT CALLBACK proc(HWND h,UINT u,WPARAM a,LPARAM l){ switch(u){
   case WM_SIZE: if(H[IREP]) layout(); return 0;
-  case WM_GETMINMAXINFO: ((MINMAXINFO*)l)->ptMinTrackSize={px(1100),px(820)}; return 0;
+  case WM_GETMINMAXINFO: ((MINMAXINFO*)l)->ptMinTrackSize={px(960),px(690)}; return 0;
   case WM_PAINT: { PAINTSTRUCT ps; HDC dc=BeginPaint(h,&ps); RECT rc; GetClientRect(h,&rc); RECT hd{0,0,rc.right,px(HEAD)}; HBRUSH b=CreateSolidBrush(RGB(24,48,74)); FillRect(dc,&hd,b); DeleteObject(b);
-      RECT bar{px(454),px(HEAD+6),px(458),rc.bottom-px(8)}; HBRUSH g=CreateSolidBrush(RGB(210,214,218)); FillRect(dc,&bar,g); DeleteObject(g);
-      SetBkMode(dc,TRANSPARENT); SetTextColor(dc,RGB(255,255,255)); SelectObject(dc,FH); RECT t{px(18),px(12),rc.right,px(52)}; DrawTextW(dc,L"NO-MM Pure Mersenne Nuclei Scanner",-1,&t,DT_LEFT|DT_SINGLELINE);
-      SelectObject(dc,FS); RECT t2{px(18),px(56),rc.right,px(84)}; DrawTextW(dc,L"Hybrid-tree engine (complete up to Lmax, both signs) with the effective-nuclei report \u2014 pure Mersenne systems a = 2^r \u2212 1, h = 2, gcd(a,b) = 1",-1,&t2,DT_LEFT|DT_SINGLELINE);
+      RECT bar{px(416),px(HEAD+6),px(419),rc.bottom-px(8)}; HBRUSH g=CreateSolidBrush(RGB(210,214,218)); FillRect(dc,&bar,g); DeleteObject(g);
+      SetBkMode(dc,TRANSPARENT); SetTextColor(dc,RGB(255,255,255)); SelectObject(dc,FH); RECT t{px(16),px(6),rc.right,px(36)}; DrawTextW(dc,L"NO-MM Pure Mersenne Nuclei Scanner",-1,&t,DT_LEFT|DT_SINGLELINE);
+      SelectObject(dc,FS); RECT t2{px(16),px(36),rc.right,px(58)}; DrawTextW(dc,L"Hybrid-tree engine (complete up to Lmax, both signs) with the effective-nuclei report \u2014 pure Mersenne systems a = 2^r \u2212 1, h = 2, gcd(a,b) = 1",-1,&t2,DT_LEFT|DT_SINGLELINE);
       EndPaint(h,&ps); return 0; }
   case WM_DRAWITEM: drawBtn((DRAWITEMSTRUCT*)l); return TRUE;
   case WM_TIMER: if(a==7){ KillTimer(h,7); TabCtrl_SetCurSel(H[ITAB],2); NMHDR nm{H[ITAB],ITAB,TCN_SELCHANGE}; SendMessageW(h,WM_NOTIFY,ITAB,(LPARAM)&nm); return 0; } tick(); return 0;
@@ -211,11 +221,14 @@ static LRESULT CALLBACK proc(HWND h,UINT u,WPARAM a,LPARAM l){ switch(u){
   case WM_DESTROY: if(J){ J->stop=true; if(J->child) TerminateProcess(J->child,1); if(J->th.joinable()) J->th.join(); } PostQuitMessage(0); return 0; }
   return DefWindowProcW(h,u,a,l); }
 
-static int hybMode(int n,wchar_t** v){   // child: --hyb <outfile> a b_lo b_hi sign L [native]
-  if(n<3) return 2; HYBOUT=_wfopen(v[2],L"wb"); if(!HYBOUT) return 4; setvbuf(HYBOUT,0,_IOFBF,1<<16); freopen("NUL","w",stderr);
-  std::vector<string> s; for(int i=3;i<n;i++){ wstring x=v[i]; s.push_back(string(x.begin(),x.end())); }
+static FILE* PROGF=0; static DWORD PROGT=0;
+static void progWrite(double f){ DWORD t=GetTickCount(); if(f<1&&t-PROGT<150) return; PROGT=t; rewind(PROGF); fprintf(PROGF,"%.6f          \n",f); fflush(PROGF); }
+static int hybMode(int n,wchar_t** v){   // child: --hyb <outfile> <progressfile> a b_lo b_hi sign L [native]
+  if(n<4) return 2; HYBOUT=_wfopen(v[2],L"wb"); if(!HYBOUT) return 4; setvbuf(HYBOUT,0,_IOFBF,1<<16); freopen("NUL","w",stderr);
+  PROGF=_wfopen(v[3],L"wb"); if(PROGF) HYB_PROGRESS=progWrite;
+  std::vector<string> s; for(int i=4;i<n;i++){ wstring x=v[i]; s.push_back(string(x.begin(),x.end())); }
   std::vector<char*> av; av.push_back((char*)"hyb"); for(auto& x:s) av.push_back((char*)x.c_str()); av.push_back(0);
-  int r=hyb_main((int)av.size()-1,av.data()); fprintf(HYBOUT,"END\n"); fclose(HYBOUT); return r; }
+  int r=hyb_main((int)av.size()-1,av.data()); fprintf(HYBOUT,"END\n"); fclose(HYBOUT); if(PROGF) fclose(PROGF); return r; }
 static int cli(int n,wchar_t** v){ if(n<9) return 2; J.reset(new Job); J->a=_wtol(v[2]); J->b=_wtol(v[3]); J->sign=_wtoi(v[4]); J->Lmin=_wtoi(v[5]); J->Lmax=_wtoi(v[6]); J->native=_wtoi(v[7])!=0;
   string why=pureWhy(J->a,J->b); if(!why.empty()){ writeFile(v[8],"# refused: not a pure Mersenne system: "+why+"\n"); return 5; }
   work(J.get()); string d=csv(*J); d+="# elapsed "+std::to_string(J->sec)+" s"+(J->err.size()?" ERROR "+J->err:"")+"\n"; return writeFile(v[8],d)?0:3; }
@@ -227,17 +240,17 @@ int WINAPI wWinMain(HINSTANCE hi,HINSTANCE,PWSTR,int show){
   HI=hi; HDC dc=GetDC(0); dpi=GetDeviceCaps(dc,LOGPIXELSX); ReleaseDC(0,dc);
   INITCOMMONCONTROLSEX ic{sizeof ic,ICC_LISTVIEW_CLASSES|ICC_PROGRESS_CLASS|ICC_STANDARD_CLASSES|ICC_TAB_CLASSES|ICC_UPDOWN_CLASS}; InitCommonControlsEx(&ic);
   F=CreateFontW(-px(15),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI"); FB=CreateFontW(-px(16),0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
-  FH=CreateFontW(-px(27),0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI"); FS=CreateFontW(-px(15),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
+  FH=CreateFontW(-px(22),0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI"); FS=CreateFontW(-px(13),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
   FM=CreateFontW(-px(14),0,0,0,FW_NORMAL,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,FIXED_PITCH,L"Consolas");
   BRW=CreateSolidBrush(RGB(255,255,255)); BRST=CreateSolidBrush(RGB(228,242,240));
   WNDCLASSW c{}; c.lpfnWndProc=proc; c.hInstance=hi; c.lpszClassName=L"PureMersenneNucleiScanner"; c.hCursor=LoadCursor(0,IDC_ARROW); c.hIcon=LoadIcon(0,IDI_APPLICATION); c.hbrBackground=BRW; RegisterClassW(&c);
-  W=CreateWindowExW(WS_EX_CONTROLPARENT,c.lpszClassName,TITLE,WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,px(1400),px(900),0,0,hi,0);
+  W=CreateWindowExW(WS_EX_CONTROLPARENT,c.lpszClassName,TITLE,WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,px(1100),px(700),0,0,hi,0);
   mk(G1,L"BUTTON",L"1. Define the system (pure Mersenne only)",BS_GROUPBOX,WS_EX_TRANSPARENT,FB); mk(G2,L"BUTTON",L"2. Layer range",BS_GROUPBOX,WS_EX_TRANSPARENT,FB); mk(G3,L"BUTTON",L"3. Run",BS_GROUPBOX,WS_EX_TRANSPARENT,FB); mk(G4,L"BUTTON",L"4. Export results",BS_GROUPBOX,WS_EX_TRANSPARENT,FB);
   mk(LA,L"STATIC",L"Coefficient a",0); mk(IA,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL);
   for(int r=3;r<=13;r++){ AV.push_back((1L<<r)-1); wstring s=std::to_wstring((1L<<r)-1)+L"    (r = "+std::to_wstring(r)+L", SPM_"+std::to_wstring(r)+L")"; SendMessageW(H[IA],CB_ADDSTRING,0,(LPARAM)s.c_str()); }
   AV.push_back(3); SendMessageW(H[IA],CB_ADDSTRING,0,(LPARAM)L"3    (r = 2, Collatz family PM_2)"); SendMessageW(H[IA],CB_SETCURSEL,0,0);
-  mk(IREF,L"BUTTON",L"Refresh b options",WS_TABSTOP); mk(LH,L"STATIC",L"Divisor h",0); mk(IH,L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_DISABLED); SendMessageW(H[IH],CB_ADDSTRING,0,(LPARAM)L"2"); SendMessageW(H[IH],CB_SETCURSEL,0,0);
-  mk(LNB,L"STATIC",L"Number of b options",0); mk(INB,L"EDIT",L"15",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE); mk(ISHOW,L"BUTTON",L"Show",WS_TABSTOP);
+  mk(IREF,L"BUTTON",L"Refresh b list",WS_TABSTOP); mk(LH,L"STATIC",L"Divisor h",0); mk(IH,L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_DISABLED); SendMessageW(H[IH],CB_ADDSTRING,0,(LPARAM)L"2"); SendMessageW(H[IH],CB_SETCURSEL,0,0);
+  mk(LNB,L"STATIC",L"b options shown",0); mk(INB,L"EDIT",L"15",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE); mk(ISHOW,L"BUTTON",L"Show",WS_TABSTOP);
   mk(LB,L"STATIC",L"Legal value b",0); mk(IB,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL);
   mk(LSG,L"STATIC",L"Cycles",0); mk(ISG,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST); for(auto s:{L"positive",L"negative",L"both signs"}) SendMessageW(H[ISG],CB_ADDSTRING,0,(LPARAM)s); SendMessageW(H[ISG],CB_SETCURSEL,0,0);
   mk(IKIND,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST); for(auto s:{L"all",L"native only"}) SendMessageW(H[IKIND],CB_ADDSTRING,0,(LPARAM)s); SendMessageW(H[IKIND],CB_SETCURSEL,0,0);
@@ -245,7 +258,7 @@ int WINAPI wWinMain(HINSTANCE hi,HINSTANCE,PWSTR,int show){
   mk(LLMIN,L"STATIC",L"Lmin",0); mk(ILMIN,L"EDIT",L"2",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE); mk(LLMAX,L"STATIC",L"Lmax",0); mk(ILMAX,L"EDIT",L"300",WS_TABSTOP|ES_NUMBER|ES_CENTER,WS_EX_CLIENTEDGE);
   mk(IREC,L"BUTTON",L"Calculate recommended depth",WS_TABSTOP); mk(IRECNOTE,L"STATIC",L"",0);
   mk(IGO,L"BUTTON",L"Start scan",WS_TABSTOP|BS_OWNERDRAW); mk(ISTOP,L"BUTTON",L"Stop scan",WS_TABSTOP|BS_OWNERDRAW|WS_DISABLED);
-  mk(IBAR,PROGRESS_CLASSW,L"",0); SendMessageW(H[IBAR],PBM_SETRANGE32,0,1000); mk(ILAY,L"STATIC",L"Layers: 0 / 0",SS_CENTER,0,FB);
+  mk(IBAR,PROGRESS_CLASSW,L"",0); SendMessageW(H[IBAR],PBM_SETRANGE32,0,1000); mk(ILAY,L"STATIC",L"Progress: 0 %",SS_CENTER,0,FB);
   mk(ICOPY,L"BUTTON",L"Copy report",WS_TABSTOP|WS_DISABLED); mk(ICLR,L"BUTTON",L"Clear results",WS_TABSTOP);
   mk(ICSV,L"BUTTON",L"Save CSV",WS_TABSTOP|WS_DISABLED); mk(IJSON,L"BUTTON",L"Save JSON",WS_TABSTOP|WS_DISABLED);
   mk(ISTAT,L"STATIC",L"No scan has been started yet.",SS_CENTERIMAGE);
@@ -258,6 +271,7 @@ int WINAPI wWinMain(HINSTANCE hi,HINSTANCE,PWSTR,int show){
   { const wchar_t* hd[]={L"L",L"pairs (t,k) with D > 0",L"pairs with D < 0, k \u2265 t",L"positive cycles",L"negative cycles",L"native"}; int wd[]={60,170,190,130,130,80};
     for(int i=0;i<6;i++){ LVCOLUMNW q{}; q.mask=LVCF_TEXT|LVCF_WIDTH|LVCF_FMT; q.fmt=LVCFMT_CENTER; q.cx=px(wd[i]); q.pszText=(LPWSTR)hd[i]; SendMessageW(H[ILAYS],LVM_INSERTCOLUMNW,i,(LPARAM)&q); } }
   refreshB(); layout(); ShowWindow(W,show);
+  if(n>2&&!wcscmp(v[1],L"--auto")) text(ILMAX,v[2]);
   if(n>1&&!wcscmp(v[1],L"--auto")){ autoRun=true; SendMessageW(H[ISG],CB_SETCURSEL,2,0); SendMessageW(H[IB],CB_SETCURSEL,2,0); PostMessageW(W,WM_COMMAND,IGO,0); }
   if(n>1&&!wcscmp(v[1],L"--autorec")) PostMessageW(W,WM_COMMAND,IREC,0);
   if(n>1&&!wcscmp(v[1],L"--autotab")){ autoRun=true; SendMessageW(H[ISG],CB_SETCURSEL,2,0); SendMessageW(H[IB],CB_SETCURSEL,2,0); PostMessageW(W,WM_COMMAND,IGO,0); SetTimer(W,7,6000,0); }

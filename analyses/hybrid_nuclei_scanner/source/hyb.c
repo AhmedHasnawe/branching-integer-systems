@@ -138,15 +138,18 @@ static void leaf(u64 r,int e,long double zlo,long double zhi,int i0,int d0,int e
 
 /* node: z0 = r mod 2^e, e=d+1; i letters done; am = a^i mod 2^64, aim = a^{-i} mod 2^64, cm = c_i mod 2^64;
    ex: ai, ci exact (u128) valid;  ald, cld long double approximations */
+/* progress: share of the odd residue classes mod 2^e already finished (a class mod 2^E weighs 2^-(E-1); root = 1) */
+void (*HYB_PROGRESS)(double)=0; static long double DONEW=0;
+#define COVER(E) (DONEW+=ldexpl(1.0L,-((E)-1)))
 static void node(u64 r,int e,int i,int d,u64 am,u64 aim,u64 cm,int ex,u128 ai,u128 ci,
                  long double ald,long double cld,long double zlo,long double zhi,HB h,int iex){
-  NODES++;
+  NODES++; if(HYB_PROGRESS && !(NODES&1023)) HYB_PROGRESS((double)DONEW);
   /* length prunes only while exact: a candidate that already closed inside the prefix was emitted at that node */
   if(ex){ if(i+1<LMAX && SZ[i+1]*(1+1e-9L) < zhi) zhi=SZ[i+1]*(1+1e-9L);
-          if(i+1>=LMAX || zhi<zlo) return; }
+          if(i+1>=LMAX || zhi<zlo){ COVER(e); return; } }
   long double cap=(long double)BMAX*zhi;
-  if(ldexpl(1.0L,e) > cap){ leaf(r,e,zlo,zhi,i,d,ex,ai,ci,&h,iex); return; }
-  if(NOTREE){ /* ablation: plain minimum search, every odd x <= b*zhi */
+  if(ldexpl(1.0L,e) > cap){ COVER(e); leaf(r,e,zlo,zhi,i,d,ex,ai,ci,&h,iex); return; }
+  if(NOTREE){ COVER(e); /* ablation: plain minimum search, every odd x <= b*zhi */
     for(int j=0;j<NB;j++){ long b=BL[j]; u64 xm=(u64)(b*zhi*(1+EPS))+1; for(u64 x=1;x<=xm;x+=2){
       if(x%A==0) continue;
       if(NATIVE_ONLY && gcdl((long)(x%(u64)b),b)!=1) continue;
@@ -163,7 +166,7 @@ static void node(u64 r,int e,int i,int d,u64 am,u64 aim,u64 cm,int ex,u128 ai,u1
   if(ex){ u128 lim=((u128)1)<<100; if(ai < lim/(u128)A && ci < lim/(u128)A){ ai1=ai*(u128)A; ci1=ci*(u128)A+(((u128)1)<<d); ex1=1; } }
   long double ald1=ald*A, cld1=cld*A+ldexpl(1.0L,d);
   for(int q=1;q<q0;q++){
-    int d1=d+q; if(ex && i1+d1>LMAX) break;
+    int d1=d+q; if(ex && i1+d1>LMAX){ for(int qq=q;qq<q0;qq++) COVER(e+qq); break; }
     u64 u = (t0 + (((u64)1)<<(q-1))) & ((((u64)1)<<q)-1);
     u64 r1 = r + (u<<e);
     long double lo=zlo, hi=zhi; HB h1=h; int closes=0;
@@ -176,20 +179,21 @@ static void node(u64 r,int e,int i,int d,u64 am,u64 aim,u64 cm,int ex,u128 ai,u1
         v*=(1+EPS); if(v<hi) hi=v; }
     } else {
       int above = ex1 ? (ai1 > (((u128)1)<<d1)) : (ald1 > ldexpl(1.0L,d1)*(1+1e-15L));
-      if(!above) continue;
+      if(!above){ COVER(e+q); continue; }
       long double v;
       if(ex1){ u128 Dn=ai1-(((u128)1)<<d1); v=(long double)ci1/(long double)Dn;
                if(!h1.j || cmpfrac(ci1,Dn,h1.C,h1.D)>0){ h1.j=i1; h1.C=ci1; h1.D=Dn; closes=1; } }
       else { v=cld1/(ald1-ldexpl(1.0L,d1)); h1.amb=1; }
       v*=(1-EPS); if(v>lo) lo=v;
     }
-    if(hi<lo) continue;
+    if(hi<lo){ COVER(e+q); continue; }
     PATH[i]=q;
     if(closes) close_here(h1.C,h1.D,i1,d1);     /* this prefix is itself a cycle word (z0 = C/D) */
     node(r1,e+q,i1,d1,A1,Ai1,c1 /* c_{i+1} mod 2^64 */,ex1,ai1,ci1,ald1,cld1,lo,hi,h1, ex1? i1 : iex);
   }
   /* tail: all q >= q0, one class mod 2^(e+q0-1) */
   u64 u = t0 & ((((u64)1)<<(q0-1))-1);
+  COVER(e+q0-1);
   leaf(r + (u<<e), e+q0-1, zlo, zhi, i, d, ex, ai, ci, &h, iex);
 }
 
@@ -222,8 +226,9 @@ int main(int argc,char**argv){
   clock_t c0=clock();
   HB h0; h0.j=0; h0.amb=0; h0.D=0; h0.C=0; h0.z = SG>0 ? 1e4000L : -1.0L;
   if(NB) node(1,1,0,0,1,1,0,1,1,0,1.0L,0.0L,0.0L,Z*(1+1e-9L),h0,0);
+  if(HYB_PROGRESS) HYB_PROGRESS((double)DONEW);
   double sec=(double)(clock()-c0)/CLOCKS_PER_SEC;
-  fprintf(stderr,"STATS nodes=%llu leaves=%llu walked=%llu steps=%llu bigwalks=%llu cycles=%llu (at tree nodes %llu) over=%llu sec=%.3f\n",
-          NODES,LEAVES,CANDS,STEPS,BIGW,CYC,NODECYC,OVER,sec);
+  fprintf(stderr,"COVER %.12Lf\nSTATS nodes=%llu leaves=%llu walked=%llu steps=%llu bigwalks=%llu cycles=%llu (at tree nodes %llu) over=%llu sec=%.3f\n",
+          DONEW,NODES,LEAVES,CANDS,STEPS,BIGW,CYC,NODECYC,OVER,sec);
   return OVER?3:0;
 }
