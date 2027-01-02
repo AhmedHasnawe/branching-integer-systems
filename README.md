@@ -106,6 +106,31 @@ Two papers, Pair Transfer and Tail Family, are available as PDF only.
 
 These programs search systems $an+b$ for cycles, some of them to very deep layers. The layer of a cycle is $L=t+k$, the number of multiplications plus the number of divisions. Every depth below is the range of a finished run, and says nothing beyond that range.
 
+### How the programs evolved
+
+Each program grew out of a limit of the one before it. Read in this order, they show how the ideas followed one another.
+
+1. **Minimum search** ([`cyc.c`](analyses/cutoff_layer/cyc.c)). Every cycle has a smallest element $m$, and its length bounds $m$: $m\le b/(2^{k/t}-a)$. So each pair $(t,k)$ leaves only finitely many starts. Limit: 128-bit numbers, so for $a\ge5$ some starts grow too large and stay undecided.
+2. **Words and necklaces** ([`neck.c`](analyses/necklace_explorer/neck.c)). Instead of numbers, read the words $Q$ themselves, one per rotation class, and test $D\mid bC$. Exhaustive, but the number of words doubles with each layer, so it stops near $L=50$.
+3. **Effective nuclei scanner** ([original program](analyses/effective_nuclei_scanner/original_program/README.md), re-implemented in [`scanner_check.py`](analyses/effective_nuclei_scanner/scanner_check.py)). Written in an earlier AI conversation. For each pair $(t,k)$ it divides out $g=\gcd(D,b)$, so it searches the smaller system $an+g$, and it writes a full structural report for every word: the families $G_Q$, $L_Q$ and $B_Q$, the C-defect $E_Q$, the cycle lock and the channel of $C$. Exact Python integers, positive cycles only. Limit: it walks again for every pair, and there are about $L^2/2$ pairs, so its time grows about as $L^{3.4}$.
+4. **Hybrid tree** ([`hyb.c`](analyses/hybrid_explorer/hyb.c)). Joins 1 and 2: each prefix of a word fixes the smallest element to one residue class, so the words form a tree that is cut by the bound of step 1. Dividing by $b$ turns every system $an+b$ into the root $an+1$, so one tree serves every $b$ at once. Each start is walked only once, with exact integers and both signs.
+5. **Divisor first** ([`inv.c`](analyses/sterility/inverse/inv.c), then the [relation-injection scanner](analyses/relation_injection_scanner/README.md)). Keep only the pairs whose $D$ can divide $bC$, then meet in the middle modulo $N=\lvert D\rvert/\gcd(\lvert D\rvert,b)$. A check by a different route, limited to $L$ near 50 to 60.
+6. **Peak tracer** ([`maxtrace.c`](analyses/mersenne_pure/maxtrace.c), [Mersenne scanner](analyses/mersenne_scanner/README.md)). For $a=2^r-1$ the largest element of a cycle lies in one class modulo $2^r$, which gives every layer at once for cycles below a size bound.
+7. **Exact deep searches** ([`search.cpp`](analyses/spm_layer_search/search.cpp), [`deficit_search.cpp`](analyses/spm_example_511n165/deficit_search.cpp)). Exact big integers also in the bounds, to reach $L=10{,}000$ to $40{,}000$ for SPM systems.
+8. **Pure Mersenne nuclei scanner** ([source and checks](analyses/hybrid_nuclei_scanner/README.md)). Joins 3 and 4: the window and options of the nuclei scanner, the search of the hybrid tree, each cycle as its chain of odd elements with the nuclei scanner's full report, and only pure Mersenne systems ($a=2^r-1$, $b$ odd, $\gcd(a,b)=1$) can be entered. On 108 cycles and 6,000 words its report equals the original scanner's field by field.
+
+Speed of step 3 against steps 4 and 8, on the same systems and layers (positive cycles, one core). Both find exactly the same cycles in all 17 runs (11 systems).
+
+| System | $L$ | Nuclei scanner (step 3) | Hybrid tree (step 4) | Hybrid nuclei scanner (step 8) |
+|:--|:--|:--|:--|:--|
+| $5n+27$ | 300 | 1.04 s | 0.011 s | 0.017 s |
+| $7n+45$ | 300 | 0.76 s | 0.009 s | 0.015 s |
+| $7n+5$ | 1000 | 30.0 s | 0.036 s | 0.041 s |
+| $5n+27$ | 1000 | 60.1 s | 0.084 s | 0.090 s |
+| $3n+1$ | 2000 | 598 s | 0.005 s | 0.010 s |
+
+About 30 to 50 times of this gap come from Python against C; the rest comes from one shared tree instead of one search per pair $(t,k)$.
+
 ### Deep searches
 
 | Program | What it does | How far it went | Papers |
@@ -128,6 +153,7 @@ These read the words themselves. Their cost grows quickly with the layer, so the
 | [`inv.c`](analyses/sterility/inverse/inv.c) | Starts from the divisors of $D$ and keeps only the pairs $(t,k)$ that can hold a native cycle. | $L\le44$ over thousands of systems | 8.1, 15.1 |
 | [`cyc.c`](analyses/cutoff_layer/cyc.c) | The first and simplest search, from the smallest element. Reports the starts that grow past $2^{120}$ and are left undecided. | $L\le1000$, with undecided starts for $a\ge5$ | 15.1, 19.1, 19.2 |
 | [`scanner_check.py`](analyses/effective_nuclei_scanner/scanner_check.py) | Reduces each pair $(t,k)$ by $\gcd(D,b)$ before searching. | $L\le400$ for $7n+45$ and $7n+61$ | 18.2, 19.1, 19.2 |
+| [Nuclei scanner, original](analyses/effective_nuclei_scanner/original_program/README.md) | The original program behind `scanner_check.py`, kept as its Python 3.14 bytecode with a full listing. | $L\le2000$ for $3n+1$ in the speed test (598 s) | |
 
 ### Programs with a window
 
@@ -140,6 +166,7 @@ The on-screen text is in Arabic. The Windows programs are given as source code o
 | [Method comparison](analyses/method_compare/README.md) | Runs the hybrid, minimum and divisor-first searches on one system and compares their times |
 | [Relation-injection scanner](analyses/relation_injection_scanner/README.md) | The same three searches, after injecting the relations between $a$, $b$, $C$ and $D$ |
 | [Mersenne scanner](analyses/mersenne_scanner/README.md) | The peak tracer and the hybrid search for systems with $a=2^r-1$ |
+| [Pure Mersenne nuclei scanner](analyses/hybrid_nuclei_scanner/README.md) | The nuclei scanner's window with the hybrid search, for pure Mersenne systems only; each cycle as its odd elements with the full report |
 | [Phone page](analyses/android_app/index.html) | One web page that runs the searches in any browser. Download the file and open it |
 
 ### Build and run

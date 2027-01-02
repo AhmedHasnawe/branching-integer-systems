@@ -35,11 +35,11 @@ typedef unsigned __int128 u128; typedef unsigned long long u64;
 static long A; static int SG, LMAX; static long double LA;
 static long double *ZT, *SZ; static int *TMT; static long double *TMZ; static int NTM;
 static long *BL; static int NB; static long BMAX; static int COPRIME_A, NATIVE_ONLY;
-static int WORD[1<<16]; static int PATH[4096];
+static int *WORD, *PATH;   /* sized LMAX+2 in main */
 static int NOTREE, NOTMAX, NORESUME;
 static u64 NODES, LEAVES, CANDS, STEPS, CYC, BIGW, OVER;
 #define EPS 1e-12L
-#define NL 160   /* limbs: 10240 bits */
+static int NL; static u64 *BIGBUF;   /* limbs for big walks: sized in main from a and Lmax, so a walk never overflows */
 
 static int ctz128(u128 y){ u64 lo=(u64)y; return lo? __builtin_ctzll(lo) : 64+__builtin_ctzll((u64)(y>>64)); }
 static long gcdl(long x,long y){ while(y){long r=x%y;x=y;y=r;} return x<0?-x:x; }
@@ -112,7 +112,7 @@ static void walk(u64 x0,long b,int i0,int d0,int ex,u128 ai,u128 ci,const HB*h,i
   }
   for(;;){
     u128 y;
-    if(x>LIM){ u64 L[NL]; memset(L,0,sizeof L); L[0]=(u64)x; L[1]=(u64)(x>>64); walk_big(L,L[1]?2:1,x0,b,i,d,Tm); return; }
+    if(x>LIM){ u64 *L=BIGBUF; L[0]=(u64)x; L[1]=(u64)(x>>64); walk_big(L,L[1]?2:1,x0,b,i,d,Tm); return; }
     if(SG>0) y=x*A+b; else { u128 ax=x*A; if(ax<=(u128)b) return; y=ax-b; }
     int q=ctz128(y); x=y>>q; WORD[i++]=q; d+=q; STEPS++;
     if(i+d>LMAX) return;
@@ -138,15 +138,18 @@ static void leaf(u64 r,int e,long double zlo,long double zhi,int i0,int d0,int e
 
 /* node: z0 = r mod 2^e, e=d+1; i letters done; am = a^i mod 2^64, aim = a^{-i} mod 2^64, cm = c_i mod 2^64;
    ex: ai, ci exact (u128) valid;  ald, cld long double approximations */
+/* progress: share of the odd residue classes mod 2^e already finished (a class mod 2^E weighs 2^-(E-1); root = 1) */
+void (*HYB_PROGRESS)(double)=0; static long double DONEW=0;
+#define COVER(E) (DONEW+=ldexpl(1.0L,-((E)-1)))
 static void node(u64 r,int e,int i,int d,u64 am,u64 aim,u64 cm,int ex,u128 ai,u128 ci,
                  long double ald,long double cld,long double zlo,long double zhi,HB h,int iex){
-  NODES++;
+  NODES++; if(HYB_PROGRESS && !(NODES&1023)) HYB_PROGRESS((double)DONEW);
   /* length prunes only while exact: a candidate that already closed inside the prefix was emitted at that node */
   if(ex){ if(i+1<LMAX && SZ[i+1]*(1+1e-9L) < zhi) zhi=SZ[i+1]*(1+1e-9L);
-          if(i+1>=LMAX || zhi<zlo) return; }
+          if(i+1>=LMAX || zhi<zlo){ COVER(e); return; } }
   long double cap=(long double)BMAX*zhi;
-  if(ldexpl(1.0L,e) > cap){ leaf(r,e,zlo,zhi,i,d,ex,ai,ci,&h,iex); return; }
-  if(NOTREE){ /* ablation: plain minimum search, every odd x <= b*zhi */
+  if(ldexpl(1.0L,e) > cap){ COVER(e); leaf(r,e,zlo,zhi,i,d,ex,ai,ci,&h,iex); return; }
+  if(NOTREE){ COVER(e); /* ablation: plain minimum search, every odd x <= b*zhi */
     for(int j=0;j<NB;j++){ long b=BL[j]; u64 xm=(u64)(b*zhi*(1+EPS))+1; for(u64 x=1;x<=xm;x+=2){
       if(x%A==0) continue;
       if(NATIVE_ONLY && gcdl((long)(x%(u64)b),b)!=1) continue;
@@ -163,7 +166,7 @@ static void node(u64 r,int e,int i,int d,u64 am,u64 aim,u64 cm,int ex,u128 ai,u1
   if(ex){ u128 lim=((u128)1)<<100; if(ai < lim/(u128)A && ci < lim/(u128)A){ ai1=ai*(u128)A; ci1=ci*(u128)A+(((u128)1)<<d); ex1=1; } }
   long double ald1=ald*A, cld1=cld*A+ldexpl(1.0L,d);
   for(int q=1;q<q0;q++){
-    int d1=d+q; if(ex && i1+d1>LMAX) break;
+    int d1=d+q; if(ex && i1+d1>LMAX){ for(int qq=q;qq<q0;qq++) COVER(e+qq); break; }
     u64 u = (t0 + (((u64)1)<<(q-1))) & ((((u64)1)<<q)-1);
     u64 r1 = r + (u<<e);
     long double lo=zlo, hi=zhi; HB h1=h; int closes=0;
@@ -176,20 +179,21 @@ static void node(u64 r,int e,int i,int d,u64 am,u64 aim,u64 cm,int ex,u128 ai,u1
         v*=(1+EPS); if(v<hi) hi=v; }
     } else {
       int above = ex1 ? (ai1 > (((u128)1)<<d1)) : (ald1 > ldexpl(1.0L,d1)*(1+1e-15L));
-      if(!above) continue;
+      if(!above){ COVER(e+q); continue; }
       long double v;
       if(ex1){ u128 Dn=ai1-(((u128)1)<<d1); v=(long double)ci1/(long double)Dn;
                if(!h1.j || cmpfrac(ci1,Dn,h1.C,h1.D)>0){ h1.j=i1; h1.C=ci1; h1.D=Dn; closes=1; } }
       else { v=cld1/(ald1-ldexpl(1.0L,d1)); h1.amb=1; }
       v*=(1-EPS); if(v>lo) lo=v;
     }
-    if(hi<lo) continue;
+    if(hi<lo){ COVER(e+q); continue; }
     PATH[i]=q;
     if(closes) close_here(h1.C,h1.D,i1,d1);     /* this prefix is itself a cycle word (z0 = C/D) */
     node(r1,e+q,i1,d1,A1,Ai1,c1 /* c_{i+1} mod 2^64 */,ex1,ai1,ci1,ald1,cld1,lo,hi,h1, ex1? i1 : iex);
   }
   /* tail: all q >= q0, one class mod 2^(e+q0-1) */
   u64 u = t0 & ((((u64)1)<<(q0-1))-1);
+  COVER(e+q0-1);
   leaf(r + (u<<e), e+q0-1, zlo, zhi, i, d, ex, ai, ci, &h, iex);
 }
 
@@ -198,6 +202,10 @@ int main(int argc,char**argv){
   A=atol(argv[1]); long blo=atol(argv[2]), bhi=atol(argv[3]); SG=atoi(argv[4]); LMAX=atoi(argv[5]); NATIVE_ONLY = argc>6 && !strcmp(argv[6],"native");
   NOTREE = getenv("HYB_NOTREE")!=0; NOTMAX = getenv("HYB_NOTMAX")!=0; NORESUME = getenv("HYB_NORESUME")!=0;
   LA=log2l((long double)A);
+  /* a walk has i+d <= LMAX with d >= i, and each letter adds at most log2(a) bits: bits <= 128 + log2(a) LMAX */
+  NL=(int)((128.0L+(LA+1.0L)*LMAX)/64.0L)+8; BIGBUF=malloc(sizeof(u64)*NL);
+  WORD=malloc(sizeof(int)*(LMAX+2)); PATH=malloc(sizeof(int)*(LMAX+2));
+  if(!BIGBUF||!WORD||!PATH){ fprintf(stderr,"out of memory\n"); return 2; }
   BL=malloc(sizeof(long)*(bhi/2+2)); NB=0; COPRIME_A=1;
   for(long b=blo;b<=bhi;b++) if(b&1){ if(gcdl(A,b)!=1) continue; BL[NB++]=b; if(b>BMAX) BMAX=b; }
   ZT=calloc(LMAX+2,sizeof(long double)); SZ=calloc(LMAX+3,sizeof(long double));
@@ -222,8 +230,9 @@ int main(int argc,char**argv){
   clock_t c0=clock();
   HB h0; h0.j=0; h0.amb=0; h0.D=0; h0.C=0; h0.z = SG>0 ? 1e4000L : -1.0L;
   if(NB) node(1,1,0,0,1,1,0,1,1,0,1.0L,0.0L,0.0L,Z*(1+1e-9L),h0,0);
+  if(HYB_PROGRESS) HYB_PROGRESS((double)DONEW);
   double sec=(double)(clock()-c0)/CLOCKS_PER_SEC;
-  fprintf(stderr,"STATS nodes=%llu leaves=%llu walked=%llu steps=%llu bigwalks=%llu cycles=%llu (at tree nodes %llu) over=%llu sec=%.3f\n",
-          NODES,LEAVES,CANDS,STEPS,BIGW,CYC,NODECYC,OVER,sec);
+  fprintf(stderr,"COVER %.12Lf\nSTATS nodes=%llu leaves=%llu walked=%llu steps=%llu bigwalks=%llu cycles=%llu (at tree nodes %llu) over=%llu sec=%.3f\n",
+          DONEW,NODES,LEAVES,CANDS,STEPS,BIGW,CYC,NODECYC,OVER,sec);
   return OVER?3:0;
 }

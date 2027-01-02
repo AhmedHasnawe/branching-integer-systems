@@ -22,7 +22,8 @@ The programs, small data tables and notes behind the papers. Folder names match 
 | `spm_layer_search` | `search.cpp`, the exact search of SPM systems $r=8,\dots,12$, with its results and check scripts | spm_synthesis |
 | `spm_example_511n165` | `deficit_search.cpp`, the worked example $511n+165$ deficit by deficit | spm_synthesis |
 | `mersenne_scanner` | Source of the Mersenne scanner | mersenne_pure_systems |
-| `effective_nuclei_scanner` | `scanner_check.py`, a re-implementation of the scanner's engine (native test corrected 2027-01-01) | mersenne_systems_sawknot, system_7n45, system_7n61 |
+| `hybrid_nuclei_scanner` | Source of the hybrid nuclei scanner (hybrid search + nuclei report) and its checks against the original scanner | |
+| `effective_nuclei_scanner` | `scanner_check.py`, a re-implementation of the scanner's engine (native test corrected 2027-01-01); `original_program`, the original scanner as bytecode with a full listing, and its speed test against `hyb.c` | mersenne_systems_sawknot, system_7n45, system_7n61 |
 | `grade1_certificate` | `grade1_certificate.py` and its output: the corrected grade-one certificate for $5n+1$ and $13n+1$ (see `ERRATA.md`) | method_5n1, prediction_13n1 |
 | `random100` | Protocol, predictions and tables of the 700 random systems | birth_lattice_random_systems |
 | `7n+45`, `7n+61`, `13n+1` | Predictions, cycle tables and scripts for each system | system_7n45, system_7n61, prediction_13n1 |

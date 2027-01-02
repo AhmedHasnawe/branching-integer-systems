@@ -21,6 +21,7 @@
 #include <sstream>
 #include "mcore.hpp"
 extern "C" int hyb_main(int,char**);
+extern "C" { FILE* HYBOUT=0; }
 using std::wstring; using std::string;
 enum{ IA=100,IBLO,IBHI,ISG,IKIND,IB,IHYB,IL,IGO,IBAR,IST,ICYC,IVER,ISAVE,IDET };
 static HWND W,H[200],lab[10]; static HFONT F; static int dpi=96; static HINSTANCE HI;
@@ -52,14 +53,17 @@ static void runHyb(Job& j,int s,const std::vector<long>& bl){   // one child per
   std::vector<std::pair<long,long>> ranges; for(auto& kv:red) ranges.push_back({kv.first,kv.first});
   if(red.size()>8){ ranges.clear(); ranges.push_back({red.begin()->first,red.rbegin()->first}); }
   for(auto& rg:ranges){ if(j.stop) return;
-    wchar_t cmd[1024]; swprintf(cmd,1024,L"\"%ls\" --hyb %ld %ld %ld %d %d%ls",me,j.a,rg.first,rg.second,s,j.L,j.native?L" native":L"");
-    SECURITY_ATTRIBUTES sa{sizeof sa,0,TRUE}; HANDLE rd,wr; CreatePipe(&rd,&wr,&sa,0); SetHandleInformation(rd,HANDLE_FLAG_INHERIT,0);
-    STARTUPINFOW si{sizeof si}; si.dwFlags=STARTF_USESTDHANDLES; si.hStdOutput=wr; si.hStdError=GetStdHandle(STD_ERROR_HANDLE); si.hStdInput=0;
-    PROCESS_INFORMATION pi{}; if(!CreateProcessW(0,cmd,0,0,TRUE,CREATE_NO_WINDOW,0,0,&si,&pi)){ CloseHandle(rd); CloseHandle(wr); j.err="cannot start hybrid"; return; }
-    CloseHandle(wr); j.child=pi.hProcess; string buf; char tmp[65536]; DWORD n;
-    while(ReadFile(rd,tmp,sizeof tmp,&n,0)&&n) buf.append(tmp,n);
-    WaitForSingleObject(pi.hProcess,INFINITE); DWORD code=0; GetExitCodeProcess(pi.hProcess,&code); CloseHandle(pi.hProcess); CloseHandle(pi.hThread); CloseHandle(rd); j.child=0;
-    if(j.stop) return; if(code!=0){ j.err="hybrid stopped with code "+std::to_string(code); }
+    // 2027-01-02: the child writes to a temporary file (hybout.h), not to a pipe on stdout: on real Windows a window
+    // program can have no valid stdout, and the hybrid then returned nothing.
+    wchar_t dir[MAX_PATH],tf[MAX_PATH]; GetTempPathW(MAX_PATH,dir); if(!GetTempFileNameW(dir,L"msh",0,tf)){ j.err="cannot create a temporary file"; return; }
+    wchar_t cmd[1600]; swprintf(cmd,1600,L"\"%ls\" --hyb \"%ls\" %ld %ld %ld %d %d%ls",me,tf,j.a,rg.first,rg.second,s,j.L,j.native?L" native":L"");
+    STARTUPINFOW si{sizeof si}; PROCESS_INFORMATION pi{};
+    if(!CreateProcessW(0,cmd,0,0,FALSE,CREATE_NO_WINDOW,0,0,&si,&pi)){ DeleteFileW(tf); j.err="cannot start hybrid"; return; }
+    j.child=pi.hProcess; WaitForSingleObject(pi.hProcess,INFINITE); DWORD code=0; GetExitCodeProcess(pi.hProcess,&code); CloseHandle(pi.hProcess); CloseHandle(pi.hThread); j.child=0;
+    string buf; { HANDLE h=CreateFileW(tf,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,0,OPEN_EXISTING,0,0);
+      if(h!=INVALID_HANDLE_VALUE){ char tmp[65536]; DWORD n; while(ReadFile(h,tmp,sizeof tmp,&n,0)&&n) buf.append(tmp,n); CloseHandle(h); } }
+    DeleteFileW(tf);
+    if(j.stop) return; if(code!=0){ j.err="hybrid stopped with code "+std::to_string(code); } else if(buf.find("END")==string::npos){ j.err="hybrid gave no end mark (output lost)"; }
     std::istringstream in(buf); string line;
     while(std::getline(in,line)){ if(line.size()<2||line[0]!='W') continue; std::istringstream ls(line.substr(2)); long a,b; int sg,t,k; ls>>a>>b>>sg>>t>>k; std::vector<int> wd(t); for(auto& q:wd) ls>>q;
       auto it=red.find(b); if(it==red.end()) continue;
@@ -168,12 +172,12 @@ static LRESULT CALLBACK proc(HWND h,UINT u,WPARAM a,LPARAM l){ switch(u){
   case WM_DESTROY: if(J){ J->stop=true; if(J->child) TerminateProcess(J->child,1); if(J->th.joinable()) J->th.join(); } PostQuitMessage(0); return 0; }
   return DefWindowProcW(h,u,a,l); }
 
-static int hybMode(int n,wchar_t** v){   // child process: run hyb.c with stdout = the pipe
-  HANDLE o=GetStdHandle(STD_OUTPUT_HANDLE); if(o&&o!=INVALID_HANDLE_VALUE){ int fd=_open_osfhandle((intptr_t)o,_O_WRONLY|_O_BINARY); if(fd>=0){ _dup2(fd,1); } }
-  freopen("NUL","w",stderr); setvbuf(stdout,0,_IOFBF,1<<16);
-  std::vector<string> s; for(int i=1;i<n;i++){ wstring x=v[i]; s.push_back(string(x.begin(),x.end())); }
-  std::vector<char*> av; av.push_back((char*)"hyb"); for(size_t i=1;i<s.size();i++) av.push_back((char*)s[i].c_str()); av.push_back(0);
-  int r=hyb_main((int)av.size()-1,av.data()); fflush(stdout); return r; }
+static int hybMode(int n,wchar_t** v){   // child process: --hyb <outfile> a b_lo b_hi sign L [native]
+  if(n<3) return 2; HYBOUT=_wfopen(v[2],L"wb"); if(!HYBOUT) return 4; setvbuf(HYBOUT,0,_IOFBF,1<<16);
+  freopen("NUL","w",stderr);
+  std::vector<string> s; for(int i=3;i<n;i++){ wstring x=v[i]; s.push_back(string(x.begin(),x.end())); }
+  std::vector<char*> av; av.push_back((char*)"hyb"); for(auto& x:s) av.push_back((char*)x.c_str()); av.push_back(0);
+  int r=hyb_main((int)av.size()-1,av.data()); fprintf(HYBOUT,"END\n"); fclose(HYBOUT); return r; }
 static int cli(int n,wchar_t** v){ if(n<9) return 2; J.reset(new Job); J->a=_wtol(v[2]); J->blo=_wtol(v[3]); J->bhi=_wtol(v[4]); J->sign=_wtoi(v[5]); J->B=_wcstoui64(v[6],0,10); J->L=_wtoi(v[7]);
   if(mersR(J->a)<2) return 2; work(J.get()); string d=csv(*J); d+="# verdict (utf-16 shown in window): elapsed "+std::to_string(J->sec)+" s\n"; return writeFile(v[8],d)?0:3; }
 
