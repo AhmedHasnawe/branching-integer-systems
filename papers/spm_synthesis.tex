@@ -33,6 +33,8 @@ and the region below the ray}
 \begin{document}
 \maketitle
 
+\noindent\textbf{Version 3 (2 January 2027).} All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
+
 \noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the fixed-layer form of the ordered test (Proposition~\ref{prop:jump}, Computational result~\ref{obs:layer}), the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
 
 \begin{abstract}
@@ -564,6 +566,96 @@ instead of $t^{0.003}$. None of it is new for the Collatz problem itself: the pu
 classical setting of Eliahou and Simons--de Weger, linked here to the Mersenne excess by $\delta=e+t\lambda$.
 
 %=====================================================================
+\section{Everything again with the integers injected: the layer view}\label{sec:layer}
+Before this article is approved the computations were redone in the integer lattice of pairs, with the layer $L=t+k$ fixed and $t,k$ integers.
+This section states each law in that form, re-checks it, and records what changes. In short: no earlier number changes, two new laws appear
+(Propositions~\ref{prop:adjD} and Theorem~\ref{thm:top}), and the open problem on the numerator along a layer becomes much smaller for SPM.
+
+\subsection{Coordinates}
+For the layer $L$ put
+$$D_L(t)=2^{L-t}-a^{t},\qquad X_L(t)=\frac{2^{L-t}}{a^{t}}=\frac{2^{L}}{(2a)^{t}},\qquad \mu_a=\log_2(2a)=r+1-\lambda ,$$
+$$\delta_L(t)=\log_2X_L(t)=L-t\,\mu_a=e+t\lambda,\qquad d=(r+1)\,t-L .$$
+So the real-ray distance $\delta$ of Section~\ref{sec:rays} is simply the distance of the integer $L$ above the multiple $t\mu_a$. Let $t^{*}(L)$ be the largest $t$ with
+$D_L(t)>0$ (the \emph{top pair} of the layer) and $\delta_L=\delta_L(t^{*})$. Since $\mu_a$ is irrational,
+$$0<\delta_L<\mu_a,\qquad \frac{\delta_L}{\mu_a}=\Big\{\frac{L}{\mu_a}\Big\},\qquad \delta_L(t)=\delta_L+(t^{*}-t)\,\mu_a .$$
+Moving down the layer by one pair multiplies $X$ by $2a$ (Proposition~\ref{prop:jump}) and adds $\mu_a\approx r+1$ to $\delta$.
+
+\subsection{Neighbouring denominators of one layer (new)}
+\begin{proposition}[adjacent denominators]\label{prop:adjD}\PR\
+In every layer,
+$$D_L(t)=2\,D_L(t+1)+(2a-1)\,a^{t},\qquad \gcd\big(D_L(t),D_L(t+1)\big)=\gcd\big(2a-1,\,D_L(t)\big).$$
+More generally, let $p$ be a prime with $p\nmid 2a$ and $a\equiv2^{s}\pmod p$ for some $s$. Then
+$$p\mid D_L(t)\iff L\equiv(s+1)\,t\pmod{\mathrm{ord}_p2}.$$
+In particular every prime $p\mid 2a-1$ ($s\equiv-1$) divides \emph{all} denominators of the layer $L$ or none of them, according to whether $\mathrm{ord}_p2\mid L$.
+\end{proposition}
+\begin{proof}
+$2D_L(t+1)=2^{L-t}-2a\cdot a^{t}=D_L(t)-(2a-1)a^{t}$. As $D_L$ is odd and prime to $a$, the gcd reduces to $\gcd(2a-1,D_L(t+1))$, and by the same identity to
+$\gcd(2a-1,D_L(t))$. Modulo $p$: $D_L(t)\equiv2^{L-t}-2^{st}=2^{st}\big(2^{L-(s+1)t}-1\big)$. For $p\mid2a-1$ we have $2a\equiv1$, so $s\equiv-1$.
+\end{proof}
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}\toprule
+system & $2a-1$ & $\mathrm{ord}_{p}2$ & the prime divides every $D_L(t)$ of the layer exactly when\\\midrule
+$3n+1$ & $5$ & $4$ & $4\mid L$\\
+$7n+b$ & $13$ & $12$ & $12\mid L$\\
+$511n+b$ & $1021$ (prime) & $340$ & $340\mid L$\\
+$8191n+b$ & $16381$ (prime) & $16380$ & $16380\mid L$\\\bottomrule
+\end{tabular}
+\end{center}
+Since $b\le255<1021$, in the layers $L\equiv0\pmod{340}$ every cycle of $511n+b$ must absorb the whole prime $1021$ into its numerator ($\beta\mid b$).
+\CO\ Checked with exact integers for $a\in\{3,7,15,31,63,127,255,511,8191\}$ and $L<200$: $28{,}706$ neighbouring pairs and $1{,}095{,}194$ (pair, prime) cases with $p<300$, $0$ failures.
+
+\subsection{Only the top pair of a layer can pass the ordered test (new)}
+By Theorem~\ref{thm:ordered} and the proof of Theorem~\ref{thm:dwin}, a pair $(t,L-t)$ below the ray passes the ordered test exactly when
+$$0<\delta_L(t)\le G(t),\qquad\text{equivalently}\qquad 1<X_L(t)\le R_t .$$
+\begin{theorem}[top-pair law]\label{thm:top}\PR\
+If $R_{t^{*}}<2a$ (that is $G(t^{*})<\mu_a$), then in the layer $L$ at most one pair passes the ordered test, namely the top pair, and it passes exactly when
+$$\Big\{\frac{L}{\mu_a}\Big\}\ \le\ \frac{G(t^{*}(L))}{\mu_a}.$$
+\end{theorem}
+\begin{proof}
+For $t<t^{*}$, $\delta_L(t)=\delta_L+(t^{*}-t)\mu_a>\mu_a>G(t^{*})\ge G(t)$, since $G$ increases.
+\end{proof}
+\begin{corollary}[the ordered test never ends for SPM]\PR\
+For every SPM system infinitely many layers survive the ordered test.
+\end{corollary}
+\begin{proof}
+The layers with $t^{*}(L)=t$ have $\delta_L\in\{\lceil t\mu_a\rceil-t\mu_a+j\}$, so the best of them has $\delta_L=1-\{t\mu_a\}$. As $\mu_a$ is irrational,
+$\{t\mu_a\}>1-G(t_1)$ for infinitely many $t\ge t_1$ (Kronecker), and $G$ increases.
+\end{proof}
+So in the layer view the test reads one number per layer: the fractional part of $L/\log_2(2a)$. Its share of surviving layers is about $G(t)/\mu_a$, and by
+Theorem~\ref{thm:growth} $R_t$ reaches $2a$ only near $t\approx(2a)^{2a^{2}/(br)}$, which for $511n+165$ is of order $10^{1058}$ (up to the $O(1)$ term). So for SPM every practical layer has at most one candidate pair.
+For $3n+1$ the condition $R_t<6$ holds up to $t=11{,}461{,}396$, which is why layers could still be fully rejected until $L=29{,}597{,}345$ (Computational result~\ref{obs:layer});
+after that every layer has a passing pair.
+This answers part of the open question after the limitation theorem: for SPM too, the ordered test alone never closes all layers.
+
+\subsection{The worked examples, layer by layer}
+\CO\ Every layer was tested pair by pair with exact integers ($2^{L-t}\prod a u_i\le a^{t}\prod(au_i+b)$) and compared with the one-number criterion of Theorem~\ref{thm:top}:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}\toprule
+system & layers tested & surviving & with $\ge2$ passing pairs & survivor not top & criterion mismatches\\\midrule
+$511n+165$ & $11..40{,}000$ & $141$ & $0$ & $0$ & $0$\\
+$8191n+129$ & $15..80{,}000$ & $3$ & $0$ & $0$ & $0$\\
+$3n+1$ & $4..20{,}000$ & $9{,}701$ & $0$ & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $511n+165$ the surviving layers split by deficit into $11,11,12,12,13,13,14,13,14,14$ layers for $d=1..10$: exactly the window sizes of certificate (b) in
+Section~\ref{sec:below}, regrouped. Those $127$ layers, from $L=3549$ ($t=355$, $d=1$) on, are the only layers below $38{,}989$ that needed a trace, and all were closed there; the first open layer is
+$L=38{,}989$ ($t=3900$, $d=11$). Out of the last $4000$ layers tested the surviving share is $0.0035$, against $G(t^{*})/\mu_a=0.0039$.
+For $8191n+129$ no layer below $79{,}491$ has a pair below the ray with $D>0$ at all, and up to $80{,}000$ only the layers $79{,}491$, $79{,}505$, $79{,}519$ survive
+($t=5678,5679,5680$, all $d=1$; these three are not traced here and stay open). For $3n+1$ the first surviving layer is $L=13$, the pair $(5,8)$ of the rational cycle $\frac1{13}(319,\dots)$ above, and the share of
+surviving layers near $L=20{,}000$ is $0.544$ against $G(t^{*})/\mu_a=0.547$; every layer still holds at most one passing pair, as Theorem~\ref{thm:top} requires while $R_t<6$.
+Lists of the surviving layers: \texttt{analyses/spm\_layer\_view/}.
+
+\subsection{What changes and what does not}
+\begin{enumerate}[leftmargin=1.5em]
+\item No earlier number changes: the period windows, $Z_d$, the traces, the ray classification and the $3n+1$ layer results are the same pairs regrouped by layer.
+\item The ordered test, the deficit window and the minimum bound all depend on the layer only through $\delta_L=\mu_a\{L/\mu_a\}$ and $t^{*}(L)$. For the surviving pair the two minimum bounds read
+$$m\ \le\ \frac{b}{a\,(2^{\delta_L/t^{*}}-1)},\qquad m\ \le\ \Big\lfloor\frac{b\,C^{*}(t^{*},L-t^{*})}{D_L(t^{*})}\Big\rfloor .$$
+\item The numerator question along a layer (Problem below) shrinks for SPM: since two pairs of one layer never both pass, one needs the numerator only at the top pair. A law between neighbouring numerators is needed only for $3n+1$ beyond $t=11{,}461{,}397$.
+\item The denominator has a layer-wide divisibility law (Proposition~\ref{prop:adjD}); the numerator side of it is open.
+\end{enumerate}
+
+%=====================================================================
 \section{Corrections to the source report}\label{sec:fixes}
 The review of the revised report 31 found no mathematical error. Five points of wording or code were listed; this article applies them.
 \begin{enumerate}[leftmargin=1.5em]
@@ -602,7 +694,7 @@ No verification bound from the Collatz literature enters any SPM result.
 \section{What is proved, what is computed, what is open}
 \paragraph{Proved for every SPM system.} Injection relations; appearance law $\beta\mid b$; repetition; renormalisation and binary picture;
 predecessor congruence; window; first fertile layer $r+1$; ordered product; two-step law (iff); cyclotomic blocks, norm, conjugate and dipole laws;
-birth bound; $\delta=e+t\lambda$ and the minimum bound; deficit window of logarithmic length; growth law $R_t\asymp t^{br/(2a^{2})}$; extremal-rotation bound; limitation theorem at $r=2$; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
+birth bound; $\delta=e+t\lambda$ and the minimum bound; adjacent-denominator law; top-pair law; deficit window of logarithmic length; growth law $R_t\asymp t^{br/(2a^{2})}$; extremal-rotation bound; limitation theorem at $r=2$; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
 
 \paragraph{Proved with an exact finite computation.} $r=8..13$, $b\le255$: $e\le0$ and the list of eight two-cycles; deficit strips of
 Section~\ref{sec:below} (given the searches); $511n+165$, $d\le10$; one-defect cycles for $r=10..16$ (pending the Laurent constants).
@@ -617,10 +709,10 @@ controlling the minimum when $t\lambda$ is within $G(t)$ of an integer from abov
 For a primitive word below the ray, show that the departures from the extremal word that are needed to absorb a cyclotomic block $D_d$ cost more numerator than the budget $C^{*}-MD/b$ allows. By Theorem~\ref{thm:limit} some such divisibility statement is unavoidable.
 \end{problem}
 \begin{problem}[numerator along a layer]
-Along a fixed layer the denominator ratio jumps by $ah$ (Proposition~\ref{prop:jump}). Find the matching law for the numerator: how $C^{*}$ and the attainable residues of $C$ change from $(t,k)$ to $(t+1,k-1)$, and whether the two can stay in step beyond some layer.
+Along a fixed layer the denominator ratio jumps by $ah$ (Proposition~\ref{prop:jump}) and neighbouring denominators satisfy $D_L(t)=2D_L(t+1)+(2a-1)a^{t}$ (Proposition~\ref{prop:adjD}). Find the matching law for the numerator. For SPM only the top pair of each layer matters (Theorem~\ref{thm:top}); a law between neighbouring numerators is needed only where $R_t\ge ah$, as for $3n+1$ beyond $t=11{,}461{,}397$.
 \end{problem}
 \begin{problem}
-Does the limitation theorem hold for SPM ($r\ge3$), or does the tiny exponent $br/(2a^{2})$ let size tests go further there?
+Does the full limitation theorem hold for SPM ($r\ge3$)? For the ordered test it does: infinitely many layers survive (corollary to Theorem~\ref{thm:top}).
 \end{problem}
 \begin{problem}
 Cycles with $e\le-1$ and two or more runs of equal letters (Simons--de Weger type lattice reduction).
@@ -635,6 +727,6 @@ Primes $p\mid t$ dividing two cyclotomic blocks (seen only at $t=6$, $p=3$).
 \paragraph{Data and code.}\sloppy
 Revised report 31 verification archive (\texttt{ray.py}, \texttt{deficit.py}, \texttt{audit.py}, \texttt{search.cpp}, \texttt{example\_8191.py});
 \texttt{analyses/spm\_review\_31/} (independent checks and the full rerun);
-\texttt{analyses/spm\_example\_511n165/}; report 32 verification archive (\texttt{check.py}) and \texttt{analyses/collatz\_spm\_32\_review/}; \texttt{analyses/ray\_gcd\_law/}; \texttt{analyses/spm\_large\_b/}; \texttt{analyses/mersenne\_pure/}.
+\texttt{analyses/spm\_example\_511n165/}; report 32 verification archive (\texttt{check.py}) and \texttt{analyses/collatz\_spm\_32\_review/}; \texttt{analyses/ray\_gcd\_law/}; \texttt{analyses/spm\_large\_b/}; \texttt{analyses/mersenne\_pure/}; \texttt{analyses/spm\_layer\_view/} (layer-view checks of Section~\ref{sec:layer}).
 
 \end{document}
