@@ -33,7 +33,7 @@ and the region below the ray}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) and the inheritance laws between layers (Proposition~\ref{prop:inherit}). All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
+\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) the inheritance laws between layers (Proposition~\ref{prop:inherit}), and a worked example on $3n+17$ (Figure~\ref{fig:walk3n17}). All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
 
 \noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the fixed-layer form of the ordered test (Proposition~\ref{prop:jump}, Computational result~\ref{obs:layer}), the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
 
@@ -766,6 +766,47 @@ $D=34031381$, a prime never demanded before.
 \paragraph{What this shows.} Inheritance is real and exact (Proposition~\ref{prop:inherit}), but it does not separate the fertile layers from the rest: the largest prime at the top pair is new in
 most layers before $L^{*}$ as well as after, and the last fertile cycles of both systems absorbed a brand-new prime in one final step. So the end of fertility is not a break of inheritance;
 the deciding demand is always fresh, and the question stays one of joint divisibility at a new prime.
+
+\subsection{Worked example: how $3n+17$ demands and supplies primes (new)}
+Cycles of $3n+17$: the fixed point $17$ ($L=3$), the cycle through $1$ ($(t,k)=(2,7)$, $L=9$) and the cycle through $23$ ($(18,31)$, $L=49$); none other is known.
+At the top pair of each layer the demand is $M=D/\gcd(D,17)$. All words of each pair were enumerated \CO; ``absorbing'' means $p^{e}\mid C$, and ``random'' is $W/p^{e}$.
+\begin{center}\footnotesize
+\begin{tabular}{@{}rrrrp{6.2cm}r@{}}\toprule
+$L$ & $(t,k)$ & words $W$ & cycle words & primes demanded (first earlier layer; words absorbing / random) & left over\\\midrule
+$9$ & $(2,7)$ & $6$ & $2$ & $7$ (from $L=6$; $2/0.9$); the $17$ of $D=7\cdot17$ comes from $b$ & $1$\\
+$20$ & $(7,13)$ & $924$ & $0$ & $5$ ($L=4$; $147/185$), $1201$ (new; $0/0.8$) & $1201$\\
+$30$ & $(11,19)$ & $43{,}758$ & $0$ & $347141$ (new; $0/0.1$) & all\\
+$40$ & $(15,25)$ & $1.96$M & $0$ & $5^{2}$ ($L=4$; $76725/78450$), $768221$ (new; $6/2.6$) & $25$\\
+$45$ & $(17,28)$ & $13.0$M & $0$ & $419$ (new; $30872/31117$), $332447$ (new; $17/39$) & $419$\\
+$48$ & $(18,30)$ & $51.9$M & $0$ & $5,7,59,2617$ (inherited), $127$ (new); each near random & $5$\\
+$\mathbf{49}$ & $(18,31)$ & $119.8$M & $\mathbf{18}$ & $239$ ($L=28$; $501336/501087$), $433193$ (new; $216/277$); $17$ from $b$ & $\mathbf 1$\\
+$50$ & $(19,31)$ & $86.5$M & $0$ & $19$ ($L=10$), $23$ ($L=7$), $2254513$ (new; $19/38$) & $437=19\cdot23$\\
+$51$ & $(19,32)$ & $206$M & $0$ & $11$ ($L=8$), $431$ ($L=13$), $660769$ (new; $418/312$) & $431$\\
+$52$ & $(20,32)$ & $141$M & $0$ & $5,13,499$ (inherited), $24917$ (new; $10005/5664$) & $13$\\
+$53$ & $(20,33)$ & $347$M & $0$ & $73$ ($L=16$), $4057$, $17231$ (both new) & $4057$\\
+$54$ & $(20,34)$ & $819$M & $0$ & $7$ ($L=6$), $10289$ ($L=27$), $190121$ (new; $15080/4307$) & $10289$\\
+$55$ & $(21,34)$ & $573$M & $0$ & $33587$, $200063$ (both new; near random) & $33587$\\\bottomrule
+\end{tabular}
+\end{center}
+The top pairs of $L=3,6,\dots,15$ lie on the ray and hold only repetitions of the fixed point $17$. The $18$ cycle words at $L=49$ are the $18$ rotations of the one cycle.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\textwidth]{figures/walk_3n17.pdf}
+\caption{$3n+17$, top pair of each layer. (a) Demand $\log_2M$, supply $\log_2W$ and, for the best word, $\log_2(M/\max\gcd(C,M))$, from a full enumeration at the sampled layers.
+(b) Supply minus demand for every layer $6\le L\le200$ (a count, not an enumeration); orange diamonds: $17\mid D$, which lowers the demand by $\log_217=4.1$ bits.}
+\label{fig:walk3n17}
+\end{figure}
+
+\paragraph{What the example shows.}
+\begin{enumerate}[leftmargin=1.5em]
+\item \CO\ The denominator keeps renewing its largest prime: every sampled top pair from $L=20$ on has a prime never demanded before. The inherited primes are the small ones ($5,7,11,13,19,23,\dots$), returning on their lattices (Proposition~\ref{prop:inherit}).
+\item \CO\ The numerator treats each prime like a random residue: the number of words absorbing a prime is close to $W/p$ in every row, small and large primes alike.
+\item \CO\ Prime by prime the numerator keeps up from $L=40$ on, but never all at once: after $L=49$ the best word still leaves a factor ($437$, $431$, $13$, $4057$, \dots). Up to $L=35$ it cannot even absorb the single large prime ($W<p$).
+\item \CO\ The decisive quantity is supply minus demand (Figure~\ref{fig:walk3n17}b). After $L=20$ it is non-negative only at $L=44$ ($+0.07$ bits, no cycle), $L=49$ ($+0.21$, the cycle) and $L=119$ ($+0.46$).
+At $L=49$ and $119$ the supply wins only because $17\mid D$: the offset $b$ itself pays $4.1$ bits of the demand.
+\item \PR\ Where $b$ pays lies on a lattice: $17\mid D_L(t)$ iff $6^{t}\equiv2^{L}\pmod{17}$ (Proposition~\ref{prop:rot2}). Since $2^{10}\equiv6^{4}\pmod{17}$ and $10/4=2.5$ is close to $\log_26=2.585$, the lattice follows the top pairs with step $(\Delta L,\Delta t)=(10,4)$ from $L=49$ to $119$, drifts off, and returns at $L=168$, by which time the gap is $-4$ bits.
+\end{enumerate}
+So in this example the author's picture of two rotations that must meet is right in one precise sense: fertility after $L\approx20$ needs the lattice of the prime of $b$ to sit on a top pair, and even then only a count decides. The open pair is $(t,k)=(46,73)$ at $L=119$: the only later top pair where the count does not speak against a cycle (lower pairs of a layer are worse: their demand is about $\log_26=2.6$ bits larger and their words fewer). Whether it holds one is the question ``is $L=49$ the last fertile layer of $3n+17$'' in its sharpest form.
 
 \subsection{What changes and what does not}
 \begin{enumerate}[leftmargin=1.5em]
