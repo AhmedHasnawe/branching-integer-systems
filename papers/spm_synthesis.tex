@@ -1,0 +1,619 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Computational result}
+\newtheorem{problem}[theorem]{Open problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\PR}{{\upshape\textsc{[proved]}}}
+\newcommand{\CO}{{\upshape\textsc{[computed]}}}
+
+\title{Super-Pure Mersenne Systems: A Unified Account\\[2pt]
+\large Fertile layers, denominator absorption, the ordered product,\\
+and the region below the ray}
+\author{Ahmed Abdalmuhsin Abdalsahib\\
+\small Al-Furat Al-Awsat Technical University, Samawah Technical Institute\\
+\small \texttt{ins.ahmd@atu.edu.iq}}
+\date{2 January 2027}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
+
+\begin{abstract}
+This article gathers in one place everything established so far about the super-pure Mersenne (SPM) systems
+$$T(n)=\frac{an+b}{2^{v_2(an+b)}},\qquad a=2^{r}-1,\ r\ge3,\ b\ \text{odd},\ \gcd(a,b)=1 .$$
+It merges four lines of work: the library articles on fertile layers (no.~31) and denominator absorption (no.~32),
+the revised and extended report on fertile layers with its worked example $8191n+129$, the worked example $511n+165$,
+and a conversation that applied the method to the Collatz map $3n+1$ (the case $r=2$).
+The main results are: (i) every positive cycle is confined to $r$ admissible residue classes, and ordering these states turns
+the cycle product into a decreasing bound; (ii) for every $r\ge8$ and $b\le255$ no positive cycle has positive excess, the
+cycles with zero excess are completely classified, and for $r\ge14$ only the fixed point $n=b$ survives; (iii) how much of the
+denominator the numerator absorbs is governed by cyclotomic blocks, with an explicit law for the two-step and dipole words;
+(iv) below the ray, each fixed deficit $d$ confines the period to a window of width about $\frac{br}{2a}\ln t$, because the ordered bound grows exactly like $t^{\,br/(2a^{2})}$;
+so each deficit is a finite check, and the remaining difficulty is the distance $\delta=t\lambda-d$ of the real ray;
+(v) at $r=2$ (Collatz) the ordered test stops rejecting whole periods after $t=518$, and no size test of any kind can exclude all periods:
+the infinite part must come from divisibility, which is what the absorption laws of (iii) measure.
+Every statement carries its status (\PR\ or \CO), and every result taken from outside this study is labelled structural or computational.
+\end{abstract}
+
+\tableofcontents
+
+\section*{How this article was assembled}
+\begin{center}\small
+\begin{tabular}{@{}p{4.8cm}p{9.9cm}@{}}\toprule
+Source & What it contributes here\\\midrule
+Library article 31, v3 (\texttt{spm\_fertile\_layers}) & window, ray theorem, length-free cap $B(a,b)$, two-step law, first census $r=8..12$\\
+Library article 32, v2 (\texttt{spm\_denominator\_absorption}) & cyclotomic blocks, norm and conjugate laws, level expansion and dipole law, ray cycles of every length for $r=10..16$, one-defect cycles, growing $b$\\
+Revised report 31 (\emph{Fertile layers in super-pure Mersenne systems}, 16 pp.\ + verification archive) & predecessor congruence, ordered product, classification for all $r\ge8$, bit-rotation argument for $r\ge14$, signed searches, deficit strip, example $8191n+129$\\
+Worked example $511n+165$ & per-deficit certificate, inherited cycle, deficits $d\le10$ at every period\\
+Conversation on $3n+1$ & the method at $r=2$, exclusion of $d=1,2$, the distance $\delta$ from the real ray\\
+Parallel report 32 (\emph{The SPM method for positive Collatz cycles}, 14 pp.\ + verification archive) & stopping point of the ordered test, $t^{1/9}$ growth, extremal rotation (Halbeisen--Hungerbühler), departure cost and congruence, Experiment B, published-input bounds, limitation theorem\\
+Reviews (\texttt{analyses/spm\_review\_31}) & every proof checked, every script rerun, five text fixes (Section~\ref{sec:fixes}); report 32 reviewed the same way (\texttt{analyses/collatz\_spm\_32\_review})\\\bottomrule
+\end{tabular}
+\end{center}
+Where two sources prove the same thing, the stronger statement is kept and the weaker one is shown as a corollary, so that no idea is lost.
+
+%=====================================================================
+\section{Setting and the relations between the variables}
+\begin{definition}
+An \emph{SPM system} is $T(n)=(an+b)/2^{v_2(an+b)}$ on odd $n$ with $a=2^{r}-1$, $r\ge3$, $h=2$, $b$ odd and $\gcd(a,b)=1$
+(a pure No-MM system). SPM$_r$ denotes the family for one $r$; PM$_r$ also allows $r=2$, so the Collatz family $3n+b$ is PM$_2$.
+In this article $b\le255$ unless stated otherwise; this cap is part of the question, not a property of the maps.
+\end{definition}
+
+A cycle $n_0\to n_1\to\dots\to n_{t-1}\to n_0$ has $t$ odd steps (multiplications) and letters $q_i=v_2(an_i+b)$; with
+$s_i=q_0+\dots+q_{i-1}$ and $k=s_t$,
+$$L=t+k,\qquad e=k-rt,\qquad L=(r+1)\,t+e,\qquad d=-e=rt-k\ \ (\text{the deficit, when }e<0).$$
+We count the least period $t$ and identify rotations. The \emph{ray} is $k=rt$ ($e=0$).
+
+\paragraph{The cycle equation.}
+$$n_0\,D=b\,C,\qquad D=2^{k}-a^{t},\qquad C=\sum_{i=0}^{t-1}a^{\,t-1-i}\,2^{\,s_i},\qquad \beta=\frac{|D|}{\gcd(|D|,C)} .$$
+
+\paragraph{Shared-relations injection.} \PR\ These relations hold for every word and are used throughout:
+$$C\ \text{odd},\qquad \gcd(C,a)=1,\qquad \gcd(D,2a)=1,\qquad \beta\mid b,\qquad \gcd(\beta,2a)=1 .$$
+($C\equiv a^{t-1}$ mod 2; modulo a prime $p\mid a$ only the last term of $C$ survives; $D$ is odd and $D\equiv 2^{k}\not\equiv0$ mod $p\mid a$.)
+
+\begin{lemma}[appearance law]\label{lem:appear}\PR\
+A system $b$ has an integer cycle with word $Q$ exactly when $\beta(Q)\mid b$. Its sign is the sign of $D$, it is \emph{native} exactly when
+$\beta=b$, and otherwise it is the cycle of the system $\beta$ scaled by $b/\beta$. The value $\gcd(C,D)$ is the same for every rotation of $Q$.
+\end{lemma}
+\begin{proof}
+For the rotated word, $2^{q_0}C(\rho Q)=aC(Q)+D$, so $\gcd(C(\rho Q),D)=\gcd(C(Q),D)$ and divisibility passes to every rotation. If
+$\beta\mid b$, every $n_i=bC_i/D$ is an odd integer and $an_i+b=2^{q_i}n_{i+1}$ with $n_{i+1}$ odd, so the letters are exactly $q_i$.
+Since $\gcd(C/g,\beta)=1$ with $g=\gcd(C,|D|)$, we get $\gcd(n_0,b)=b/\beta$.
+\end{proof}
+
+\begin{lemma}[repetition]\label{lem:rep}\PR\
+For blocks $U,V$: $(C,D)(UV)=a^{t_V}(C,D)(U)+2^{k_U}(C,D)(V)$. Hence repeating $Q$ exactly $h$ times multiplies $C$ and $D$ by the same
+$$R_h=\sum_{j=0}^{h-1}2^{jk}a^{(h-1-j)t},$$
+so absorption persists under repetition without producing a new cycle.
+\end{lemma}
+
+%=====================================================================
+\section{Structure that only Mersenne multipliers have}
+\begin{proposition}[renormalisation and the binary picture]\label{prop:renorm}\PR\
+\begin{enumerate}[leftmargin=1.5em]
+\item $a\,(b+2^{r}u)+b=2^{r}(au+b)$: one step on $n=b+2^{r}u$ is one step on $u$. If $v_2(n-b)=q<r$ then the letter of $n$ is $q$.
+\item The 2-adic fixed point is $n^{*}=-b/a$, whose binary expansion is the $r$-bit block of $b$ repeated forever.
+\item If $T(n)<n$ then $n\equiv b\pmod{2^{r}}$; hence the maximum of every cycle is $\equiv b\pmod{2^{r}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[predecessor congruence]\label{prop:adm}\PR\
+Every state of a positive cycle lies in
+$$N_{r,b}=\big\{\,n>0\ \text{odd}:\ n\equiv 2^{j}b \pmod a\ \text{for some } 0\le j<r\,\big\}.$$
+The $r$ residues are distinct, and every block of $2a$ consecutive integers $\{2ah+1,\dots,2a(h+1)\}$ contains exactly $r$ elements of $N_{r,b}$.
+\end{proposition}
+\begin{proof}
+If $x$ precedes $n$, then $2^{q}n=ax+b\equiv b\pmod a$, and $2^{r}\equiv1\pmod a$ gives $n\equiv 2^{j}b$ with $j\equiv-q\pmod r$.
+The residues differ because $b$ is a unit and $0<2^{j}-1<a$ for $0<j<r$. Each residue class mod $a$ has two members in a block of length $2a$, one of them odd.
+\end{proof}
+
+\begin{proposition}[bit rotation]\label{prop:rot}\PR\
+Multiplication by $2^{j}$ modulo $2^{r}-1$ rotates the $r$ binary digits of $b$ to the left by $j$ places. Consequently, for $r\ge14$ and
+$b\le255$, no element of $N_{r,b}$ other than $b$ is smaller than $b$.
+\end{proposition}
+\begin{proof}
+An odd rotation $m<b<256$ of the $r$-bit word of $b$ needs the low bit of $m$ to come from position $r-j\le7$ of $b$, and the low bit of $b$ to move
+to position $j\le7$ of $m$; so $r=14$, $j=7$, both end bits of the 8-bit block are $1$ and the middle bits vanish: $b=129$, which rotates to itself.
+For even residues the odd lift $v+a$ exceeds $a>b$.
+\end{proof}
+
+%=====================================================================
+\section{Two rays and one product}\label{sec:rays}
+Multiplying the step equations $2^{q_i}n_{i+1}=an_i+b$ around a positive cycle and cancelling the states gives
+$$2^{k}=\prod_{i=0}^{t-1}\Big(a+\frac{b}{n_i}\Big).$$
+Dividing by $2^{rt}=(a+1)^{t}$ and by $a^{t}$ gives the two forms that appear in all sources:
+$$2^{e}=\prod_{i}F(n_i),\quad F(n)=\frac{an+b}{(a+1)\,n}=1+\frac{b-n}{(a+1)\,n};\qquad
+2^{\delta}=\prod_i\Big(1+\frac{b}{a\,n_i}\Big),\quad \delta=k-t\log_2a .$$
+The \emph{integer ray} is $k=rt$; the \emph{real ray} is $k=t\log_2 a$. With
+$$\lambda=\log_2\Big(1+\frac1a\Big)=r-\log_2a,\qquad \mu=\log_2\Big(1+\frac{b-1}{2^{r}}\Big),$$
+the two distances are tied by the exact identity \PR
+$$\boxed{\ \delta=e+t\lambda\ }\qquad\text{and, below the ray,}\qquad \delta=t\lambda-d .$$
+The conversation on $3n+1$ worked with $\delta$; the Mersenne reports worked with $e$. They are the same quantity measured from two rays.
+
+\begin{theorem}[window and first fertile layer]\label{thm:window}\PR\
+Every positive cycle satisfies $-t\lambda<e\le t\mu$ (equivalently $0<\delta\le t\log_2(1+b/a)$). The first positive fertile layer of every SPM
+system is $L=r+1$, held by the fixed point $n=b$ (word $(r)$), since $ab+b=2^{r}b$.
+\end{theorem}
+\begin{proof}
+Each factor $a+b/n_i$ lies in $(a,a+b]$. For $t=1$, $2^{k}>a$ forces $k\ge r$; for $t\ge2$, $k>t\log_2a\ge t(r-1)$ gives $L>tr\ge2r$.
+\end{proof}
+
+\begin{corollary}[ray theorem]\label{cor:ray}\PR\
+If $t<1/\lambda$ then $e\ge0$ and the minimum of the cycle is at most $b$. If $t(\lambda+\mu)<1$ then $e=0$ and $L=t(r+1)$.
+\end{corollary}
+
+\begin{proposition}[the minimum is controlled by $\delta$]\label{prop:min}\PR\
+The minimum $m$ of a positive cycle satisfies
+$$m\ \le\ \frac{b}{2^{k/t}-a}\ =\ \frac{b}{a\,(2^{\delta/t}-1)}\ <\ \frac{b\,t}{a\,\delta\,\ln2}.$$
+\end{proposition}
+\begin{proof}
+The largest factor $a+b/m$ is at least the geometric mean $2^{k/t}=a\,2^{\delta/t}$; and $2^{x}-1>x\ln2$.
+\end{proof}
+This single inequality is the search bound of the revised report (its integer form (7), with both signs) and the bound $Z_d$ of the
+example $511n+165$. It shows where the difficulty lives: when $t\lambda$ lies just above an integer $d$, $\delta$ is tiny and the
+minimum may be huge.
+
+%=====================================================================
+\section{The ordered product: positive excess ends at $r=8$}\label{sec:ordered}
+\begin{theorem}[ordered product]\label{thm:ordered}\PR\
+Delete $b$ from $N_{r,b}$ and list the rest as $u_1<u_2<\cdots$. Put
+$$P_0=1,\qquad P_j=\prod_{i=1}^{j}F(u_i),\qquad U=\prod_{\substack{n\in N_{r,b}\\ n<b}}F(n),\qquad H=\min\{j\ge1:P_j<1\}-1 .$$
+Every positive primitive cycle other than the fixed point $b$ satisfies
+$$2^{e}\le P_t\le U .$$
+If $e\ge0$, then $t\le H$ and the minimum is below $b$.
+\end{theorem}
+\begin{proof}
+The states of a least-period orbit are distinct and avoid $b$. Its $i$-th smallest state is at least $u_i$, and $F$ is strictly decreasing,
+so $\prod F(n_i)\le P_t$. Factors exceed one only below $b$, so the largest prefix product is $U$; beyond $b$ the factors tend to
+$a/(a+1)<1$ and $P_j\to0$.
+\end{proof}
+
+\begin{corollary}[the length-free cap of article 31]\label{cor:cap}\PR\
+$U\le B(a,b)=\prod_{n<b\ \text{odd}}F(n)$, because $U$ keeps only the admissible factors of $B$ and each factor of $B$ exceeds one.
+So the cap $2^{e}\le B(a,b)$ of article 31 is a weaker form of Theorem~\ref{thm:ordered}: it gave $e\le0$ for $r\ge10$ (and for $r=8$ only
+when $b\le79$, for $r=9$ when $b\le143$); the ordered product closes these gaps.
+\end{corollary}
+
+\begin{theorem}[no positive excess from $r=8$]\label{thm:noexcess}\PR\ (part (a) by exact finite computation)
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item For $8\le r\le13$ and every pure $b\le255$, the largest $U$ is
+$$\tfrac{16614211}{15024128},\ \tfrac{671}{640},\ \tfrac{9815}{9728},\ \tfrac{2183}{2176},\ \tfrac{137279}{137216},\ \tfrac{8321}{8320}\qquad(r=8,\dots,13),$$
+all below $2$; hence $e\le0$. The largest $H$ is $35,27,11,7,3,2$, and $232$ starts below $b$ (summed over offsets) decide all cycles with $e=0$.
+\item For $r\ge14$, Proposition~\ref{prop:rot} leaves no admissible state below $b$, so $U=1$ and every factor $F(u_i)$ is below one:
+the only positive cycle with $e\ge0$ is the fixed point.
+\end{enumerate}
+The bound $r\ge8$ is sharp: at $r=7$, $b=129$ gives $127+129=2^{8}$, a fixed point $n=1$ with $e=1$.
+\end{theorem}
+
+\begin{observation}\CO\
+All six fractions, all values of $H$ and the traces of the $232$ starts were recomputed independently (exact fractions; no residue filter, every odd
+$m<b$ traced): identical. For $r=14..40$ no admissible odd residue below $b$ was found, in agreement with part (b).
+\end{observation}
+
+%=====================================================================
+\section{How much of the denominator the numerator absorbs}\label{sec:absorb}
+\subsection{Two steps}
+\begin{theorem}[two-step law]\label{thm:two}\PR\
+For the ray word $(q,2r-q)$, $1\le q\le2r-1$, $q\ne r$: $D=2^{2r}-a^{2}=M=2^{r+1}-1$, $C=a+2^{q}$, and
+$$\gcd(C,M)=2^{\gcd(r+1,\,q+1)}-1,\qquad \beta_q=\frac{2^{r+1}-1}{2^{\gcd(r+1,q+1)}-1}.$$
+The system $b$ has this two-step cycle \emph{if and only if} $\beta_q\mid b$. If $r+1$ is prime, $\beta_q=M$ for every $q$.
+\end{theorem}
+\begin{proof}
+Modulo $M$, $2^{r+1}\equiv1$ and $2C\equiv2^{q+1}-1$; $\gcd(2^{m}-1,2^{n}-1)=2^{\gcd(m,n)}-1$. Sufficiency: $n_0=bC/M$ is an odd integer and
+$an_0+b=b\,2^{q}(a+2^{2r-q})/M$ with $a+2^{2r-q}$ odd, so the letter is exactly $q$; symmetrically for the second step.
+\end{proof}
+\noindent\emph{Example} ($a=255$, $b=73$, $D=511=7\cdot73$): the words $(2,14)$ and $(5,11)$ have $7\mid C$ ($3\mid q+1$) and give the cycles
+$37\to2377\to37$ and $41\to329\to41$; the word $(1,15)$ has $C=257$, $\gcd=1$, and leaves $7$ in the denominator.
+
+\subsection{Any number of steps on the ray}
+Put $x=2^{r}$, $y=a=x-1$, partial excesses $e_i=s_i-ri$ ($e_0=e_t=0$), $m=-\min e_i$ and the excess polynomial $F_w(X)=\sum_{i<t}2^{e_i+m}X^{i}$.
+\begin{theorem}[cyclotomic blocks and the numerator in exponents]\label{thm:blocks}\PR\
+$$D=x^{t}-y^{t}=\prod_{d\mid t,\ d>1}D_d,\qquad D_d=y^{\varphi(d)}\Phi_d(x/y),\qquad 2^{m}C\equiv y^{t-1}F_w(\rho)\pmod D,\quad \rho\equiv xy^{-1}.$$
+If $\Phi_d\mid F_w$ then $D_d\mid C$ for every $r$ (for $t$ prime only the word $(r,\dots,r)$; for $t=4$ the words $(r,r+m,r,r-m)$ absorb $2^{r+1}-1$).
+\end{theorem}
+\begin{theorem}[norm law, conjugate words, birth bound]\label{thm:norm}\PR\
+With $N_d=\mathrm{Res}(\Phi_d,F_w)$: $\gcd(C,D_d)\mid N_d$; for $p\mid D_d$, $p\nmid t$, with $g_j=\gcd(D_d,F_w(\rho^{j}))$,
+$$\mathrm{lcm}_j\,g_j\ \Big|\ \gcd(D_d,N_d)\ \Big|\ \prod_jg_j ;$$
+and for every ray word other than $(r,\dots,r)$ some $N_d\ne0$ and
+$$\beta\ \ge\ \frac{D_d}{|N_d|}\ \ge\ \Big(\frac{2a\sin(\pi/d)-1}{S}\Big)^{\varphi(d)},\qquad S=\sum_i2^{e_i+m}.$$
+For $t=3$: $N_3=\tfrac12\big[(U-V)^2+(U-O)^2+(V-O)^2\big]$ with $U=2^{e_1+m}$, $V=2^{e_2+m}$, $O=2^{m}$, and a three-step ray birth with $b\le255$ needs spread $E\ge r-3$.
+\end{theorem}
+\begin{theorem}[level expansion and the dipole law]\label{thm:dipole}\PR\
+On the ray $\sum_{i<t}\rho^{i}\equiv0\pmod D$. If the partial excesses take the levels $v_1<\dots<v_L$ with upper sets $S_j$ and gaps $m_j$, then
+$$\gcd(C,D)=\gcd\Big(D,\ \sum_{j=2}^{L}2^{\,v_{j-1}-v_1}\big(2^{m_j}-1\big)H_{S_j}\Big),\qquad H_S=\sum_{i\in S}x^{i}y^{t-1-i}.$$
+For a dipole (one letter $r+m$, one letter $r-m$, $\ell$ steps apart, the others $r$):
+$$\gcd(C,D_t)=\gcd\big(D_t,\ (2^{m}-1)\,D_\ell\big),$$
+and $t=2$ gives back Theorem~\ref{thm:two}.
+\end{theorem}
+Proofs: article 32, Sections 2--3. Checked on about $48{,}000$ and $23{,}000$ rotation classes ($t\le8$) with $0$ failures \CO.
+
+\subsection{Support minima}
+For primitive ray words of length $t$ let $B_t(r)=\min\beta(Q)$. Theorem~\ref{thm:noexcess} and Lemma~\ref{lem:appear} force
+$B_t(r)>255$ for $r\ge8$, $t\ge3$: an integral ray word of length at least three is then a power of a shorter word. Exact enumeration \CO:
+\begin{center}\small
+\begin{tabular}{@{}rrrrl@{}}\toprule
+$r$ & $B_2$ & $B_3$ & $B_4$ & witness for $B_3$\\\midrule
+8 & 73 & 5{,}293 & 130{,}561 & $(1,20,3)$\\
+9 & 33 & 784{,}897 & 104{,}653 & $(1,1,25)$\\
+10 & 2{,}047 & 23{,}629 & 296{,}815 & $(2,11,17)$\\
+11 & 65 & 292{,}483 & 1{,}059{,}415 & $(8,12,13)$\\
+12 & 8{,}191 & 50{,}319{,}361 & 33{,}546{,}241 & $(1,1,34)$\\
+13 & 129 & 368{,}011 & 2{,}976{,}245 & $(2,9,28)$\\\bottomrule
+\end{tabular}
+\end{center}
+Both the library census and the revised report found the same $B_3$ values for $r=8..12$. Neither $B_t$ nor the number of fertile layers is monotone in $r$.
+
+%=====================================================================
+\section{The complete list on the ray and the family table}\label{sec:list}
+\begin{theorem}[classification on the ray]\label{thm:class}\PR\
+For $r\ge8$ and pure $b\le255$, the positive primitive cycles with $e\ge0$ are the fixed points $n=b$ ($L=r+1$) and the eight two-step cycles below.
+\end{theorem}
+\begin{center}\small
+\begin{tabular}{@{}rrllrrl@{}}\toprule
+$r$ & $b$ & states & word & $L$ & $\beta$ & origin\\\midrule
+8 & 73 & $37,\ 2377$ & $(2,14)$ & 18 & 73 & native\\
+8 & 73 & $41,\ 329$ & $(5,11)$ & 18 & 73 & native\\
+9 & 33 & $17,\ 545$ & $(4,14)$ & 20 & 33 & native\\
+9 & 99 & $51,\ 1635$ & $(4,14)$ & 20 & 33 & scaled by 3\\
+9 & 165 & $85,\ 2725$ & $(4,14)$ & 20 & 33 & scaled by 5\\
+11 & 65 & $33,\ 2113$ & $(5,17)$ & 24 & 65 & native\\
+11 & 195 & $99,\ 6339$ & $(5,17)$ & 24 & 65 & scaled by 3\\
+13 & 129 & $65,\ 8321$ & $(6,20)$ & 28 & 129 & native\\\bottomrule
+\end{tabular}
+\end{center}
+This settles Open problem 3 of article 32 (ray cycles for every $r\ge10$ by one argument): Theorem~\ref{thm:noexcess}(b) covers $r\ge14$ analytically.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+$r$ & $a$ & pure $b$ & $e>0$ & $e=0$ & $e<0$ & layers $e\ge0$ & all recorded layers\\\midrule
+2 & 3 & 85 & 138 & 144 & 255 & 54 & 85\\
+3 & 7 & 110 & 46 & 165 & 46 & 17 & 21\\
+4 & 15 & 68 & 9 & 81 & 0 & 11 & 11\\
+5 & 31 & 124 & 7 & 154 & 0 & 7 & 7\\
+6 & 63 & 73 & 3 & 78 & 0 & 5 & 5\\
+7 & 127 & 127 & 1 & 142 & 0 & 3 & 3\\
+8 & 255 & 64 & 0 & 66 & 0 & 2 & 2\\
+9 & 511 & 108 & 0 & 111 & 0 & 2 & 2\\
+10 & 1023 & 74 & 0 & 74 & 0 & 1 & 1\\
+11 & 2047 & 121 & 0 & 123 & 0 & 2 & 2\\
+12 & 4095 & 54 & 0 & 54 & 0 & 1 & 1\\
+13 & 8191 & 128 & 0 & 129 & -- & 2 & --\\\bottomrule
+\end{tabular}
+\caption{Positive cycles by sign of the excess, union over pure $b\le255$. Columns $e\ge0$ are complete at every period (Theorem~\ref{thm:ordered}).
+The $e<0$ column is finite evidence: census $L\le300$ ($r=2$), $L\le1000$ ($r=3..7$), the signed searches of Section~\ref{sec:below} ($r=8..12$).}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\textwidth]{figures/spm_layers_r2_12.pdf}
+\caption{(A) occupied positive layers $L$ against $r$, on and off the ray; (B) number of distinct positive layers, all recorded and for $e\ge0$.
+Both vertical scales are logarithmic. Figure from the revised report 31.}
+\end{figure}
+
+\paragraph{Reading the table.} The share of positive cycles on the ray rises from $144/537=26.8\%$ at $r=2$ to $142/143=99.3\%$ at $r=7$ and is
+$100\%$ from $r=8$. The jump from one layer at $r=10$ to two at $r=11$ is arithmetic: $11$ is prime, while $12$ has the divisor $6$ and
+$(2^{12}-1)/(2^{6}-1)=65$. The same effect gives $r=13$ its second layer ($14$ has the divisor $7$, $(2^{14}-1)/127=129$).
+
+\paragraph{Growing $b$ at fixed $r$.} By Lemma~\ref{lem:appear} the divisors of $b$, not its size, decide its cycles. For $t=1$,
+$\beta=2^{r}(2^{e}-1)+1$, so layer $r+1+e$ is fertile exactly at the multiples of $1,\ 2^{r}+1,\ 3\cdot2^{r}+1,\dots$. For $r=10$ and
+$b\le65536$ only $18$ primitive words with $t\le4$ have $\beta\le65536$; the thresholds are $1025$, $2047$, $3071$ and $23629$ \CO.
+
+%=====================================================================
+\section{Below the ray}\label{sec:below}
+A further positive cycle for $r\ge8$ must have deficit $d=rt-k\ge1$ and $a^{t}<2^{k}$. Let $t_0$ be the least $t$ with $t\lambda>1$; the first layer allowed by the sign is
+$L_0=(r+1)t_0-1$ \PR:
+\begin{center}\small
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+$r$ & 8 & 9 & 10 & 11 & 12 & 13\\\midrule
+$t_0$ & 178 & 355 & 710 & 1{,}420 & 2{,}839 & 5{,}678\\
+$L_0$ & 1{,}601 & 3{,}549 & 7{,}809 & 17{,}039 & 36{,}906 & 79{,}491\\\bottomrule
+\end{tabular}
+\end{center}
+These are necessary lower bounds, not predicted births. For comparison the same quantity is $t_0=3$ at $r=2$ (Collatz) and $6,11,22$ at $r=3,4,5$.
+
+\subsection{Each deficit lives in a short window (new)}
+\begin{theorem}[deficit window]\label{thm:dwin}\PR\
+Let a positive primitive cycle other than $n=b$ have deficit $d\ge1$. With $u_i$ as in Theorem~\ref{thm:ordered} and
+$$G(t)=\sum_{i=1}^{t}\log_2\Big(1+\frac{b}{a\,u_i}\Big),$$
+its period satisfies
+$$\frac{d}{\lambda}\ <\ t\ \le\ \frac{d+G(t)}{\lambda}.$$
+So $t$ lies in a window of at most $1+G(t)/\lambda$ integers, and for $t\ge r$
+$$\frac{G(t)}{\lambda}\ \le\ (a+1)\ln2\;G(r)\ +\ \frac{r\,b\,(a+1)}{2a^{2}}\Big(1+\ln\frac tr\Big),$$
+which grows only like $\log t$, i.e.\ like $\log d$.
+\end{theorem}
+\begin{proof}
+The lower bound is $2^{k}>a^{t}$, i.e.\ $rt-d>t\log_2a$, i.e.\ $t\lambda>d$. For the upper bound, $F(u)=2^{-\lambda}\big(1+b/(au)\big)$, so
+$\log_2P_t=-\lambda t+G(t)$, and Theorem~\ref{thm:ordered} gives $-d=e\le\log_2P_t$. For the estimate: by Proposition~\ref{prop:adm} the
+$i$-th smallest element of $N_{r,b}$, and a fortiori $u_i$, is larger than $2a(\lceil i/r\rceil-1)$; so
+$\sum_{i=r+1}^{t}\frac1{u_i}\le\sum_{j=1}^{\lceil t/r\rceil-1}\frac{r}{2aj}\le\frac{r}{2a}\big(1+\ln\frac tr\big)$. Use $\log_2(1+x)\le x/\ln2$ and
+$1/\lambda\le(a+1)\ln2$ (from $\ln(1+1/a)\ge1/(a+1)$).
+\end{proof}
+
+\begin{observation}\CO\
+Exact windows $[t_{\min}(d),H_d]$ (with $H_d$ the largest $t$ with $P_t\ge2^{-d}$) and the bound of Theorem~\ref{thm:dwin} evaluated at $H_d$:
+\begin{center}\small
+\begin{tabular}{@{}llrrrr@{}}\toprule
+system & $d$ & $t_{\min}$ & $H_d$ & window & bound $1+G/\lambda$\\\midrule
+$511n+165$ & 1 & 355 & 365 & 11 & 11.5\\
+$511n+165$ & 10 & 3{,}546 & 3{,}559 & 14 & 14.8\\
+$255n+73$ & 1 & 178 & 185 & 8 & 9.35\\
+$8191n+129$ & 1 & 5{,}678 & 5{,}680 & 3 & 3.8\\
+$4095n+253$ & 1 & 2{,}839 & 2{,}841 & 3 & 3.8\\\bottomrule
+\end{tabular}
+\end{center}
+For $511n+165$ all ten windows $d=1..10$ agree with the independent search of the worked example (lengths $11$ to $14$).
+\end{observation}
+
+\subsection{How fast the ordered bound grows}
+Put $R_t=\prod_{i=1}^{t}\big(1+\frac{b}{a\,u_i}\big)=2^{G(t)}$, so that $P_t=2^{-\lambda t}R_t$.
+\begin{theorem}[growth law]\label{thm:growth}\PR\
+For fixed $(a,b)$,
+$$\ln R_t=\frac{b\,r}{2a^{2}}\,\ln t+O(1),$$
+so $R_t$ grows like $t^{\,br/(2a^{2})}$. Removing any finite set of admissible states changes only the $O(1)$ term. The width of the deficit window of Theorem~\ref{thm:dwin} is therefore
+$$H_d-t_{\min}(d)\ \approx\ \frac{G(t)}{\lambda}\ \approx\ \frac{b\,r}{2a}\,\ln t+O(1).$$
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:adm} there are exactly $r$ admissible states in each block of length $2a$, so $u_i=\frac{2a}{r}\,i+O(a)$. Then
+$\ln(1+x)=x+O(x^{2})$ gives $\ln R_t=\frac{b}{a}\sum_{i\le t}\frac{r}{2a\,i}+O(1)$. For the width use $1/\lambda=a\ln2\,(1+O(1/a))$.
+\end{proof}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+system & exponent $\frac{br}{2a^{2}}$ & measured slope of $\ln R_t$ vs $\ln t$ ($10^{3}\le t\le2\cdot10^{5}$) & $t$ where $R_t\approx2$\\\midrule
+$3n+1$ ($r=2$) & $1/9=0.111111$ & $0.111089$ & $582$ (exact)\\
+$7n+5$ ($r=3$) & $0.153061$ & $0.153030$ & --\\
+$255n+73$ ($r=8$) & $0.004491$ & $0.004490$ & $\approx e^{154}$\\
+$511n+165$ ($r=9$) & $0.002844$ & $0.002843$ & $\approx e^{244}$\\\bottomrule
+\end{tabular}
+\end{center}
+\CO\ The last column ignores the $O(1)$ term. For $511n+165$ the predicted widths $\frac{br}{2a}\ln t$ are $8.5$ ($d=1$) to $11.9$ ($d=10$);
+the observed widths $11$ to $14$ differ by a nearly constant offset, the $O(1)$ term. The single exponent $\frac{br}{2a^{2}}$ explains why the
+method is strong for SPM and weak for Collatz: at $r=2$ it is $1/9$, at $r=9$, $b=165$ it is $0.0028$.
+
+\subsection{A sharper bound on the minimum: the extremal rotation}
+\begin{proposition}[extremal rotation; Halbeisen--Hungerbühler]\label{prop:HH}\PR\
+For $2^{k}>a^{t}$ put $f_j=\lfloor jk/t\rfloor$ and
+$$C^{*}=\sum_{j=0}^{t-1}a^{\,t-1-j}\,2^{f_j},\qquad E(t,k)=\frac{C^{*}}{2^{k}-a^{t}} .$$
+Over all words with this pair, the largest possible value of the smallest rotated numerator is exactly $C^{*}$. Hence the minimum of an integer cycle satisfies
+$$m\ \le\ \Big\lfloor \frac{b\,C^{*}}{D}\Big\rfloor .$$
+\end{proposition}
+\begin{proof}
+Extend $s_j$ by $s_{j+t}=s_j+k$ and start at an index $i$ that maximises $s_i-ik/t$. Then $s_{i+j}-s_i\le jk/t$, so every prefix of that rotation is at most $f_j$,
+and the positive coefficients give $C(\rho^{i}Q)\le C^{*}$. Equality: the word $q^{*}_j=f_{j+1}-f_j$ has every rotated prefix $\ge f_j$, since
+$\lfloor(i+j)k/t\rfloor-\lfloor ik/t\rfloor\ge\lfloor jk/t\rfloor$.
+\end{proof}
+This is the odd-step form of a construction of Halbeisen and Hungerbühler; report 32 re-proved it for $a=3$, and the proof above needs only $a>0$.
+\CO\ Brute force over all words: $a=3$, $t\le9$ (22 pairs, 63{,}240 ordered words, report 32) and here $a=3$, $t\le7$; $a=7$ and $a=15$, $t\le6$ (31 pairs): $0$ mismatches.
+
+\begin{observation}[the extremal bound in the per-deficit certificate]\CO\
+For $511n+165$ the bound $\lfloor bC^{*}/D\rfloor$, maximised over each deficit window, is smaller than the geometric bound $Z_d\,b$ by the same factor $1.386$ for every $d=1..10$
+(for example $d=9$: $5{,}379{,}495\to3{,}880{,}892$), about $28\%$ fewer starts.
+\end{observation}
+\begin{remark}
+The factor is $2\ln2=1.3863$. Writing $2^{f_j}=2^{jk/t}\,2^{-\{jk/t\}}$, the geometric bound corresponds to all fractional parts $\{jk/t\}=0$;
+when they are spread over $[0,1)$ the average of $2^{-x}$ is $\frac1{2\ln2}$.
+\end{remark}
+
+\subsection{Departures from the extremal word: size and residue together}
+Read a word at the rotation of Proposition~\ref{prop:HH}, so $s_j\le f_j$, and put $h_j=f_j-s_j\ge0$, $w_j=a^{t-1-j}2^{f_j}$. Then
+$$\Delta=C^{*}-C=\sum_{j=1}^{t-1}w_j\big(1-2^{-h_j}\big),\qquad 0\le\Delta\le C^{*}-\frac{M\,D}{b},\qquad \Delta\equiv C^{*}\ \Big(\mathrm{mod}\ \frac{D}{\gcd(D,b)}\Big)$$
+for a cycle with all states at least $M$ (the congruence is integrality of $n_0=bC/D$). This couples the numerator lost by a departure with the residue it must hit.
+If every pattern with fewer than $h$ lowered positions misses the residue, then $m\le\big\lfloor b\,(C^{*}-\ell_1-\dots-\ell_h)/D\big\rfloor$, where $\ell_i$ are the smallest costs $w_j/2$.
+At $(t,k)=(5,8)$ for $3n+1$ this lowers the bound from $24$ to $18$. It is the bridge between the size tests of this section and the absorption laws of Section~\ref{sec:absorb}.
+
+\paragraph{Consequence.} For each deficit the question is finite: at most a handful of periods, and minima at most $Z_d\,b$ with
+$Z_d<t/(a\,\delta\ln2)$, $\delta=t\lambda-d\in(0,G(t)]$ (Proposition~\ref{prop:min}). The period window never grows fast; what grows is
+$Z_d$, and it grows exactly when $t\lambda$ comes very close to an integer from above. The open problem below the ray is therefore a
+question about the continued fraction of $\lambda=\log_2(1+1/a)$, the SPM form of the saw-knot cutoff (Eliahou's argument in the Collatz literature).
+
+\subsection{Two certificates}
+\paragraph{(a) A uniform strip for every $b$ (revised report, Corollary 7).} \PR\ given the searches below.
+For $1\le d\le D_0$ and $t\ge T=\lfloor(A+D_0)/(r+1)\rfloor+1$,
+$$1\le 2^{D_0-d}\le 2^{D_0}P_J\,F(u_J)^{T-J}=W_b<1 ,$$
+so once a signed search is complete through layer $A$, the deficits $1..D_0$ are excluded at every period:
+\begin{center}\small
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+$r$ & search to $A$ & $D_0$ & $T$ & $J$ & $\max_bW_b<$ & next $t_{\min}$ & next $L_{\min}$\\\midrule
+8 & 10{,}000 & 6 & 1{,}112 & 512 & 0.990 & 1{,}240 & 11{,}153\\
+9 & 10{,}000 & 2 & 1{,}001 & 64 & 0.621 & 1{,}064 & 10{,}637\\
+10 & 10{,}000 & 1 & 910 & 64 & 0.843 & 1{,}419 & 15{,}607\\
+11 & 20{,}000 & 1 & 1{,}667 & 64 & 0.895 & 2{,}839 & 34{,}066\\
+12 & 40{,}000 & 1 & 3{,}078 & 64 & 0.948 & 5{,}678 & 73{,}812\\\bottomrule
+\end{tabular}
+\end{center}
+The signed searches \CO\ (GMP, $2{,}270{,}071$ candidate minima, $3{,}511{,}665{,}329$ accelerated steps) found only the fixed points and the
+cycles of Section~\ref{sec:list} on the positive side, and eight negative fixed points ($r=8$: $-1$ for $b=255-2^{q}$, $q=1..7$; $r=9$: $-1$ for
+$b=255$). A full rerun reproduced \texttt{cycles.csv} and \texttt{coverage.csv} byte for byte. Negative fixed points are impossible from
+$r=10$ \PR, since $(a-2^{q})m=b$ needs a divisor $\ge2^{r-1}-1>255$.
+
+\paragraph{(b) Deficit by deficit for one system (example $511n+165$).} For each $d$ take the window of Theorem~\ref{thm:dwin}, certify $Z_d$ by
+$2^{9t-d}Z_d^{\,t}\ge(511Z_d+1)^{t}$ on that window, and trace every admissible $m\le Z_db$ for $H_d$ steps \CO:
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+$d$ & window & $Z_d$ & starts & steps & returns\\\midrule
+1 & 355--365 & 781 & 1{,}135 & 411{,}364 & 0\\
+3 & 1064--1075 & 2{,}911 & 4{,}230 & 4{,}528{,}993 & 0\\
+5 & 1773--1785 & 6{,}416 & 9{,}324 & 16{,}571{,}981 & 0\\
+7 & 2482--2495 & 13{,}264 & 19{,}273 & 47{,}886{,}616 & 0\\
+9 & 3191--3204 & 32{,}603 & 47{,}372 & 151{,}177{,}725 & 0\\
+\multicolumn{6}{@{}l}{\footnotesize ($d=2,4,6,8,10$: $Z_d=781,1730,2911,4419,6416$; all $0$ returns.)}\\\bottomrule
+\end{tabular}
+\end{center}
+So $511n+165$ has no positive cycle with $1\le d\le10$ at any period, and its only positive primitive cycles through layer $38{,}988$ are the
+fixed point $165$ ($L=10$) and the inherited cycle $85\to2725$ ($L=20$, $\beta=33$). The uniform strip (a) reaches only $d\le2$ at $r=9$; method (b)
+reaches further for one system, and its cost is governed by $Z_d$ ($d=11$ would need $Z\approx452{,}000$).
+
+\subsection{One-defect cycles}
+\begin{theorem}[article 32]\label{thm:onedefect}
+For $r=10..16$ and pure $b\le255$ there is no positive cycle with $e\le-1$ whose letters are all equal but one.
+\end{theorem}
+The proof combines a 2-adic lower bound on $n_0$ \PR, Laurent's bound for linear forms in two logarithms for $t\ge T_0$ (structural; the constants
+were quoted from memory and must still be checked against the paper), and continued fractions of $\lambda$ for $1/\lambda<t<T_0$ \CO.
+Two or more runs need a lattice reduction as in Simons--de Weger.
+
+%=====================================================================
+\section{Two worked examples side by side}
+\begin{center}\small
+\begin{tabular}{@{}p{4.2cm}p{5.2cm}p{5.2cm}@{}}\toprule
+ & $8191n+129$ ($r=13$) & $511n+165$ ($r=9$)\\\midrule
+fixed point & $129$, $L=14$ & $165$, $L=10$\\
+admissible states below $b$ & one: $65$ ($129\cdot2^{6}=8191+65$) & two: $85$, $149$\\
+ordered products & $P_1=\frac{8321}{8320}$, $P_2=1$, $P_3=\frac{540671}{540736}$ & $U=\frac{2599105}{2593792}$, $H=4$\\
+what the products force & $P_2=1$ forces the states $65,8321$ exactly & $149$ falls out (no return in 4 steps)\\
+the two-cycle & $65\xrightarrow{6}8321\xrightarrow{20}65$, native & $85\xrightarrow{4}2725\xrightarrow{14}85$, inherited from $511n+33$\\
+denominator & $16383=3\cdot43\cdot127$; word supplies $127$ iff $7\mid q+1$ & $1023=3\cdot11\cdot31$; word supplies $31$ iff $5\mid q+1$\\
+below the ray & first layer allowed: $79{,}491$ & $d\le10$ excluded; next layer $\ge38{,}989$\\\bottomrule
+\end{tabular}
+\end{center}
+In both cases the predecessor congruence and the ordered product find the candidate minimum before any word is tested, and the two-step law
+then predicts which layout succeeds. The two examples show the two possible origins of a two-cycle: native ($\beta=b$) and inherited ($\beta<b$).
+
+%=====================================================================
+\section{The same method on $3n+1$ (PM$_2$)}\label{sec:collatz}
+The Collatz map is the case $r=2$, $a=3$, $b=1$. The conversation on it applied the method step by step; every number below was recomputed
+exactly \CO.
+\begin{enumerate}[leftmargin=1.5em]
+\item Admissible states: $n\equiv1,5\pmod6$ \PR. None lies below $b=1$, so $U=1$ and every factor $F(n)=\frac{3n+1}{4n}$ is below one:
+every positive cycle other than $1$ has $e<0$, i.e.\ $k<2t$ \PR. With $2^{k}>3^{t}$: $t\log_23<k<2t$.
+\item Ordered products over $u=5,7,11,13,17,19$: $P_1,\dots,P_6=\frac45,\frac{22}{35},\frac{17}{35},\frac{34}{91},\frac27,\frac{29}{133}$.
+\item $d=1$: the sign forces $t\ge3$ and $P_3=\frac{17}{35}<\frac12$, so no cycle with $k=2t-1$ \PR.
+\item $d=2$: $t\ge5$ and $P_6<\frac14$, so only $(t,k)=(5,8)$, $D=256-243=13$. Its seven rotation classes have
+$C=211,227,259,251,283,331,319$ with $C\bmod13=3,6,12,4,10,6,7$: none zero, so no cycle with $k=2t-2$ \PR.
+\item With the verification bound $2^{71}$ (Barina, computational input) and continued fractions (structural step):
+$t\ge72{,}057{,}431{,}991$, $k=114{,}208{,}327{,}604$, $L\ge186{,}265{,}759{,}595$.
+\end{enumerate}
+\subsection*{What report 32 adds at $r=2$}
+\begin{theorem}[where the ordered test stops; report 32]\label{thm:stop}\PR\ (finite exact certificate)
+For $3n+1$ let $k_0(t)=\lfloor t\log_23\rfloor+1$ and $X_t=2^{k_0}/3^{t}\in(1,2)$. The ordered test rejects the whole period $t$ exactly when $X_t>R_t$.
+This happens $93$ times for $t\le581$, the last at $t=518$; $R_t\ge2$ first at $t=582$. So for every $t\ge519$ the ordered test alone admits some $k$.
+\end{theorem}
+\CO\ Recomputed here with exact integers: first $R_t\ge2$ at $582$, $93$ rejections, last $518$. By Theorem~\ref{thm:growth} with $\frac{br}{2a^{2}}=\frac19$, $R_t\asymp t^{1/9}$,
+and removing finitely many states only shifts the constant. For SPM the same crossing lies near $e^{154}$ ($255n+73$) or $e^{244}$ ($511n+165$).
+
+\paragraph{Divisibility decides, not the pair.} At $(t,k)=(8,14)$ the primitive word $(1,1,2,2,1,1,3,3)$ has
+$$D=9823=11\cdot19\cdot47,\qquad C=11609=13\cdot19\cdot47,\qquad \frac CD=\frac{13}{11}:$$
+every prime of $D$ but one is absorbed. Swapping its second and third letters raises $C$ by $3^{5}(2^{3}-2^{2})=972$ to $12581$, coprime to $D$.
+Conversely, the word $(1,2,1,2,2)$ at $(5,8)$ has rational states $\frac1{13}(319,485,367,557,421)$ for $3n+1$, and the same word is a native integer cycle of
+$3n+13$: $3\cdot319+13=2\cdot485$, \dots, $3\cdot421+13=4\cdot319$. The offset supplies the missing $13$, exactly as $\beta\mid b$ says (Lemma~\ref{lem:appear}).
+
+\paragraph{Experiment B (local, exact).} \CO\ Raising the least allowed state $M$ and requiring both $2^{k}M^{t}\le(3M+1)^{t}$ and $MD\le C^{*}$: every admissible
+$m<1{,}086{,}055$ ($m\equiv1,5\bmod6$) falls below itself ($1{,}260{,}425$ steps, at most $110$ per start), and the first pair that passes both tests is $(4296,6809)$.
+Hence a nontrivial positive Collatz cycle has $t\ge4296$, $k\ge6809$, $L\ge11105$ and deficit $d\ge1783$. This is a teaching certificate, far weaker than the published-input bounds below.
+
+\paragraph{Published-input bounds.}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+inputs & $t\ge$ & $d\ge$ & $L\ge$\\\midrule
+Barina $2^{71}$ + neighbour fractions & $72{,}057{,}431{,}991$ & $29{,}906{,}536{,}378$ & $186{,}265{,}759{,}595$\\
+Barina + Hercher (Cor.~29) & $137{,}528{,}045{,}312$ & $57{,}079{,}296{,}007$ & $355{,}504{,}839{,}929$\\\bottomrule
+\end{tabular}
+\end{center}
+The neighbour certificate $A/B<\log_23<p/q<\log_2(3+2^{-71})<C/D$ with $BC-AD=1$ is structural; its input $2^{71}$ is computational; Hercher's bound is structural machinery fed by a computational verification bound.
+The second row uses $t\ge B+q$ on the left of $p/q$, $t\ge2q$ at $p/q$, $t\ge2q+D$ on the right.
+
+\begin{theorem}[limitation theorem; report 32]\label{thm:limit}\PR\
+For $3n+1$, fix any threshold $M$ and any $h\ge0$. For arbitrarily large prime $t$ and $k=k_0(t)$ there is a primitive word with exactly $h$ lowered prefixes whose rational
+states $C(\rho^{i}Q)/D$ all exceed $M$, and the pair passes the ordered test, the geometric-mean bound and the extremal-rotation bound.
+\end{theorem}
+\begin{proof}[Sketch]
+Take the extremal word $q^{*}_j=f_{j+1}-f_j$ (letters $1,2$, no two $1$'s adjacent) and swap $h$ non-wrapping pairs $(2,1)\to(1,2)$. Every rotated prefix exceeds $jk/t-2$, so each term of every rotated numerator exceeds $3^{t-1}/4$ and, as $D<3^{t}$, every state exceeds $t/12$. Take $t>12M$, $t\ge582$.
+\end{proof}
+\CO\ Controls with three swaps (prefix indices $2,4,7$): $(t,k)=(17,27)$, $(41,65)$, $(101,161)$, $(257,408)$, $(521,826)$, $(1009,1600)$ give rational minima $96,829,37,133,768,452$ and $\gcd(C,D)=1$ in every row.
+
+\paragraph{Meaning for this article.} No size test, however sharp, closes all periods: the infinite part must come from divisibility. In SPM language the target lemma is:
+\emph{for a primitive word below the ray, the departures needed to absorb a block $D_d$ (Theorem~\ref{thm:blocks}) cost more numerator than the budget $C^{*}-MD/b$ allows.}
+Whether an analogue of Theorem~\ref{thm:limit} holds for $r\ge3$ has not been checked.
+
+\paragraph{Assessment of the $3n+1$ material.} All of it is correct, and it places Collatz inside the SPM picture: on the ray it behaves like SPM with $r\ge14$ (no
+admissible state below $b$). The difference is that the region below the ray opens at $t_0=3$ instead of $t_0=5678$ ($r=13$), and the ordered bound grows like $t^{1/9}$
+instead of $t^{0.003}$. None of it is new for the Collatz problem itself: the published-input bounds above are far stronger than every local exclusion. The distance $\delta$ is the
+classical setting of Eliahou and Simons--de Weger, linked here to the Mersenne excess by $\delta=e+t\lambda$.
+
+%=====================================================================
+\section{Corrections to the source report}\label{sec:fixes}
+The review of the revised report 31 found no mathematical error. Five points of wording or code were listed; this article applies them.
+\begin{enumerate}[leftmargin=1.5em]
+\item \emph{Abstract understated $r=9$.} At $r=9$ the strip has $D_0=2$, so $e=-2$ is excluded too, not only $e=-1$. Applied in Section~\ref{sec:below}.
+\item \emph{Undefined ``$t>1334$''} (Section 7, step 3 of the report). The number matches no bound of the present search; the positive-sign period limit
+for $r=11$ in \texttt{coverage.csv} is $1666$. The point of the example stands without it: the pair $(t,k)=(1400,15399)$ at $r=11$ has $D<0$ and
+$L=16799$, so a positive period bound cannot certify negative cycles through the same layer.
+\item \emph{``the cycle problem for $5n+1$''} (Section 10): $5$ is not a Mersenne multiplier; the intended map is $3n+1$ (PM$_2$). Section~\ref{sec:collatz} treats it.
+\item \emph{``The count is independently recomputed''}: \texttt{audit.py} recomputes the number of \emph{starts}, not the walks. The full rerun
+of \texttt{search.cpp} reported above now covers the walks too.
+\item \emph{A guard in \texttt{search.cpp}.} The line \texttt{if(k<t) continue;} would skip updating $Z^{t}$ and $(aZ\pm1)^{t}$ if it ever fired.
+It never fires for $r\ge8$ ($k\ge7t$), so no result changes; an assertion in its place is safer.
+\end{enumerate}
+\paragraph{Report 32.} Its review also found no error. Three minor points: in Experiment B the geometric candidates for $M=31$ include $(10,16)$ and $(15,24)$, powers of $(5,8)$ (they fail the $E$ test, so the table is right; a footnote would help); the date given for the Hercher corrigendum could not be confirmed, only its existence; and outside results are separated but not labelled structural/computational, which Section 11 of this article now does.
+
+An optional sixth point: in the example $8191n+129$, step 6 (``three different states at $L=42$'') concerns $e=0$; $e<0$ is already impossible there by step 10.
+
+%=====================================================================
+\section{Results from outside this study, and their nature}
+\begin{center}\small
+\begin{tabular}{@{}p{5.4cm}p{3.0cm}p{6.2cm}@{}}\toprule
+Result & used in & nature\\\midrule
+$\gcd(2^{m}-1,2^{n}-1)=2^{\gcd(m,n)}-1$; cyclotomic factorisation; resultants; Hensel; strong divisibility & Section~\ref{sec:absorb} & \textbf{structural} (classical algebra)\\
+Laurent (2008), two logarithms (Baker's method) & Thm.~\ref{thm:onedefect} & \textbf{structural} (effective theorem); constants still to be checked\\
+Continued fractions, $\|t\lambda\|\ge1/(2q_{n+1})$ & Thm.~\ref{thm:onedefect}; Sec.~\ref{sec:collatz} & \textbf{structural} inequality, evaluated by our own computation\\
+Barina (2025): all $n<2^{71}$ reach $1$ under $3n+1$ & Sec.~\ref{sec:collatz} only & \textbf{computational} (machine verification); the derived bound on $t$ is a structural step on a computational input\\
+Eliahou (1993); Simons--de Weger (2005); Steiner (1977) & comparison only & mixed: structural method (product formula, Baker) with computational input (verification bounds, LLL, searches); not an input to any SPM result\\
+Halbeisen--Hungerbühler, extremal rational cycle word & Prop.~\ref{prop:HH} & \textbf{structural}; re-proved here for any $a$\\
+Hercher (2023), no $m$-cycles with $m\le91$, Cor.~29 ($K>1.375\cdot10^{11}$ odd steps) & Sec.~\ref{sec:collatz} only & \textbf{structural + computational}: proof machinery fed by a verification bound; a corrigendum to Thm.~21 exists on the journal page\\
+Lagarias (1990), rational cycles & background & \textbf{structural}\\\bottomrule
+\end{tabular}
+\end{center}
+No verification bound from the Collatz literature enters any SPM result.
+
+%=====================================================================
+\section{What is proved, what is computed, what is open}
+\paragraph{Proved for every SPM system.} Injection relations; appearance law $\beta\mid b$; repetition; renormalisation and binary picture;
+predecessor congruence; window; first fertile layer $r+1$; ordered product; two-step law (iff); cyclotomic blocks, norm, conjugate and dipole laws;
+birth bound; $\delta=e+t\lambda$ and the minimum bound; deficit window of logarithmic length; growth law $R_t\asymp t^{br/(2a^{2})}$; extremal-rotation bound; limitation theorem at $r=2$; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
+
+\paragraph{Proved with an exact finite computation.} $r=8..13$, $b\le255$: $e\le0$ and the list of eight two-cycles; deficit strips of
+Section~\ref{sec:below} (given the searches); $511n+165$, $d\le10$; one-defect cycles for $r=10..16$ (pending the Laurent constants).
+
+\paragraph{Computed.} The $e<0$ census for $r\le7$; signed searches for $r=8..12$; support minima $B_t(r)$; thresholds for growing $b$.
+
+\begin{problem}
+Exclude every deficit $d\ge1$ for $r\ge8$ and $b\le255$ at once. By Theorem~\ref{thm:dwin} and Proposition~\ref{prop:min} this reduces to
+controlling the minimum when $t\lambda$ is within $G(t)$ of an integer from above: a question about the continued fraction of $\log_2(1+1/a)$.
+\end{problem}
+\begin{problem}[the divisibility lemma]
+For a primitive word below the ray, show that the departures from the extremal word that are needed to absorb a cyclotomic block $D_d$ cost more numerator than the budget $C^{*}-MD/b$ allows. By Theorem~\ref{thm:limit} some such divisibility statement is unavoidable.
+\end{problem}
+\begin{problem}
+Does the limitation theorem hold for SPM ($r\ge3$), or does the tiny exponent $br/(2a^{2})$ let size tests go further there?
+\end{problem}
+\begin{problem}
+Cycles with $e\le-1$ and two or more runs of equal letters (Simons--de Weger type lattice reduction).
+\end{problem}
+\begin{problem}
+A closed form of $\gcd(C,D)$ for three levels of partial excesses.
+\end{problem}
+\begin{problem}
+Primes $p\mid t$ dividing two cyclotomic blocks (seen only at $t=6$, $p=3$).
+\end{problem}
+
+\paragraph{Data and code.}\sloppy
+Revised report 31 verification archive (\texttt{ray.py}, \texttt{deficit.py}, \texttt{audit.py}, \texttt{search.cpp}, \texttt{example\_8191.py});
+\texttt{analyses/spm\_review\_31/} (independent checks and the full rerun);
+\texttt{analyses/spm\_example\_511n165/}; report 32 verification archive (\texttt{check.py}) and \texttt{analyses/collatz\_spm\_32\_review/}; \texttt{analyses/ray\_gcd\_law/}; \texttt{analyses/spm\_large\_b/}; \texttt{analyses/mersenne\_pure/}.
+
+\end{document}
