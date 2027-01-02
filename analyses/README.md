@@ -1,5 +1,7 @@
 # Programs and data
 
+For what the search programs do and how deep they went, see the Programs section of the [main page](../README.md#programs).
+
 The programs, small data tables and notes behind the papers. Folder names match the paths cited in the papers.
 
 | Folder | What it holds | Cited by |
@@ -7,6 +9,9 @@ The programs, small data tables and notes behind the papers. Folder names match 
 | `cutoff_layer` | `cyc.c`, the minimum search; table of native layers for $a=3,5,7$ | algorithms_comparison, system_7n45, system_7n61 |
 | `necklace_explorer` | `neck.c`, one word per rotation class; result tables | algorithms_comparison, system_7n45 |
 | `hybrid_explorer` | `hyb.c`, the hybrid word tree; checks and result tables | algorithms_comparison, sterile_systems_sieve |
+| `hybrid_explorer/windows`, `necklace_explorer/windows` | Source of the Windows versions of `hyb.c` and `neck.c` | |
+| `method_compare` | Source of the program that times three search methods on one system | |
+| `android_app` | One web page that runs the searches in a browser | |
 | `relation_injection_scanner` | Source of the relation-injection scanner | algorithms_comparison |
 | `sterility` | Sieve generators, deep checks, `inv.c` (divisor-first search) | sterile_systems_sieve, algorithms_comparison |
 | `sterile_survey` | Notes and programs on what follows the last birth | algorithms_comparison |
@@ -14,6 +19,8 @@ The programs, small data tables and notes behind the papers. Folder names match 
 | `word_shape` | Word shape from divisors: notes, tests, saved output | algorithms_comparison |
 | `mersenne` | `checks.py` | mersenne_systems_sawknot |
 | `mersenne_pure` | `maxtrace.c` (peak tracer), census, check scripts | mersenne_pure_systems |
+| `spm_layer_search` | `search.cpp`, the exact search of SPM systems $r=8,\dots,12$, with its results and check scripts | spm_synthesis |
+| `spm_example_511n165` | `deficit_search.cpp`, the worked example $511n+165$ deficit by deficit | spm_synthesis |
 | `mersenne_scanner` | Source of the Mersenne scanner | mersenne_pure_systems |
 | `effective_nuclei_scanner` | `scanner_check.py`, a re-implementation of the scanner's engine (native test corrected 2027-01-01) | mersenne_systems_sawknot, system_7n45, system_7n61 |
 | `grade1_certificate` | `grade1_certificate.py` and its output: the corrected grade-one certificate for $5n+1$ and $13n+1$ (see `ERRATA.md`) | method_5n1, prediction_13n1 |
@@ -23,7 +30,7 @@ The programs, small data tables and notes behind the papers. Folder names match 
 
 ## Requirements
 
-A C and C++ compiler, and Python 3 with `numpy`, `matplotlib` and `sympy`. The relation-injection scanner also needs the Boost headers.
+A C and C++ compiler, and Python 3 with `numpy`, `matplotlib` and `sympy`. The relation-injection scanner also needs the Boost headers, and so do the other Windows programs. `search.cpp` and `deficit_search.cpp` need GMP.
 
 ## Quick start
 

@@ -102,9 +102,77 @@ pdflatex three_channel_framework.tex
 
 Two papers, Pair Transfer and Tail Family, are available as PDF only.
 
-## Programs and data
+## Programs
 
-The programs, tables and notes that the papers cite are in [analyses](analyses/README.md), with the commands to rerun the main checks. One paper also refers to a stored source conversation, which is not in this repository.
+These programs search systems $an+b$ for cycles, some of them to very deep layers. The layer of a cycle is $L=t+k$, the number of multiplications plus the number of divisions. Every depth below is the range of a finished run, and says nothing beyond that range.
+
+### Deep searches
+
+| Program | What it does | How far it went | Papers |
+|:--|:--|:--|:--|
+| [`hyb.c`](analyses/hybrid_explorer/hyb.c) | The main search. Finds all cycles of one system, or of many $b$ at once, up to a chosen layer. | $L\le10{,}000$ for $3n+1$, $7n+1$, 57 sterile systems, and the SPM systems $r=8,9,10$ with $b\le255$ | 8.1, 15.1, 18.3, 19.1, 19.2 |
+| [`search.cpp`](analyses/spm_layer_search/search.cpp) | Searches every pure SPM system with $b\le255$, both signs, using exact big integers throughout. | $L\le10{,}000$ for $r=8,9,10$; $L\le20{,}000$ for $r=11$; $L\le40{,}000$ for $r=12$ | 18.5 |
+| [`deficit_search.cpp`](analyses/spm_example_511n165/deficit_search.cpp) | Takes one system, $511n+165$, and excludes its possible cycles one deficit $d=9t-k$ at a time. | Deficits 1 to 10 at every length, which settles all positive cycles with $L\le38{,}988$ | 18.5 |
+| [`trace_min_bound.c`](analyses/sterile_survey/trace_min_bound.c) | Follows every odd start up to a bound, with no limit on the layer. | $3n+17$, all starts up to $10^{10}$: the fertile layers below $L=122{,}703$ are exactly 3, 9 and 49 | 15.1 |
+| [`maxtrace.c`](analyses/mersenne_pure/maxtrace.c) | The peak tracer. Finds every positive cycle whose largest element is below a bound, at any layer. | Largest element up to $10^{9}$, for $a=7,15,31,63,127$ and $b\le255$ | 18.1 |
+| [`min_trace_search.py`](analyses/mersenne_pure/r8_12/min_trace_search.py) | Searches the SPM systems from the smallest element of the cycle, with exact big integers. | Up to 2,838 multiplications for $r=12$, about $L=36{,}900$ | 18.3 |
+| [`ray_min_trace.py`](analyses/ray_gcd_law/ray_min_trace.py) | Finds the cycles that lie exactly on the ray $k=rt$. | Every length, for $r=10,\dots,16$ and $b\le255$ | 18.4 |
+
+### Searches by word, and cross-checks
+
+These read the words themselves. Their cost grows quickly with the layer, so they serve to confirm the deep searches by a different route.
+
+| Program | What it does | How far it went | Papers |
+|:--|:--|:--|:--|
+| [`neck.c`](analyses/necklace_explorer/neck.c) | Reads each word once, without repeating its rotations. | $L\le54$ for $7n+45$ | 15.1, 19.1 |
+| [`inv.c`](analyses/sterility/inverse/inv.c) | Starts from the divisors of $D$ and keeps only the pairs $(t,k)$ that can hold a native cycle. | $L\le44$ over thousands of systems | 8.1, 15.1 |
+| [`cyc.c`](analyses/cutoff_layer/cyc.c) | The first and simplest search, from the smallest element. Reports the starts that grow past $2^{120}$ and are left undecided. | $L\le1000$, with undecided starts for $a\ge5$ | 15.1, 19.1, 19.2 |
+| [`scanner_check.py`](analyses/effective_nuclei_scanner/scanner_check.py) | Reduces each pair $(t,k)$ by $\gcd(D,b)$ before searching. | $L\le400$ for $7n+45$ and $7n+61$ | 18.2, 19.1, 19.2 |
+
+### Programs with a window
+
+The on-screen text is in Arabic. The Windows programs are given as source code only, with a `build.sh` in each folder.
+
+| Program | What it does |
+|:--|:--|
+| [Hybrid explorer](analyses/hybrid_explorer/windows/source) | Windows version of `hyb.c` |
+| [Necklace explorer](analyses/necklace_explorer/windows/source) | Windows version of `neck.c` |
+| [Method comparison](analyses/method_compare/README.md) | Runs the hybrid, minimum and divisor-first searches on one system and compares their times |
+| [Relation-injection scanner](analyses/relation_injection_scanner/README.md) | The same three searches, after injecting the relations between $a$, $b$, $C$ and $D$ |
+| [Mersenne scanner](analyses/mersenne_scanner/README.md) | The peak tracer and the hybrid search for systems with $a=2^r-1$ |
+| [Phone page](analyses/android_app/index.html) | One web page that runs the searches in any browser. Download the file and open it |
+
+### Build and run
+
+On Linux, with a C and C++ compiler, Python 3, and GMP for the two `.cpp` searches (`libgmp-dev` on Debian and Ubuntu):
+
+```
+cd analyses
+
+# all positive cycles of 3n+17 with L <= 300: program, a, first b, last b, sign, largest L
+gcc -O2 -o hyb hybrid_explorer/hyb.c -lm
+./hyb 3 17 17 1 300 | python3 hybrid_explorer/post.py
+
+# every odd start up to 1,000,000 in 3n+17, at any layer: a, b, bound, steps before the loop check
+gcc -O2 -o trace_min sterile_survey/trace_min_bound.c
+./trace_min 3 17 1000000 1000
+
+# cycles of 7n+5 whose largest element is at most 1,000,000: a, b, bound
+gcc -O2 -o maxtrace mersenne_pure/maxtrace.c
+./maxtrace 7 5 1000000
+
+# 511n+165, deficits 1 to 10 (about a minute and a half)
+g++ -O2 -std=c++17 -o deficit spm_example_511n165/deficit_search.cpp -lgmpxx -lgmp
+./deficit
+
+# all SPM systems, r = 8 to 12 (about 15 minutes)
+g++ -O3 -std=c++17 -o search spm_layer_search/search.cpp -lgmpxx -lgmp
+./search > cycles_new.csv 2> coverage_new.csv
+```
+
+**A limit to know about:** `hyb.c` follows every number exactly, so each cycle it prints is a true cycle. Some of its stopping bounds use rounded arithmetic, so its statement that there are no other cycles is a computation and not a proof. `search.cpp` and `deficit_search.cpp` use exact integers for their bounds as well.
+
+The other scripts, the tables and the notes are listed in [analyses](analyses/README.md). One paper also refers to a stored source conversation, which is not in this repository.
 
 ## Comments and corrections
 
