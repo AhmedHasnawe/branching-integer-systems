@@ -1,0 +1,792 @@
+('__doc__', '__future__', 'annotations', 'dataclasses', 'asdict', 'dataclass', 'is_dataclass', 'functools', 'lru_cache', 'math', 'comb', 'gcd', 'isqrt', 'pathlib', 'Path', 'typing', 'Callable', 'Dict', 'Iterable', 'Iterator', 'List', 'Optional', 'Sequence', 'Set', 'Tuple', 'argparse', 'csv', 'json', 'queue', 'sys', 'threading', 'time', 'traceback', 'tkinter', 'tk', 'filedialog', 'messagebox', 'ttk', 'DEEP_HARD_LAYER_CAP', 'DEEP_WORK_BUDGET', 'CLASSIC_HARD_LAYER_CAP', 'CLASSIC_WORK_BUDGET', 'DEFAULT_ANALYSIS_MODE', 'DEFAULT_ANALYSIS_ENGINE', 'DEFAULT_ARITHMETIC_AUDIT', 'Exception', 'ScanCancelled', 'v_h', 'inv_mod', 'crt_pair', 'positive_residue', 'multiplicative_period_of_residue', 'check_no_mm_exact', 'valid_b_residues', 'generate_b_options', 'candidate_h_values', 'print_no_mm_parameter_failure', 'SideClosureStatus', 'evaluate_positive_filter_1', 'evaluate_negative_filter_2', 'evaluate_side_closure_filters', 'SystemSpec', 'GeneralFamilyTable', 'StructuralSeedRecord', 'compositions_positive', 'iter_compositions_positive', 'count_positive_compositions', 'actual_word_string', 'parse_actual_word', 'metadata_actual', 'rotations', 'canonical_necklace', 'cyclic_period', 'cyclic_root', 'prefix_sums', 'cbar_of_Q', 'C_of_Q', 'affine_triple_from_actual_word', 'C_from_affine', 'execute_actual_word', 'general_family_table_h2', 'general_residue_for_tail', 'local_rho_h2', 'legal_family_base_h2', 'segment_state_mod', 'denominator_candidates_mitm', 'layer_words_actual', 'layer_max_C_cached', 'channel_of_C', 'rotation_values', 'certify_structural_word_h2', 'ScanSummary', 'record_to_dict', 'flatten_record_for_csv', 'DeepPairPlan', 'reduced_seed_upper_bound_h2', 'deep_pair_plan_h2', 'deep_layer_plans_h2', 'recommended_deep_Lmax_h2', 'scan_reduced_pair_h2', 'StructuralScanner', 'ClassicCycleRow', 'classic_scan_actual', 'classic_layer_word_count', 'recommended_classic_Lmax', '_classic_row_dict', '_normalized_classic_birth', 'summarize_classic_scan', '_export_record_dict', 'write_json', 'write_csv', 'print_general_families', 'print_structural_summary', 'ask_int', 'choose_b_interactively', 'choose_h_interactively', 'interactive_args', 'build_parser', 'selftest', 'run_scan', 'GUI_TITLE', 'APP_VERSION', 'APP_ICON_FILENAME', '_bundled_resource_path', '_tuple_text', '_cycle_view', '_transformations_for_birth', 'format_gui_report', 'NoMMScannerGUI', 'launch_gui', 'main', 'application_entrypoint', '__name__')
+## .<module> () line 1
+    "\nStructural no-MM effective seed scanner\n======================================\n\nThis program is an integrated tool for exact no-MM systems of the form\n\n    T(n) = (a*n + b) / 2^v2(a*n+b)\n\non the strict divisor-2 channel (h=2), with a,b odd, plus a compatibility\nlayer for the older exact-no-MM cycle scanner and closure-filter workflow.\n\nMain structural scan, h=2 only:\n    Layer L -> pairs (t,k) -> exact reduced seed bound -> accelerated orbit.\n    The default deep engine does not enumerate the exponentially many words.\n    For every returned word Q=(q_1,...,q_t) it builds the sa
+## .<module>.ScanCancelled () line 77
+    'ScanCancelled'
+    'Raised when the desktop user requests cooperative cancellation.'
+    'ScanCancelled'
+## .<module>.__annotate__ ('format',) line 86
+## .<module>.v_h ('value', 'h') line 86
+    'Return the exponent of h in value, for h>1 and value!=0.'
+    'h must be > 1'
+    'v_h(0,h) is undefined in this program'
+## .<module>.__annotate__ ('format',) line 100
+## .<module>.inv_mod ('a', 'm') line 100
+    'Modular inverse of a modulo m, with Python 3.8+ pow support.'
+    'modulus must be positive'
+    'inverse does not exist: gcd('
+## .<module>.__annotate__ ('format',) line 110
+    'Tuple[int, int]'
+## .<module>.crt_pair ('r1', 'm1', 'r2', 'm2') line 110
+    'General two-modulus CRT. Returns (least_nonnegative_residue, lcm).'
+    'CRT moduli must be positive'
+    'incompatible CRT residues: '
+## .<module>.__annotate__ ('format',) line 127
+## .<module>.positive_residue ('residue', 'modulus') line 127
+    'Return the positive representative in {1,...,modulus}.'
+## .<module>.__annotate__ ('format',) line 133
+## .<module>.multiplicative_period_of_residue ('base_inv', 'start', 'mod') line 133
+    'Period of x -> base_inv*x modulo mod starting at start.'
+## .<module>.__annotate__ ('format',) line 152
+## .<module>.check_no_mm_exact ('a', 'b', 'h') line 152
+    'Exact no-MM condition: a*r+b == 0 mod h for each nonzero residue r.'
+## .<module>.check_no_mm_exact.<genexpr> ('.0',) line 156
+## .<module>.__annotate__ ('format',) line 159
+## .<module>.valid_b_residues ('a', 'h') line 159
+## .<module>.__annotate__ ('format',) line 165
+## .<module>.generate_b_options ('a', 'h', 'count') line 165
+    'First ``count`` positive b values satisfying exact global no-MM.'
+## .<module>.__annotate__ ('format',) line 178
+## .<module>.candidate_h_values ('a',) line 178
+    'All h>1 for which at least one exact global no-MM b exists.\n\nThe binary channel h=2 is always admissible after choosing b with the\nsame parity as a.  For h>2, exact global no-MM is possible exactly when\nh divides a; b must then be a multiple of h.\n'
+## .<module>.__annotate__ ('format',) line 199
+## .<module>.print_no_mm_parameter_failure ('a', 'h') line 199
+    'Explain why no global exact no-MM value of b exists for (a,h).'
+    'No exact global no-MM system exists for a='
+    'For h > 2, applying the no-MM condition to residues 1 and 2 forces a ≡ 0 (mod h), and then b ≡ 0 (mod h).'
+    ', so no choice of b can repair this pair.'
+    ', choose a multiple of '
+    ', use h=2 for the deep scanner, or choose an h>2 that divides a.'
+    'For h=2, a and b must have the same parity.'
+## .<module>.SideClosureStatus () line 218
+    'SideClosureStatus'
+    'Optional[str]'
+    'SideClosureStatus'
+## .<module>.__annotate__ ('format',) line 226
+    'SideClosureStatus'
+## .<module>.evaluate_positive_filter_1 ('a', 'b', 'h') line 226
+    'Filter 1: Global DD-Barrier'
+    'Filter 1 is only used for h > 2.'
+    'a or b is not divisible by h, so the positive DD-barrier test is not applicable.'
+    'Positive side is closed: no nonzero residue solves A*x+B == 0 mod h.'
+    'Positive side survives Filter 1; witness residues: '
+## .<module>.__annotate__ ('format',) line 255
+    'SideClosureStatus'
+## .<module>.evaluate_negative_filter_2 ('a', 'b', 'h') line 255
+    'Filter 2: Uniform Local Block Collapse on the Negative Side'
+    'Filter 2 is only used for h > 2.'
+    'a or b is not divisible by h, so the negative block-collapse test is not applicable.'
+    'Negative side survives Filter 2: local valuations are not constant: '
+    'Negative side survives Filter 2: induced block coefficients are not integral.'
+    'Negative side is closed: executable dynamics collapses to MD^'
+    'Negative side survives: F(x)=x after MD^'
+    'Negative side is closed: F(x)='
+    ' has no integer negative fixed point.'
+    'Negative side is closed: only affine fixed point is '
+    ', not negative.'
+    'Negative side is closed: fixed point '
+    ' is a multiple of h.'
+    'Negative side survives: admissible negative fixed point '
+    ' exists after MD^'
+    'Negative side survives: induced slope A='
+    ' is outside the supported case.'
+## .<module>.__annotate__ ('format',) line 333
+    'Dict[str, SideClosureStatus]'
+## .<module>.evaluate_side_closure_filters ('spec',) line 333
+## .<module>.SystemSpec () line 345
+## .<module>.GeneralFamilyTable () line 352
+    'GeneralFamilyTable'
+    'Tuple[int, ...]'
+    'residues_mod_2a'
+    'GeneralFamilyTable'
+## .<module>.StructuralSeedRecord () line 358
+    'StructuralSeedRecord'
+    'Tuple[int, ...]'
+    'Optional[int]'
+    'C_family_residue_mod_a'
+    'general_residue'
+    'denominator_pass'
+    'Optional[bool]'
+    'local_execution_ok'
+    'Optional[str]'
+    'local_failure_reason'
+    'rotation_values'
+    'effective_seed'
+    'Optional[Tuple[int, ...]]'
+    'effective_rotation'
+    'cyclic_necklace'
+    'StructuralSeedRecord'
+## .<module>.__annotate__ ('format',) line 409
+    'Tuple[Tuple[int, ...], ...]'
+## .<module>.compositions_positive ('total', 'parts') line 408
+    'All positive compositions of total into parts.'
+## .<module>.__annotate__ ('format',) line 424
+    'Iterator[Tuple[int, ...]]'
+## .<module>.iter_compositions_positive ('total', 'parts') line 424
+    'Yield positive compositions in the same order without materializing them.'
+## .<module>.__annotate__ ('format',) line 437
+## .<module>.count_positive_compositions ('total', 'parts') line 437
+## .<module>.__annotate__ ('format',) line 443
+    'Tuple[int, ...]'
+## .<module>.actual_word_string ('Q',) line 443
+## .<module>.actual_word_string.<genexpr> ('.0',) line 444
+## .<module>.__annotate__ ('format',) line 447
+    'Tuple[int, ...]'
+## .<module>.parse_actual_word ('word',) line 447
+    'actual word must start with M'
+    'parse failure: expected M'
+    'no-MM actual word needs at least one D after every M'
+## .<module>.__annotate__ ('format',) line 467
+    'Tuple[int, ...]'
+    'Tuple[int, int, int]'
+## .<module>.metadata_actual ('Q',) line 467
+## .<module>.__annotate__ ('format',) line 474
+    'Tuple[int, ...]'
+    'Tuple[Tuple[int, ...], ...]'
+## .<module>.rotations ('Q',) line 474
+## .<module>.rotations.<genexpr> ('.0',) line 477
+## .<module>.__annotate__ ('format',) line 480
+    'Tuple[int, ...]'
+## .<module>.canonical_necklace ('Q',) line 480
+## .<module>.__annotate__ ('format',) line 486
+    'Tuple[int, ...]'
+## .<module>.cyclic_period ('Q',) line 486
+    'Smallest d such that Q is periodic on the cycle with period d.'
+## .<module>.__annotate__ ('format',) line 504
+    'Tuple[int, ...]'
+## .<module>.cyclic_root ('Q',) line 504
+## .<module>.__annotate__ ('format',) line 515
+    'Tuple[int, ...]'
+## .<module>.prefix_sums ('Q',) line 515
+## .<module>.__annotate__ ('format',) line 524
+    'Tuple[int, ...]'
+## .<module>.cbar_of_Q ('a', 'h', 'Q') line 524
+    'Cbar(Q)=sum a^{t-1-j} h^{S_j}; C=b*Cbar.'
+## .<module>.__annotate__ ('format',) line 534
+    'Tuple[int, ...]'
+## .<module>.C_of_Q ('spec', 'Q') line 534
+## .<module>.__annotate__ ('format',) line 538
+    'Tuple[int, ...]'
+    'Tuple[int, int, int, int, int]'
+## .<module>.affine_triple_from_actual_word ('spec', 'Q') line 538
+    'Return A,B,H,t,k for the affine map (A*n+B)/H from the actual word.'
+## .<module>.__annotate__ ('format',) line 556
+    'Tuple[int, ...]'
+## .<module>.C_from_affine ('spec', 'Q') line 556
+## .<module>.__annotate__ ('format',) line 561
+    'Tuple[int, ...]'
+    'Tuple[bool, Optional[str], Tuple[int, ...]]'
+## .<module>.execute_actual_word ('spec', 'Q', 'n') line 561
+    'Execute MD^{q_1}...MD^{q_t} on n. Trace includes intermediate M/D states.'
+    'M applied to a multiple of h='
+    'D applied to a non-multiple of h='
+    'word executed legally but did not return to the starting value'
+## .<module>.__annotate__ ('format',) line 585
+    'GeneralFamilyTable'
+## .<module>.general_family_table_h2 ('a', 'b') line 585
+    'h=2 structural family requires positive odd a'
+## .<module>.__annotate__ ('format',) line 606
+    'GeneralFamilyTable'
+## .<module>.general_residue_for_tail ('table', 'q_tail') line 606
+## .<module>.__annotate__ ('format',) line 610
+    'Tuple[int, ...]'
+## .<module>.local_rho_h2 ('spec', 'Q', 'C') line 610
+## .<module>.__annotate__ ('format',) line 617
+    'Tuple[int, ...]'
+    'GeneralFamilyTable'
+    'Tuple[int, int, int, int]'
+## .<module>.legal_family_base_h2 ('spec', 'Q', 'C', 'table') line 617
+    'Return rho, g_Q, m_Q, family_step for B_Q.'
+    'legal_family_base_h2 is only valid for h=2'
+    'unexpected legal-family step: CRT modulus '
+## .<module>.__annotate__ ('format',) line 637
+    'Tuple[int, ...]'
+    'Tuple[int, int]'
+## .<module>.segment_state_mod ('a', 'h', 'N', 'segment') line 637
+    'Return (y,w) where y=product h^q a^-1, w=sum prefix-products, modulo N.'
+## .<module>.__annotate__ ('format',) line 650
+    'Tuple[Tuple[int, ...], ...]'
+## .<module>.denominator_candidates_mitm ('a', 'h', 't', 'k', 'N') line 650
+    'Exact MITM generator for Q with Cbar(Q)==0 mod N.'
+    'MITM denominator engine needs gcd(a,N)=1'
+## .<module>.denominator_candidates_mitm.<genexpr> ('.0',) line 661
+## .<module>.__annotate__ ('format',) line 692
+    'Tuple[Tuple[int, ...], ...]'
+## .<module>.layer_words_actual ('L',) line 691
+## .<module>.__annotate__ ('format',) line 702
+## .<module>.layer_max_C_cached ('a', 'b', 'h', 'L') line 701
+    'Exact upper-channel C for a layer, without enumerating the layer.\n\nFor fixed (t,k), Cbar is maximized by placing all surplus D-runs\nin the first block: Q=(k-t+1,1,...,1).  We then maximize over\nall admissible t with k=L-t.\n'
+    ' has no actual no-MM words'
+## .<module>.__annotate__ ('format',) line 721
+## .<module>.channel_of_C ('spec', 'L', 'C') line 721
+    'global_lower_channel'
+    'true_upper_channel'
+    'intermediate_channel'
+## .<module>.__annotate__ ('format',) line 735
+    'Tuple[int, ...]'
+## .<module>.rotation_values ('spec', 'Q', 'D') line 735
+## .<module>.__annotate__ ('format',) line 745
+    'Tuple[int, ...]'
+    'GeneralFamilyTable'
+    'require_positive_D'
+    'StructuralSeedRecord'
+## .<module>.certify_structural_word_h2 ('spec', 'Q', 'table', 'audit', 'require_positive_D') line 745
+    'structural certification is implemented for h=2'
+    'C mismatch for Q='
+    'affine metadata mismatch for Q='
+    'not_evaluated'
+    'nonintegral_C_defect_internal_error'
+    'D_nonpositive'
+    'below_legal_family'
+    'first_legal_nucleus_hit'
+    'higher_family_cycle_phase'
+    'wrong_cycle_phase'
+    'family_build_failed: '
+    'denominator_family_failure'
+    'cycle_value_not_in_legal_family'
+    'nonintegral_cycle_value'
+    'lock_pass_but_execution_failed'
+    'inherited_cycle'
+    'primitive_birth'
+    'C_family_residue_mod_a'
+    'general_residue'
+    'denominator_pass'
+    'local_execution_ok'
+    'local_failure_reason'
+    'rotation_values'
+    'effective_seed'
+    'effective_rotation'
+    'cyclic_necklace'
+## .<module>.ScanSummary () line 900
+    'Dict[str, int]'
+    'total_words_counted'
+    'Tuple[Dict[str, object], ...]'
+    'primitive_births'
+    'inherited_cycles'
+    'productive_records'
+    'Optional[Dict[str, object]]'
+    'general_families'
+## .<module>.__annotate__ ('format',) line 916
+    'StructuralSeedRecord'
+    'Dict[str, object]'
+## .<module>.record_to_dict ('rec',) line 916
+## .<module>.__annotate__ ('format',) line 922
+    'StructuralSeedRecord'
+    'Dict[str, object]'
+## .<module>.flatten_record_for_csv ('rec',) line 922
+## .<module>.DeepPairPlan () line 934
+    'reduced_seed_max'
+    'estimated_transitions'
+## .<module>.__annotate__ ('format',) line 950
+## .<module>.reduced_seed_upper_bound_h2 ('a', 'g', 't', 'k') line 950
+    'Exact floor(g/(2**(k/t)-a)), evaluated without floating point.'
+## .<module>.reduced_seed_upper_bound_h2.__annotate__ ('format',) line 956
+## .<module>.reduced_seed_upper_bound_h2.admitted ('u',) line 956
+## .<module>.__annotate__ ('format',) line 973
+    'Optional[DeepPairPlan]'
+## .<module>.deep_pair_plan_h2 ('spec', 'L', 't') line 973
+    'Build the exact finite reduced-seed plan for one (t,k) pair.'
+## .<module>.__annotate__ ('format',) line 1005
+    'Tuple[DeepPairPlan, ...]'
+## .<module>.deep_layer_plans_h2 ('spec', 'L') line 1005
+## .<module>.__annotate__ ('format',) line 1014
+    'Optional[threading.Event]'
+    'Tuple[int, int, bool]'
+## .<module>.recommended_deep_Lmax_h2 ('spec', 'L_min', 'hard_cap', 'work_budget', 'cancel_event') line 1014
+    'Return (recommended Lmax, estimated work, stopped_by_budget).'
+## .<module>.recommended_deep_Lmax_h2.<genexpr> ('.0',) line 1030
+## .<module>.__annotate__ ('format',) line 1039
+    'GeneralFamilyTable'
+    'Optional[threading.Event]'
+    'Tuple[List[StructuralSeedRecord], int]'
+## .<module>.scan_reduced_pair_h2 ('spec', 'table', 'plan', 'audit', 'cancel_event') line 1039
+    'Return productive minimum-rotation records and candidates examined.'
+    'deep seed engine/certifier disagreement for Q='
+## .<module>.StructuralScanner () line 1096
+    'StructuralScanner'
+## .<module>.StructuralScanner.__annotate__ ('format',) line 1097
+    'direct_threshold'
+    'progress_callback'
+    'Optional[Callable[[Dict[str, object], int, int], None]]'
+    'layer_start_callback'
+    'Optional[Callable[[int, int, int], None]]'
+    'Optional[threading.Event]'
+## .<module>.StructuralScanner.__init__ ('self', 'spec', 'audit', 'direct_threshold', 'progress_callback', 'layer_start_callback', 'cancel_event') line 1097
+## .<module>.StructuralScanner.__annotate__ ('format',) line 1116
+## .<module>.StructuralScanner._check_cancelled ('self',) line 1116
+## .<module>.StructuralScanner.__annotate__ ('format',) line 1120
+    'Tuple[Tuple[int, ...], ...]'
+## .<module>.StructuralScanner._candidate_words ('self', 't', 'k', 'D', 'N', 'engine', 'mode') line 1120
+## .<module>.StructuralScanner.__annotate__ ('format',) line 1133
+    'Tuple[ScanSummary, List[StructuralSeedRecord]]'
+## .<module>.StructuralScanner._scan_reduced_seeds ('self', 'L_min', 'L_max') line 1133
+    'Deep structural scan preserving the original report data model.'
+    'Deep seed scan requires positive odd a,b at h=2.'
+    'D_positive_pairs'
+    'candidate_words_examined'
+    'productive_words'
+    'new_primitive_births'
+    'inherited_productive_words'
+## .<module>.StructuralScanner._scan_reduced_seeds.<genexpr> ('.0',) line 1201
+## .<module>.StructuralScanner._scan_reduced_seeds.<lambda> ('x',) line 1205
+    'residues_mod_2a'
+    'reduced-seed-deep'
+## .<module>.StructuralScanner._scan_reduced_seeds.<genexpr> ('.0',) line 1221
+## .<module>.StructuralScanner._scan_reduced_seeds.<genexpr> ('.0',) line 1222
+## .<module>.StructuralScanner.__annotate__ ('format',) line 1228
+    'Tuple[ScanSummary, List[StructuralSeedRecord]]'
+## .<module>.StructuralScanner.scan ('self', 'L_min', 'L_max', 'mode', 'engine') line 1228
+    'Structural scan is currently implemented for h=2 only.'
+    'Structural scan requires positive odd a and odd b for h=2.'
+    'predictive-e0'
+    'D_positive_pairs'
+    'candidate_words_examined'
+    'productive_words'
+    'new_primitive_births'
+    'inherited_productive_words'
+## .<module>.StructuralScanner.scan.<genexpr> ('.0',) line 1315
+## .<module>.StructuralScanner.scan.<lambda> ('x',) line 1315
+## .<module>.StructuralScanner.scan.<genexpr> ('.0',) line 1316
+## .<module>.StructuralScanner.scan.<genexpr> ('.0',) line 1317
+    'residues_mod_2a'
+    'StructuralScanner'
+## .<module>.ClassicCycleRow () line 1346
+    'ClassicCycleRow'
+    'Tuple[int, ...]'
+    'Optional[str]'
+    'local_failure_reason'
+    'ClassicCycleRow'
+## .<module>.__annotate__ ('format',) line 1360
+    'positive_only'
+    'progress_callback'
+    'Optional[Callable[[Dict[str, object], int, int], None]]'
+    'layer_start_callback'
+    'Optional[Callable[[int, int, int], None]]'
+    'Optional[threading.Event]'
+    'Tuple[int, List[ClassicCycleRow]]'
+## .<module>.classic_scan_actual ('spec', 'L_min', 'L_max', 'positive_only', 'progress_callback', 'layer_start_callback', 'cancel_event') line 1360
+    'D_positive_pairs'
+    'candidate_words_examined'
+    'productive_words'
+    'new_primitive_births'
+    'inherited_productive_words'
+    'classic-general-h'
+## .<module>.__annotate__ ('format',) line 1431
+## .<module>.classic_layer_word_count ('L',) line 1431
+    'Number of actual no-MM words at layer L, without enumerating them.'
+## .<module>.classic_layer_word_count.<genexpr> ('.0',) line 1433
+## .<module>.__annotate__ ('format',) line 1440
+    'Optional[threading.Event]'
+    'Tuple[int, int, bool]'
+## .<module>.recommended_classic_Lmax ('L_min', 'hard_cap', 'work_budget', 'cancel_event') line 1440
+    'Return a safe layer recommendation for exhaustive actual-word scans.'
+## .<module>.__annotate__ ('format',) line 1462
+    'ClassicCycleRow'
+    'Dict[str, object]'
+## .<module>._classic_row_dict ('spec', 'row') line 1462
+    'rotation_values'
+    'effective_seed'
+    'effective_rotation'
+    'cyclic_necklace'
+    'local_execution_ok'
+    'local_failure_reason'
+    'inherited_cycle'
+    'primitive_birth'
+    'classic-general-h'
+## .<module>.__annotate__ ('format',) line 1493
+    'Dict[str, object]'
+## .<module>._normalized_classic_birth ('spec', 'record') line 1493
+    'effective_rotation'
+    'effective_seed'
+    'rotation_values'
+    'cyclic_necklace'
+    'local_execution_ok'
+    'local_failure_reason'
+    'primitive_birth'
+    'classic-general-h'
+## .<module>.__annotate__ ('format',) line 1532
+    'Sequence[ClassicCycleRow]'
+    'Sequence[Dict[str, object]]'
+    'Tuple[ScanSummary, List[Dict[str, object]]]'
+## .<module>.summarize_classic_scan ('spec', 'L_min', 'L_max', 'total_words', 'rows', 'layer_stats') line 1532
+    'Remove rotations/repetitions and expose classic cycles as nuclei.'
+    'effective_seed'
+    'new_primitive_births'
+    'inherited_productive_words'
+## .<module>.summarize_classic_scan.<lambda> ('item',) line 1573
+    'effective_seed'
+    'classic-general-h'
+## .<module>.__annotate__ ('format',) line 1602
+    'Dict[str, object]'
+## .<module>._export_record_dict ('record',) line 1602
+    'Unsupported export record type: '
+## .<module>.__annotate__ ('format',) line 1610
+    'Sequence[object]'
+## .<module>.write_json ('path', 'summary', 'records') line 1610
+## .<module>.__annotate__ ('format',) line 1619
+    'Sequence[object]'
+## .<module>.write_csv ('path', 'records') line 1619
+## .<module>.write_csv.<genexpr> ('.0',) line 1620
+## .<module>.__annotate__ ('format',) line 1645
+    'Optional[GeneralFamilyTable]'
+## .<module>.print_general_families ('spec', 'table') line 1645
+    'General-condition families: unavailable for this system/mode.'
+    'General-condition families from 2^q_tail*m ≡ b (mod a):'
+    ' residue classes modulo '
+    ' were computed internally; only classes used by discovered nuclei are reported below.'
+## .<module>.__annotate__ ('format',) line 1657
+## .<module>.print_structural_summary ('summary',) line 1657
+    'Effective nuclei report'
+    'Scanned layers: L='
+    'Number of effective nuclei: '
+    'No effective nuclei were found in the requested layer range.'
+    'Effective nuclei:'
+    'effective_rotation'
+    'rotation_values'
+    'effective_seed'
+## .<module>.print_structural_summary.<genexpr> ('.0',) line 1681
+    '    location: L='
+    ', pair (t,k)=('
+    '    accelerated word Q='
+    'reported cycle transformation failed its arithmetic audit'
+    '    transformations: '
+    '=============================================================================='
+    '------------------------------------------------------------------------------'
+## .<module>.__annotate__ ('format',) line 1713
+    'Optional[int]'
+## .<module>.ask_int ('prompt', 'default', 'lower', 'upper') line 1713
+    'Please enter an integer.'
+    'Value must be >= '
+    'Value must be <= '
+## .<module>.__annotate__ ('format',) line 1738
+## .<module>.choose_b_interactively ('a', 'h') line 1738
+    'How many positive exact no-MM b values should be shown? [default 15]: '
+    'No b values satisfy exact no-MM for the supplied a,h.'
+    'First positive exact no-MM b choices:'
+    'Choose b by index [1..'
+## .<module>.__annotate__ ('format',) line 1758
+## .<module>.choose_h_interactively ('a',) line 1758
+    'No admissible divisor h was found for the supplied a.'
+    'Compatible h choices guaranteeing an exact global no-MM system: '
+    'deep effective-nucleus scan supported'
+    'exact no-MM compatible; b must be a multiple of '
+    '; deep scan not yet supported'
+    'Choose h by index [1..'
+## .<module>.__annotate__ ('format',) line 1778
+    'argparse.Namespace'
+## .<module>.interactive_args () line 1778
+    'Interactive NO-MM effective nuclei scanner'
+    'Enter Lmin [default 2]: '
+    'Computing the recommended depth for the deep seed engine...'
+    'hard safety cap'
+    'Recommended layer for this Replit session: L='
+    ' (estimated work='
+    '; recommendation basis='
+    'Deep structural seed engine is h=2 odd/odd only; the retained compatibility default is L='
+    'Enter Lmax [default/recommended '
+    ' exceeds the recommended L='
+    '. The program will honor your choice, but execution may take much longer.'
+## .<module>.__annotate__ ('format',) line 1827
+    'argparse.ArgumentParser'
+## .<module>.build_parser () line 1827
+    'NO-MM effective nuclei scanner'
+    'coefficient a'
+    'coefficient b'
+    'divisor h (default: 2)'
+    'minimum layer'
+    'maximum layer'
+    'write kept structural records to CSV'
+    'write structural summary and records to JSON'
+    '--direct-threshold'
+    'run internal self-tests and exit'
+## .<module>.__annotate__ ('format',) line 1865
+## .<module>.selftest () line 1865
+    'candidate h mismatch for a='
+## .<module>.selftest.<genexpr> ('.0',) line 1880
+    'invalid proposed b list for a='
+    'effective_seed'
+    'selftest failed for '
+## .<module>.selftest.<genexpr> ('.0',) line 1907
+    'MITM mismatch for '
+## .<module>.selftest.<lambda> ('stat', '_lo', '_hi') line 1920
+    'general-h classic selftest failed: rows='
+## .<module>.__annotate__ ('format',) line 1938
+    'direct_threshold'
+    'Tuple[ScanSummary, List[StructuralSeedRecord]]'
+## .<module>.run_scan ('a', 'b', 'h', 'Lmin', 'Lmax', 'mode', 'engine', 'audit', 'direct_threshold') line 1938
+    'Convenience API for notebooks/Colab.\n\nExample:\n    summary, records = run_scan(7, 5, h=2, Lmin=2, Lmax=42, engine="mitm")\n\nThis bypasses argparse entirely, so it is safe inside Jupyter/Colab kernels.\n'
+    'run_scan structural mode is currently implemented only for h=2'
+    'The supplied system does not satisfy exact no-MM'
+    'NO-MM Effective Nuclei Scanner'
+    'no_mm_scanner.ico'
+## .<module>.__annotate__ ('format',) line 1975
+## .<module>._bundled_resource_path ('filename',) line 1975
+    'Return a resource path that works from source and from PyInstaller.'
+## .<module>.__annotate__ ('format',) line 1981
+## .<module>._tuple_text ('values',) line 1981
+## .<module>.__annotate__ ('format',) line 1988
+    'Dict[str, object]'
+    'Tuple[Tuple[int, ...], Tuple[int, ...]]'
+## .<module>._cycle_view ('birth',) line 1988
+    'effective_rotation'
+    'rotation_values'
+    'effective_seed'
+## .<module>.__annotate__ ('format',) line 2000
+    'Dict[str, int]'
+    'Dict[str, object]'
+    'Tuple[int, ...]'
+## .<module>._transformations_for_birth ('system', 'birth') line 2000
+    'GUI transformation audit failed'
+## .<module>.__annotate__ ('format',) line 2023
+## .<module>.format_gui_report ('summary', 'elapsed') line 2023
+    'classic-general-h'
+    'Legal words enumerated'
+    'Legal words counted structurally'
+    'Effective Nuclei Report'
+    'Scanned layers: L='
+    'Scan engine: '
+    'Productive records: '
+    'Primitive births (effective nuclei): '
+    'Elapsed time: '
+    'General-condition family period: '
+    'Classic accepted-word rotations and repeated powers were normalized before reporting effective nuclei.'
+    'No effective nuclei were found in the requested layer range.'
+## .<module>.format_gui_report.<genexpr> ('.0',) line 2059
+    'Effective nucleus: '
+    'effective_seed'
+    'Accelerated word: '
+    'Full transformations: '
+    '========================================================================'
+    '------------------------------------------------------------------------'
+## .<module>.NoMMScannerGUI () line 2083
+    'NoMMScannerGUI'
+    'Tkinter front end that leaves the mathematical scanner unchanged.'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2086
+## .<module>.NoMMScannerGUI.__init__ ('self', 'root') line 2086
+    'WM_DELETE_WINDOW'
+    'Click “Calculate recommended depth” when needed.'
+    'Ready to scan'
+    'Layers: 0 / 0'
+    'No scan has been started yet.'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2132
+## .<module>.NoMMScannerGUI._configure_style ('self',) line 2132
+    'Subtitle.TLabel'
+    'Panel.TLabelframe'
+    'Panel.TLabelframe.Label'
+    'Accent.TButton'
+    'Danger.TButton'
+    'Secondary.TButton'
+    'Treeview.Heading'
+    'Status.TLabel'
+    'Summary.TLabel'
+    'Counter.TLabel'
+    'Red.Horizontal.TProgressbar'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2208
+## .<module>.NoMMScannerGUI._build_window ('self',) line 2208
+    'Automatic deep structural scanning for h=2 and exhaustive classic scanning for general h'
+    'Subtitle.TLabel'
+    'Status.TLabel'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2232
+## .<module>.NoMMScannerGUI._build_controls ('self', 'parent') line 2232
+    '1. Define the system'
+    'Panel.TLabelframe'
+    'Coefficient a'
+## .<module>.NoMMScannerGUI._build_controls.<lambda> ('_event',) line 2242
+    'Refresh h and b options'
+    'Secondary.TButton'
+    '<<ComboboxSelected>>'
+## .<module>.NoMMScannerGUI._build_controls.<lambda> ('_event',) line 2255
+    'Number of b options'
+    'Legal value b'
+## .<module>.NoMMScannerGUI._build_controls.<lambda> ('_event',) line 2269
+    '2. Layer range'
+## .<module>.NoMMScannerGUI._build_controls.<lambda> ('_event',) line 2290
+    'Calculate recommended depth'
+    'Accent.TButton'
+    'Danger.TButton'
+    'Red.Horizontal.TProgressbar'
+    'Counter.TLabel'
+    'Clear results'
+    '4. Export results'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2377
+## .<module>.NoMMScannerGUI._build_results ('self', 'parent') line 2377
+    'Summary.TLabel'
+    'Effective nuclei'
+    'Detailed report'
+    'Layer statistics'
+    'Candidates examined'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2459
+## .<module>.NoMMScannerGUI._positive_int ('raw', 'name', 'minimum') line 2458
+    'Enter an integer in the '
+    ' must be at least '
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2468
+## .<module>.NoMMScannerGUI._read_spec ('self',) line 2468
+    'The selected values do not satisfy exact NO-MM: a·r+b must be congruent to 0 (mod h) for every nonzero residue r.'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2480
+    'Tuple[SystemSpec, int, int]'
+## .<module>.NoMMScannerGUI._read_scan_inputs ('self',) line 2480
+    'Lmax must be greater than or equal to Lmin.'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2488
+## .<module>.NoMMScannerGUI._refresh_h_options ('self', 'show_errors') line 2488
+    'No h value compatible with a was found.'
+## .<module>.NoMMScannerGUI._refresh_h_options.<genexpr> ('.0',) line 2497
+    'Invalid value'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2506
+## .<module>.NoMMScannerGUI._refresh_b_options ('self', 'show_errors') line 2506
+    'number of b options'
+    'No legal b values exist for a='
+## .<module>.NoMMScannerGUI._refresh_b_options.<genexpr> ('.0',) line 2517
+    '✓ Exact NO-MM: SATISFIED. Engine: deep structural h=2.'
+    '✓ Exact NO-MM: SATISFIED. Engine: classic general-h (structural mode requires odd a and b).'
+    '✓ Exact NO-MM: SATISFIED for h='
+    '. Engine: classic general-h (exhaustive; runtime grows exponentially with L).'
+    'Unable to generate b options'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2546
+## .<module>.NoMMScannerGUI._invalidate_recommendation ('self',) line 2546
+    'Click “Calculate recommended depth” when needed.'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2551
+    'indeterminate'
+## .<module>.NoMMScannerGUI._set_busy ('self', 'busy', 'indeterminate') line 2551
+    'indeterminate'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2576
+## .<module>.NoMMScannerGUI._request_stop ('self',) line 2576
+    'Stop requested — waiting for the current arithmetic step to finish...'
+    'Stopping | completed layers: '
+    'Stopping current operation...'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2589
+## .<module>.NoMMScannerGUI._start_recommendation ('self',) line 2589
+    'Invalid value'
+    'Calculating recommended depth...'
+    'Calculating the recommended depth from the work budget...'
+## .<module>.NoMMScannerGUI._start_recommendation.__annotate__ ('format',) line 2609
+## .<module>.NoMMScannerGUI._start_recommendation.worker () line 2609
+    'recommend_done'
+    'Unable to calculate depth'
+    'no-mm-recommendation'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2642
+## .<module>.NoMMScannerGUI._start_scan ('self',) line 2642
+    'Invalid value'
+## .<module>.NoMMScannerGUI._start_scan.<genexpr> ('.0',) line 2659
+    ' The selected range contains '
+    ' legal words before filtering.'
+    'Recommended depth exceeded'
+    'You selected Lmax='
+    ', which exceeds the recommended value L='
+    ' The scan may take considerably longer. Continue?'
+    'Scan started: L='
+    'Scanning system a='
+## .<module>.NoMMScannerGUI._start_scan.__annotate__ ('format',) line 2683
+    'Dict[str, object]'
+## .<module>.NoMMScannerGUI._start_scan.progress_callback ('stat', 'first', 'last') line 2683
+    'scan_progress'
+## .<module>.NoMMScannerGUI._start_scan.__annotate__ ('format',) line 2686
+## .<module>.NoMMScannerGUI._start_scan.layer_start_callback ('L', 'first', 'last') line 2686
+    'layer_started'
+## .<module>.NoMMScannerGUI._start_scan.__annotate__ ('format',) line 2689
+## .<module>.NoMMScannerGUI._start_scan.worker () line 2689
+    'positive_closed'
+## .<module>.NoMMScannerGUI._start_scan.worker.__annotate__ ('format',) line 2716
+    'Dict[str, object]'
+## .<module>.NoMMScannerGUI._start_scan.worker.classic_progress ('stat', 'first', 'last') line 2716
+    'Unable to complete the scan'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2751
+## .<module>.NoMMScannerGUI._poll_events ('self',) line 2751
+    'recommend_done'
+    'hard safety cap'
+    'deep structural'
+    'classic exhaustive'
+    'Recommended L = '
+    ' | estimated work = '
+    ' | calculated in '
+    'Recommended-depth calculation completed.'
+    'Depth recommendation complete'
+    'layer_started'
+    'Scanning layer L='
+    'scan_progress'
+    'Completed layer L='
+    'classic-general-h'
+    'accepted words '
+    'new_primitive_births'
+    ': candidates '
+    'candidate_words_examined'
+    'Completed layers: '
+    'Scan completed in '
+    'positive_closed'
+    'Scan skipped by positive-side closure filter'
+    'The scan was skipped because Filter 1 proves positive-side closure.'
+    'task_cancelled'
+    'Stopped | completed layers: '
+    'Operation stopped'
+    'Operation stopped; no incomplete result was reported.'
+    '\n\nTechnical details:\n'
+    'Operation ended with an error'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2842
+## .<module>.NoMMScannerGUI._render_summary ('self', 'summary', 'elapsed') line 2842
+    'effective_seed'
+    'D_positive_pairs'
+    'candidate_words_examined'
+    'productive_words'
+    'new_primitive_births'
+    'inherited_productive_words'
+    '  |  effective nuclei: '
+    '  |  elapsed: '
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2905
+    'Dict[str, SideClosureStatus]'
+## .<module>.NoMMScannerGUI._render_positive_closed ('self', 'spec', 'statuses', 'elapsed') line 2905
+    '\nNumber of effective nuclei: 0'
+    ' proves positive-side closure: '
+    '\nElapsed time: '
+    'The positive side is structurally closed; effective nuclei = 0'
+    'Positive-Side Closure Report\n========================================================================'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2926
+## .<module>.NoMMScannerGUI._render_message ('self', 'text') line 2926
+    'See the detailed report.'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2934
+## .<module>.NoMMScannerGUI._write_report ('self', 'text') line 2934
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2943
+## .<module>.NoMMScannerGUI._on_result_selected ('self', '_event') line 2943
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2955
+    'update_status'
+## .<module>.NoMMScannerGUI._clear_results ('self', 'update_status') line 2955
+    'Layers: 0 / 0'
+    'No scan has been started yet.'
+    'Ready to scan'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2977
+## .<module>.NoMMScannerGUI._copy_report ('self',) line 2977
+    'The report was copied to the clipboard.'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2985
+## .<module>.NoMMScannerGUI._default_export_name ('self', 'extension') line 2985
+    'no_mm_results.'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 2994
+## .<module>.NoMMScannerGUI._export_json ('self',) line 2994
+    'Save JSON results'
+    'JSON file saved: '
+    'Unable to save'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 3012
+## .<module>.NoMMScannerGUI._export_csv ('self',) line 3012
+    'Save CSV results'
+    'CSV file saved: '
+    'Unable to save'
+## .<module>.NoMMScannerGUI.__annotate__ ('format',) line 3030
+## .<module>.NoMMScannerGUI._on_close ('self',) line 3030
+    'A task is still running'
+    'A background task is still running. Do you want to close the window?'
+    'NoMMScannerGUI'
+## .<module>.__annotate__ ('format',) line 3042
+## .<module>.launch_gui () line 3042
+    'Unable to start the desktop GUI: '
+    'Use --cli to run the text interface.'
+## .<module>.__annotate__ ('format',) line 3053
+    'Optional[Sequence[str]]'
+## .<module>.main ('argv',) line 3053
+## .<module>.main.<genexpr> ('.0',) line 3066
+    'Invalid layer range.'
+    'NO-MM effective nuclei scanner'
+    'The supplied system does not satisfy exact no-MM:'
+    '  required: a*r+b ≡ 0 (mod h) for every nonzero residue r mod h.'
+    'Exact no-MM: yes'
+    'Pre-scan closure filters:'
+    'Number of effective nuclei: 0'
+    'The positive side is globally closed by Filter 1; scan skipped.'
+    'Classic actual-word cycle scan'
+    'Total words scanned: '
+    'Positive cycles found: '
+    'This is a valid exact global no-MM system.'
+    'Complete effective-nucleus extraction for h>2 is not implemented yet.'
+    'No incomplete nucleus count will be reported.'
+    'h=2 structural scan requires odd a and odd b.'
+    'CSV written to: '
+    'JSON written to: '
+    '=============================================================================='
+## .<module>.__annotate__ ('format',) line 3153
+## .<module>.application_entrypoint () line 3153
