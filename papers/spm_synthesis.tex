@@ -33,7 +33,7 @@ and the region below the ray}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) the inheritance laws between layers (Proposition~\ref{prop:inherit}), and a worked example on $3n+17$ (Figure~\ref{fig:walk3n17}). All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
+\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) the inheritance laws between layers (Proposition~\ref{prop:inherit}), a worked example on $3n+17$ (Figure~\ref{fig:walk3n17}), and the pursuit equation with its lag law (Figure~\ref{fig:pursuit}). All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
 
 \noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the fixed-layer form of the ordered test (Proposition~\ref{prop:jump}, Computational result~\ref{obs:layer}), the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
 
@@ -807,6 +807,53 @@ At $L=49$ and $119$ the supply wins only because $17\mid D$: the offset $b$ itse
 \item \PR\ Where $b$ pays lies on a lattice: $17\mid D_L(t)$ iff $6^{t}\equiv2^{L}\pmod{17}$ (Proposition~\ref{prop:rot2}). Since $2^{10}\equiv6^{4}\pmod{17}$ and $10/4=2.5$ is close to $\log_26=2.585$, the lattice follows the top pairs with step $(\Delta L,\Delta t)=(10,4)$ from $L=49$ to $119$, drifts off, and returns at $L=168$, by which time the gap is $-4$ bits.
 \end{enumerate}
 So in this example the author's picture of two rotations that must meet is right in one precise sense: fertility after $L\approx20$ needs the lattice of the prime of $b$ to sit on a top pair, and even then only a count decides. The open pair is $(t,k)=(46,73)$ at $L=119$: the only later top pair where the count does not speak against a cycle (lower pairs of a layer are worse: their demand is about $\log_26=2.6$ bits larger and their words fewer). Whether it holds one is the question ``is $L=49$ the last fertile layer of $3n+17$'' in its sharpest form.
+
+\subsection{The pursuit: an equation for the numerator and the lag it cannot close (new)}
+The author's picture: the numerator is built from earlier layers and moves slowly, the denominator is fresh in every layer, and the two part when the numerator falls behind for good. Here is that picture as equations, worked on $3n+17$.
+
+\paragraph{The numerator's equation \PR.}
+Write a word of the pair $(t,k)$ by its exponents $0=s_0<s_1<\dots<s_{t-1}\le k-1$. Then
+$$C=\sum_{i=0}^{t-1}a^{\,t-1-i}\,2^{s_i},\qquad C(s_0,\dots,s_{t-1})=a\,C(s_0,\dots,s_{t-2})+2^{s_{t-1}}.$$
+So for a prime $p\nmid 6$ the number of words that absorb $p$ obeys an exact recurrence over residues. With $f_m(j,r)$ the number of words with $m$ letters, last exponent $j$ and $C\equiv r\pmod p$:
+$$f_1(0,1)=1,\qquad f_m(j,r)=\sum_{i<j}f_{m-1}\!\big(i,\;a^{-1}(r-2^{j})\big),\qquad \#\{p\mid C\}=\sum_{j\le k-1}f_t(j,0).$$
+This is the numerator's memory: layer $L$ is built from the residues of earlier layers. The numerators do not carry primes forward ($\gcd(C,C')=1$, Proposition~\ref{prop:moves}); they carry the \emph{arrangement} of residues. The denominator $D=2^k-a^t$ has no such memory: it is a closed form, new in every layer. The recurrence was checked against full enumeration for 42 cases (pairs up to $(8,14)$, primes $5$ to $1201$), 0 failures \CO.
+
+\paragraph{The lag.}
+At the top pair of layer $L$, let the demand be $M=D/\gcd(D,b)$ and the supply $W=\binom{k-1}{t-1}$, and define the lag
+$$\Lambda(L)=\log_2 M-\log_2 W .$$
+With $\delta=k-t\log_2a\in(0,\log_2 2a]$ (the distance to the ray) one has $\log_2D=k+\log_2(1-2^{-\delta})$ exactly, so
+$$\Lambda(L)=\underbrace{k-\log_2\binom{k-1}{t-1}}_{\text{smooth part}}\;+\;\log_2\!\big(1-2^{-\delta}\big)\;-\;\log_2\gcd(D,b).$$
+This identity is exact \PR.
+
+\paragraph{The pursuit step by step \PR.}
+From one layer to the next the top pair makes either a $k$-step or a $t$-step, and
+$$\Delta\Lambda=\begin{cases}1-\log_2\dfrac{k}{k-t+1}+\big[c(\delta+1)-c(\delta)\big]-\Delta\log_2 g, & k\to k+1,\\[10pt]
+\log_2\dfrac{t}{k-t}+\big[c(\delta-\log_2a)-c(\delta)\big]-\Delta\log_2 g, & t\to t+1,\end{cases}$$
+with $c(\delta)=\log_2(1-2^{-\delta})$ and $g=\gcd(D,b)$. For $a=3$ ($t/k\to0.631$) the numerator gains $0.44$ bits on each $k$-step and loses $0.77$ bits on each $t$-step. The $c$ and $g$ terms telescope, so over many layers only the smooth steps remain.
+
+\paragraph{The lag cannot be closed in the count \PR.}
+By Robbins' form of Stirling's formula (structural, outside result), with $p=t/k$, $q=1-p$ and $H$ the binary entropy,
+$$\Lambda(L)\;\ge\;k\big(1-H(p)\big)+\tfrac12\log_2(2\pi kpq)+\log_2\frac{k}{t}-\frac{1}{12k\ln2}+\log_2\!\big(1-2^{-\delta}\big)-\log_2 b .$$
+The first term grows linearly, at
+$$\rho_a=\big(1-H(1/\log_2a)\big)\,\frac{\log_2a}{\log_2 2a}\quad\text{bits per layer}.$$
+Only two terms can pull the lag down. One is $b$, which pays at most $\log_2 b$ bits once ($4.1$ bits for $b=17$). The other is a small $\delta$, i.e.\ $k/t$ unusually close to $\log_2a$. By Baker's theory of linear forms in logarithms (structural, outside result; constant not used here), $\delta\ge k^{-C}$, so that term costs only $O(\log k)$ bits. Hence $\Lambda(L)\to\infty$: from some layer on the supply of words stays below the demand for ever, as the author pictured.
+
+\paragraph{What $3n+17$ shows \CO.}
+\begin{itemize}[leftmargin=1.5em]
+\item All top pairs $6\le L\le4000$, exact integers (Figure~\ref{fig:pursuit}). $\Lambda\le0$ only at $L=8,13,44,49,119$. At $49$ and $119$ it is $17\mid D$ that brings the lag below $0$.
+\item Measured drift from $L=50$ to $4000$: $0.0315$ bits per layer, against $\rho_3=0.0307$. The mean step is $+0.714$ over $2449$ $k$-steps and $-1.050$ over $1545$ $t$-steps; these include the $c$ terms, which cancel over time.
+\item The Stirling form of the smooth part, $k(1-H(p))+\tfrac12\log_2(2\pi kpq)+\log_2(k/t)$, plus the $\delta$ and $\gcd$ terms matches the exact lag to within $0.03$ bits for $L\ge20$.
+\item The drift is slow for $a=3$ and fast for SPM:
+$$\rho_3=0.031,\ \rho_7=0.045,\ \rho_{15}=0.143,\ \rho_{31}=0.228,\ \rho_{511}=0.447,\ \rho_{8191}=0.565 .$$
+\end{itemize}
+
+\paragraph{What this does not prove.}
+The lag counts words; it does not forbid one lucky word. The random count is $\sum 2^{-\Lambda}$ over the later top pairs. For $3n+17$ it is $10.1$ over $50\le L\le4000$ and still $1.02$ over $121\le L\le4000$, because the drift of $0.031$ bits per layer is so slow. So for $a=3$ the count alone cannot close the problem: turning ``behind in the count'' into ``no word at all'' is the divisibility lemma. For SPM the drift is $15$ to $18$ times faster, which is why the same count leaves far less room there.
+\begin{figure}[ht]\centering
+\includegraphics[width=\textwidth]{figures/lag_3n17.pdf}
+\caption{The lag $\Lambda(L)=\log_2M-\log_2W$ of the numerator behind the denominator at the top pair of every layer of $3n+17$, exact. Grey: the smooth part. Orange diamonds: $17\mid D$. (a) $L\le300$. (b) $L\le4000$.}
+\label{fig:pursuit}
+\end{figure}
 
 \subsection{What changes and what does not}
 \begin{enumerate}[leftmargin=1.5em]
