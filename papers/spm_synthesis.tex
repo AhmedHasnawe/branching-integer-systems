@@ -33,7 +33,7 @@ and the region below the ray}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}) and the supply-against-demand count. All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
+\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, and the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}). All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
 
 \noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the fixed-layer form of the ordered test (Proposition~\ref{prop:jump}, Computational result~\ref{obs:layer}), the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
 
@@ -695,6 +695,42 @@ of about $k$ bits. \CO\ In the enumerated range the best word absorbs about $0.8
 What is \emph{not} proved: that no word ever hits. A count bounds how many numerators there are, not where they fall, and absorption is not random (cyclotomic blocks, dipole law).
 Turning the gap $(1-H)k$ into a proof is exactly the divisibility lemma of Section~\ref{sec:final}.
 
+\subsection{Rotation of the prime demand on both sides (the author's proposal; new)}
+The author proposed to decompose how the demand for primes rotates on each side and to look for a point after the last fertile layer where the two rotations no longer meet.
+\begin{proposition}[rotation of the denominator's primes]\label{prop:rot2}\PR\
+Let $p$ be a prime, $p\nmid2a$. Then
+$$p\mid D_L(t)\iff(2a)^{t}\equiv2^{L}\pmod p .$$
+So along the layer $L$ the prime $p$ is demanded either never (if $2^{L}\notin\langle2a\rangle$ mod $p$) or exactly on one residue class of $t$ modulo $\mathrm{ord}_p(2a)$.
+If $2\in\langle2a\rangle$ mod $p$, passing from $L$ to $L+1$ shifts that class by $\log_{2a}2$. Proposition~\ref{prop:adjD} is the case $2a\equiv1$.
+\end{proposition}
+\begin{proof}
+$D_L(t)=2^{L-t}-a^{t}\equiv0$ iff $2^{L}\equiv2^{t}a^{t}$, since $2$ is invertible mod $p$.
+\end{proof}
+On the numerator side the demand is met by the phase walk $P_{m+1}=a\,P_m+2^{s_m}\pmod{p^{e}}$, $P_1=1$, whose last value is $C$; this is the jump $C'=aC+2^{s+x}$ of
+Proposition~\ref{prop:moves} read modulo $p^{e}$. Its reachable residues were computed exactly by dynamic programming over $(m,s_m,\text{residue})$.
+
+\CO\ For $3n+17$ (primitive fertile layers $3,9,49$), $3n+1$ (only $L=3$) and $7n+5$ (primitive fertile layers $8$ and $42$ through $L=48$, by full enumeration),
+every pair with $D>0$ up to $L=62$, $56$, $56$ was tested. The demand is $\beta_{\rm req}=D/\gcd(D,b)$, factored completely; each prime power up to $6\cdot10^{4}$ was tested alone and all of them together.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & $3n+17$ & $3n+1$ & $7n+5$\\\midrule
+pairs tested (before / after the last fertile layer) & $449/275$ & $1/588$ & $216/175$\\
+rotation law failures & $0$ & $0$ & $0$\\
+after: pairs with $t\ge8$ meeting every small prime power alone & $184/184$ & $260/266$ & $77/77$\\
+after: small part (product $\le6\cdot10^{4}$) met jointly & $99/111$ & $150/257$ & $50/68$\\
+largest demanded prime power $>W$: before / after & $55\%/46\%$ & $-/53\%$ & $73\%/57\%$\\\bottomrule
+\end{tabular}
+\end{center}
+Where the whole demand was small enough to test, the pairs met jointly were exactly the known cycles and their repetitions (for example $(t,k)=(2,7)$ at $L=9$ and its double $(4,14)$ at $L=18$ for $3n+17$), which checks the method.
+
+\paragraph{What this shows.} Prime by prime there is no divergence: after the last fertile layer the numerator still reaches $0$ modulo every small demanded prime power in practically every pair with $t\ge8$,
+and even the small part jointly in most pairs. Nothing visible changes at $L^{*}$. What fails is the \emph{joint} condition, all of $\beta_{\rm req}$ at once, and it fails at the large primes of $D$, as often before $L^{*}$ as after.
+So a structural divergence, if it exists, lies in how the large primes of the top pairs rotate (Proposition~\ref{prop:rot2}) against the phase walk, not in the small primes.
+
+\paragraph{A count for comparison.} Treating each word as a random residue, the expected number of cycles at the layer $L$ is $E(L)=\sum_t\binom{k-1}{t-1}/(t\,\beta_{\rm req})$ (heuristic, not a proof). Summed over $L^{*}<L\le400$:
+$4.25$ for $3n+17$, $5.80$ for $3n+1$, but $0.096$ for $7n+5$. For $a=7$ the count already explains the end of fertility; for $a=3$ it predicts several cycles that are not seen
+(none is known for $3n+17$ beyond $L=49$, and for $3n+1$ none exists below Barina's bound, a computational result). So at $r=2$ something structural suppresses the hits, and that is where the proposed divergence should be sought; for SPM ($H(t/k)\le0.94$, falling to $0.50$ at $r=9$) the count alone leaves little to explain.
+
 \subsection{What changes and what does not}
 \begin{enumerate}[leftmargin=1.5em]
 \item No earlier number changes: the period windows, $Z_d$, the traces, the ray classification and the $3n+1$ layer results are the same pairs regrouped by layer.
@@ -743,7 +779,7 @@ No verification bound from the Collatz literature enters any SPM result.
 \section{What is proved, what is computed, what is open}\label{sec:final}
 \paragraph{Proved for every SPM system.} Injection relations; appearance law $\beta\mid b$; repetition; renormalisation and binary picture;
 predecessor congruence; window; first fertile layer $r+1$; ordered product; two-step law (iff); cyclotomic blocks, norm, conjugate and dipole laws;
-birth bound; $\delta=e+t\lambda$ and the minimum bound; adjacent-denominator law; top-pair law; three-move law (no absorption carries over); deficit window of logarithmic length; growth law $R_t\asymp t^{br/(2a^{2})}$; extremal-rotation bound; limitation theorem at $r=2$; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
+birth bound; $\delta=e+t\lambda$ and the minimum bound; adjacent-denominator law; top-pair law; three-move law (no absorption carries over); rotation law of the denominator's primes; deficit window of logarithmic length; growth law $R_t\asymp t^{br/(2a^{2})}$; extremal-rotation bound; limitation theorem at $r=2$; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
 
 \paragraph{Proved with an exact finite computation.} $r=8..13$, $b\le255$: $e\le0$ and the list of eight two-cycles; deficit strips of
 Section~\ref{sec:below} (given the searches); $511n+165$, $d\le10$; one-defect cycles for $r=10..16$ (pending the Laurent constants).
