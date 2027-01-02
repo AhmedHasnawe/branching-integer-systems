@@ -32,9 +32,9 @@
 #include <time.h>
 typedef unsigned __int128 u128; typedef unsigned long long u64;
 
-static long A; static int SG, LMAX; static long double LA;
+static long long A; static int SG, LMAX, MR; static long double LA, DEL; static unsigned __int128 LIMW;
 static long double *ZT, *SZ; static int *TMT; static long double *TMZ; static int NTM;
-static long *BL; static int NB; static long BMAX; static int COPRIME_A, NATIVE_ONLY;
+static long long *BL; static int NB; static long long BMAX; static int COPRIME_A, NATIVE_ONLY;
 static int *WORD, *PATH;   /* sized LMAX+2 in main */
 static int NOTREE, NOTMAX, NORESUME;
 static u64 NODES, LEAVES, CANDS, STEPS, CYC, BIGW, OVER;
@@ -42,7 +42,7 @@ static u64 NODES, LEAVES, CANDS, STEPS, CYC, BIGW, OVER;
 static int NL; static u64 *BIGBUF;   /* limbs for big walks: sized in main from a and Lmax, so a walk never overflows */
 
 static int ctz128(u128 y){ u64 lo=(u64)y; return lo? __builtin_ctzll(lo) : 64+__builtin_ctzll((u64)(y>>64)); }
-static long gcdl(long x,long y){ while(y){long r=x%y;x=y;y=r;} return x<0?-x:x; }
+static long long gcdl(long long x,long long y){ while(y){long long r=x%y;x=y;y=r;} return x<0?-x:x; }
 
 static void mul128(u128 x,u128 y,u128*hi,u128*lo){       /* full 256-bit product */
   u128 x0=(u64)x,x1=x>>64,y0=(u64)y,y1=y>>64;
@@ -60,7 +60,7 @@ static int tmax(long double z){           /* largest t with Z_t >= z */
   return ans<0?0:TMT[ans]; }
 
 static u64 NODECYC;
-static void emit(long b,int t,int k){ CYC++; printf("W %ld %ld %d %d %d",A,b,SG,t,k);
+static void emit(long long b,int t,int k){ CYC++; printf("W %lld %lld %d %d %d",A,b,SG,t,k);
   for(int j=0;j<t;j++){ printf(" %d",WORD[j]); } printf("\n"); }
 
 /* the prefix PATH[0..t-1] (k divisions) is a full cycle word for z* = C/D; emit it for every b with x* = b z* integral */
@@ -68,19 +68,19 @@ static void close_here(u128 C,u128 D,int t,int k){
   if(t+k>LMAX) return;
   u128 g=gcd128(D,C); u128 beta=D/g;
   if(beta>(u128)BMAX) return;
-  for(int j=0;j<NB;j++){ long b=BL[j]; if(b%(long)beta) continue;
+  for(int j=0;j<NB;j++){ long long b=BL[j]; if(b%(long long)beta) continue;
     if(NATIVE_ONLY && (u128)b!=beta) continue;
     for(int l=0;l<t;l++) WORD[l]=PATH[l];
     NODECYC++; emit(b,t,k); }
 }
 
 /* big-number walk continuation: x in limbs, i letters, d divisions so far */
-static void walk_big(u64 *x,int n,u64 x0,long b,int i,int d,int Tm){
+static void walk_big(u64 *x,int n,u64 x0,long long b,int i,int d,int Tm){
   BIGW++;
   for(;;){
     /* y = a x + s b */
     u128 car=0; for(int l=0;l<n;l++){ u128 v=(u128)x[l]*A+car; x[l]=(u64)v; car=v>>64; }
-    if(car){ if(n==NL){ OVER++; fprintf(stderr,"OVER b=%ld x0=%llu\n",b,x0); return; } x[n++]=(u64)car; }
+    if(car){ if(n==NL){ OVER++; fprintf(stderr,"OVER b=%lld x0=%llu\n",b,x0); return; } x[n++]=(u64)car; }
     if(SG>0){ u128 v=(u128)x[0]+b; x[0]=(u64)v; int l=1; u64 c=(u64)(v>>64); while(c&&l<n){ v=(u128)x[l]+c; x[l]=(u64)v; c=(u64)(v>>64); l++; } if(c) x[n++]=c; }
     else { u64 bo = x[0] < (u64)b; x[0]-= (u64)b; int l=1; while(bo&&l<n){ bo = x[l]==0; x[l]--; l++; } while(n>1&&!x[n-1]) n--; }
     int w=0; while(!x[w]) w++; int q=64*w+__builtin_ctzll(x[w]);
@@ -97,10 +97,10 @@ static void walk_big(u64 *x,int n,u64 x0,long b,int i,int d,int Tm){
 
 /* walk x0 in system b; resume from the tree node (i0 letters, d0 divisions, exact a^i0 = ai, c_i0 = ci) when possible */
 typedef struct { int j; int amb; long double z; u128 D, C; } HB;   /* tightest drop bound so far */
-static void walk(u64 x0,long b,int i0,int d0,int ex,u128 ai,u128 ci,const HB*h,int iex){
+static void walk(u64 x0,long long b,int i0,int d0,int ex,u128 ai,u128 ci,const HB*h,int iex){
   long double z0=(long double)x0/b; int Tm = NOTMAX ? LMAX : tmax(z0); if(!Tm) return;
   CANDS++;
-  u128 x=x0; int i=0,d=0; const u128 LIM=((u128)1)<<120;
+  u128 x=x0; int i=0,d=0; const u128 LIM=LIMW;
   if(i0>0 && ex && !NORESUME && h && !h->amb && ai < (((u128)1)<<62) && ci < (((u128)1)<<62) && i0<Tm){
     /* a return to x0 inside the prefix can only happen at the step that set the tightest bound (PROVED, README) */
     if(h->j>0 && cmpfrac((u128)x0,(u128)b,h->C,h->D)==0) return;   /* closed at step h->j: emitted at that node */
@@ -125,14 +125,14 @@ static void walk(u64 x0,long b,int i0,int d0,int ex,u128 ai,u128 ci,const HB*h,i
 static void leaf(u64 r,int e,long double zlo,long double zhi,int i0,int d0,int ex,u128 ai,u128 ci,const HB*h,int iex){
   LEAVES++;
   u64 mask = e>=64 ? ~0ULL : (((u64)1)<<e)-1;
-  for(int j=0;j<NB;j++){ long b=BL[j];
+  for(int j=0;j<NB;j++){ long long b=BL[j];
     u64 x=(r*(u64)b)&mask;
     long double xl=(long double)x;
     if(xl > b*zhi*(1+EPS) + 1e-6L) continue;
     if(xl < b*zlo*(1-EPS) - 1e-6L) continue;
     if(x==0) continue;
     if(COPRIME_A && x%A==0) continue;
-    if(NATIVE_ONLY && gcdl((long)(x%(u64)b),b)!=1) continue;
+    if(NATIVE_ONLY && gcdl((long long)(x%(u64)b),b)!=1) continue;
     walk(x,b,i0,d0,ex,ai,ci,h,iex); }
 }
 
@@ -150,9 +150,9 @@ static void node(u64 r,int e,int i,int d,u64 am,u64 aim,u64 cm,int ex,u128 ai,u1
   long double cap=(long double)BMAX*zhi;
   if(ldexpl(1.0L,e) > cap){ COVER(e); leaf(r,e,zlo,zhi,i,d,ex,ai,ci,&h,iex); return; }
   if(NOTREE){ COVER(e); /* ablation: plain minimum search, every odd x <= b*zhi */
-    for(int j=0;j<NB;j++){ long b=BL[j]; u64 xm=(u64)(b*zhi*(1+EPS))+1; for(u64 x=1;x<=xm;x+=2){
+    for(int j=0;j<NB;j++){ long long b=BL[j]; u64 xm=(u64)(b*zhi*(1+EPS))+1; for(u64 x=1;x<=xm;x+=2){
       if(x%A==0) continue;
-      if(NATIVE_ONLY && gcdl((long)(x%(u64)b),b)!=1) continue;
+      if(NATIVE_ONLY && gcdl((long long)(x%(u64)b),b)!=1) continue;
       walk(x,b,0,0,0,0,0,0,0); } } return; }
   u64 A1=am*(u64)A, Ai1, c1=(u64)A*cm + (((u64)1)<<d);
   { /* inverse of a mod 2^64 */ static u64 ainv=0; if(!ainv){ u64 v=A; for(int k=0;k<7;k++) v*=2-(u64)A*v; ainv=v; } Ai1=aim*ainv; }
@@ -199,24 +199,36 @@ static void node(u64 r,int e,int i,int d,u64 am,u64 aim,u64 cm,int ex,u128 ai,u1
 
 int main(int argc,char**argv){
   if(argc<6){ fprintf(stderr,"usage: hyb a b_lo b_hi sign Lmax\n"); return 1; }
-  A=atol(argv[1]); long blo=atol(argv[2]), bhi=atol(argv[3]); SG=atoi(argv[4]); LMAX=atoi(argv[5]); NATIVE_ONLY = argc>6 && !strcmp(argv[6],"native");
+  A=atoll(argv[1]); long long blo=atoll(argv[2]), bhi=atoll(argv[3]); SG=atoi(argv[4]); LMAX=atoi(argv[5]); NATIVE_ONLY = argc>6 && !strcmp(argv[6],"native");
   NOTREE = getenv("HYB_NOTREE")!=0; NOTMAX = getenv("HYB_NOTMAX")!=0; NORESUME = getenv("HYB_NORESUME")!=0;
   LA=log2l((long double)A);
+  if(A<3 || !(A&1)){ fprintf(stderr,"a must be odd, a >= 3\n"); return 2; }
+  MR=0; for(int r=2;r<=63;r++) if((u64)A==((1ULL<<r)-1)) MR=r;
+  if(MR) DEL=log1pl(-ldexpl(1.0L,-MR))/0.693147180559945309417232121458176568L;
+  { int bits=64-__builtin_clzll((u64)A); int sh=126-bits; if(sh>120) sh=120; LIMW=((u128)1)<<sh; }   /* x LIMW a + b < 2^128 */
   /* a walk has i+d <= LMAX with d >= i, and each letter adds at most log2(a) bits: bits <= 128 + log2(a) LMAX */
   NL=(int)((128.0L+(LA+1.0L)*LMAX)/64.0L)+8; BIGBUF=malloc(sizeof(u64)*NL);
   WORD=malloc(sizeof(int)*(LMAX+2)); PATH=malloc(sizeof(int)*(LMAX+2));
   if(!BIGBUF||!WORD||!PATH){ fprintf(stderr,"out of memory\n"); return 2; }
-  BL=malloc(sizeof(long)*(bhi/2+2)); NB=0; COPRIME_A=1;
-  for(long b=blo;b<=bhi;b++) if(b&1){ if(gcdl(A,b)!=1) continue; BL[NB++]=b; if(b>BMAX) BMAX=b; }
+  BL=malloc(sizeof(long long)*(bhi/2+2)); NB=0; COPRIME_A=1;
+  for(long long b=blo;b<=bhi;b++) if(b&1){ if(gcdl(A,b)!=1) continue; BL[NB++]=b; if(b>BMAX) BMAX=b; }
   ZT=calloc(LMAX+2,sizeof(long double)); SZ=calloc(LMAX+3,sizeof(long double));
   for(int t=1;t<LMAX;t++){
-    long double tl=t*LA; long double fr=tl-floorl(tl);
-    if(fr<1e-9L||fr>1-1e-9L){ fprintf(stderr,"precision: t=%d\n",t); return 2; }
-    int k = SG>0 ? (int)floorl(tl)+1 : (int)floorl(tl);   /* the k with the largest bound */
+    int kf;   /* floor(t log2 a) */
+    if(MR){   /* a = 2^r - 1: t log2 a = r t + t log2(1 - 2^-r), the small part computed with full relative precision */
+      long double dt=t*DEL, fl=floorl(dt), fr=dt-fl; kf=MR*t+(int)fl;
+      long double nr=roundl(dt);   /* dt < 0 is certain; only closeness to a nonzero integer is in doubt */
+      (void)fr; if(nr!=0 && fabsl(dt-nr) < 1e-15L*(-dt)){ fprintf(stderr,"precision: t=%d\n",t); return 2; } }
+    else { long double tl=t*LA; long double fr=tl-floorl(tl);
+      if(fr<1e-9L||fr>1-1e-9L){ fprintf(stderr,"precision: t=%d\n",t); return 2; } kf=(int)floorl(tl); }
+    int k = SG>0 ? kf+1 : kf;   /* the k with the largest bound */
     if(SG<0 && t+k>LMAX) k=LMAX-t;                          /* negative: a smaller k still fits the range */
     if(k<t || t+k>LMAX) continue;
-    long double p=powl(2.0L,(long double)k/t);
-    ZT[t] = SG>0 ? 1.0L/(p-A) : 1.0L/(A-p);
+    if(MR){ /* 2^(k/t) - a = 2^r (2^((k - r t)/t) - 1) + 1, exact 1 when k = r t */
+      long double pma = (k==MR*t) ? 1.0L : ldexpl(expm1l((long double)(k-MR*t)/t*0.693147180559945309417232121458176568L),MR)+1.0L;
+      ZT[t] = SG>0 ? 1.0L/pma : 1.0L/(-pma); }
+    else { long double p=powl(2.0L,(long double)k/t);
+      ZT[t] = SG>0 ? 1.0L/(p-A) : 1.0L/(A-p); }
   }
   for(int t=LMAX;t>=1;t--) SZ[t] = (ZT[t]>SZ[t+1]?ZT[t]:SZ[t+1]);
   /* Tmax table */
@@ -226,7 +238,7 @@ int main(int argc,char**argv){
   for(int j=0;j<NTM;j++){ TMZ[j]=ZT[idx[j]]; TMT[j]= j? (TMT[j-1]>idx[j]?TMT[j-1]:idx[j]) : idx[j]; }
   long double Z=SZ[1];
   if((long double)BMAX*Z > ldexpl(1.0L,60)){ fprintf(stderr,"bound too large for 64-bit residues\n"); return 2; }
-  fprintf(stderr,"INFO a=%ld b=%ld..%ld (%d systems) sign=%d Lmax=%d Zmax=%.6Lf Mmax=%.0Lf\n",A,blo,bhi,NB,SG,LMAX,Z,(long double)BMAX*Z);
+  fprintf(stderr,"INFO a=%lld b=%lld..%lld (%d systems) sign=%d Lmax=%d Zmax=%.6Lf Mmax=%.0Lf\n",A,blo,bhi,NB,SG,LMAX,Z,(long double)BMAX*Z);
   clock_t c0=clock();
   HB h0; h0.j=0; h0.amb=0; h0.D=0; h0.C=0; h0.z = SG>0 ? 1e4000L : -1.0L;
   if(NB) node(1,1,0,0,1,1,0,1,1,0,1.0L,0.0L,0.0L,Z*(1+1e-9L),h0,0);

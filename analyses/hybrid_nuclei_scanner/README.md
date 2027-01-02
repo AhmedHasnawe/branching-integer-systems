@@ -1,4 +1,4 @@
-# NO-MM Pure Mersenne Nuclei Scanner (HybridNucleiScanner.exe, version 3.2, 2027-01-02)
+# NO-MM Pure Mersenne Nuclei Scanner (HybridNucleiScanner.exe, version 3.3, 2027-01-02)
 
 Windows 10/11, English window. It has the layout and options of the **NO-MM Effective Nuclei Scanner**
 (`NO_MM_Nuclei_Scanner_EN.exe`, see ../effective_nuclei_scanner/original_program): title bar, sections
@@ -11,7 +11,7 @@ Inside it joins two earlier programs:
   chain of odd elements from the smallest $\lvert n\rvert$, e.g. $3\to13\to3$ or $-1\to-1$ in $7n+5$.
 
 ## Only pure Mersenne systems can be entered
-- $a$ is chosen from a list: $a=2^{r}-1$ with $r=3,\dots,13$ (SPM$_r$), plus $r=2$ ($a=3$, Collatz family PM$_2$) at the end.
+- The user types the exponent $r$ ($2\le r\le 63$); the window computes and shows $a=2^{r}-1$ (SPM$_r$ for $r\ge3$, Collatz family PM$_2$ for $r=2$). Any other $r$ is refused in red.
 - $h=2$ is fixed.
 - $b$ is chosen from a list that holds only odd $b$ with $\gcd(a,b)=1$ (the first $N$ of them; "Number of b options").
   These are the purity conditions of the library for $h=2$: No-MM needs $a,b$ odd, and no common factor of $a$ and $b$.
@@ -67,6 +67,12 @@ and the full text report of all cycles as TXT.
 Command line: `HybridNucleiScanner.exe --cli a b_lo b_hi sign(0 both,1,-1) Lmax native(0/1) out.csv`.
 Build: `source/build.sh` (MinGW-w64 and Boost headers). Linux test driver of the same report core:
 `./hyb a b b sign L | ./nrep` (`source/nrep_cli.cpp`).
+
+## Version 3.3 (same day): any r up to 63
+- The person asked why $r$ was limited to a list. Now $r$ is typed freely, from 2 to 63.
+- Why 63: $a=2^r-1$ must fit a signed 64-bit integer ($a<2^{63}$); the engine works with residues mod $2^{64}$ and products $a\,x<2^{128}$. Larger $r$ would need a new engine with 128-bit $a$.
+- Limits removed on the way: `long` is 32 bits on Windows, so $a$ and $b$ were cut at $2^{31}$; all are now 64-bit. For $a=2^r-1$ the engine computes $t\log_2 a=rt+t\log_2(1-2^{-r})$ with the small part in full relative precision (the plain $\log_2 a$ in long double cannot tell $k=rt$ from $rt+1$ once $r\gtrsim55$), and $2^{k/t}-a=2^r(2^{(k-rt)/t}-1)+1$, which is exactly 1 for $k=rt$. The walk switches to big numbers early enough that $a\,x+b<2^{128}$ for every $a$.
+- Checks (COMPUTED): an independent exact search (`tests/brute_mersenne.py`: walks every odd $x_0\le b\,Z_{\max}$ with Python integers) against the engine for $r=3,5,13,20$ ($b\le11$, $L\le300$) and $r=13,20,31,40,50,55,61,62,63$ (40 legal $b$ each, both signs, $L\le2000$): 880 runs, no mismatch. Old cycles unchanged on the usual 6 systems; $2^{61}-1$ and $2^{63}-1$ at Lmax $=20000$ finish at once (exe under Wine).
 
 ## Version 3.2 (same day): cycles lost at large Lmax
 - Found by the person: $8191n+29$ showed its fixed point $29$ ($L=14$) at small Lmax, but nothing at Lmax $=20000$, while the window said "100 %, complete".
