@@ -29,7 +29,8 @@ How the Fertile Layers Thin Out as $r$ Grows ($r=2,\dots,12$)}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Version 2 (1 January 2027).} Adds Theorem~\ref{thm:cap} and Corollary~\ref{cor:cap} (a length-free cap on the excess, suggested in an external review).
+\noindent\textbf{Version 2 (1 January 2027).} Adds Theorem~\ref{thm:cap} and Corollary~\ref{cor:cap} (a length-free cap on the excess, suggested in an external review).\\
+\textbf{Version 3 (2 January 2027).} Adds Section~\ref{sec:external}: every result used from outside this study is marked structural or computational.
 
 \begin{abstract}
 We follow the fertile layers (layers that hold a cycle) of the pure Mersenne systems
@@ -249,6 +250,15 @@ $b=33$: $\{10,20\}$ at $r=9$. $b=65$: $\{12,24\}$ at $r=11$.
 
 \paragraph{Negative side.} $r=8$: seven cycles, $m=1$, $b=2^{8}-1-2^{k}$ ($k=1,\dots,7$), layers $2,\dots,8$.
 $r=9$: one cycle ($b=255$, $L=9$). $r=10,11,12$: none found, and none with $t=1$ can exist (Proposition~\ref{prop:neg}).
+
+\section{Results from outside this study, and their nature}\label{sec:external}
+Rule of the library: a bound or result not derived here is marked \emph{structural} (proved from equations) or \emph{computational} (verified by search or machine).
+\begin{itemize}[leftmargin=1.5em]
+\item $\gcd(2^{m}-1,2^{n}-1)=2^{\gcd(m,n)}-1$ (used in Theorem~\ref{thm:two}): \textbf{structural}, classical.
+\item The length-free cap (Theorem~\ref{thm:cap}) was \emph{suggested} by an external review, but it is proved here: \textbf{structural}. The values of $B(a,b)$ in Corollary~\ref{cor:cap} are our own exact rational computation.
+\item No search bound from the Collatz literature (for example the verification of $3n+1$ up to about $2^{71}$) is used anywhere in this article.
+\end{itemize}
+Every other statement is either proved here (Section~2) or computed by our own code, with its search bound stated (Sections~3 and~4).
 
 \section{Conclusion}
 The Collatz family $r=2$ is the richest and least ordered of the Mersenne families. As $r$ grows the window of
