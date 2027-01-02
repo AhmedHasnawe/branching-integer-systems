@@ -33,7 +33,7 @@ and the region below the ray}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Version 3 (2 January 2027).} All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
+\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}) and the supply-against-demand count. All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
 
 \noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the fixed-layer form of the ordered test (Proposition~\ref{prop:jump}, Computational result~\ref{obs:layer}), the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
 
@@ -646,6 +646,55 @@ For $8191n+129$ no layer below $79{,}491$ has a pair below the ray with $D>0$ at
 surviving layers near $L=20{,}000$ is $0.544$ against $G(t^{*})/\mu_a=0.547$; every layer still holds at most one passing pair, as Theorem~\ref{thm:top} requires while $R_t<6$.
 Lists of the surviving layers: \texttt{analyses/spm\_layer\_view/}.
 
+\subsection{Can the numerator keep up with the denominator? (new)}
+The cycle condition at a pair is $D\mid bC$: the numerator must absorb all of $D$ except a divisor of $b$, at least $\log_2D-\log_2b$ bits.
+Every move of the pair renews this demand. The three moves act on numerators and denominators as follows.
+\begin{proposition}[three moves]\label{prop:moves}\PR\
+Let $Q=(q_0,\dots,q_{t-1})$ be a word of the pair $(t,k)$, $s=q_0+\dots+q_{t-2}$, and $C=C(Q)$.
+\begin{enumerate}[leftmargin=1.5em]
+\item $k\to k+1$ (raise the last letter): $C$ does not change, since it does not depend on the last letter; $D'=2D+a^{t}$ and $\gcd(D,D')=1$.
+\item $t\to t+1$ with $k$ fixed (split the last letter into $x,\ q_{t-1}-x$): $C'=aC+2^{s+x}$, $D'=D-(a-1)a^{t}$, $\gcd(D,D')\mid a-1$.
+\item inside the layer, $(t,k)\to(t+1,k-1)$ (split the last letter into $x,\ q_{t-1}-1-x$): $C'=aC+2^{s+x}$, $2D'=D-(2a-1)a^{t}$, $\gcd(D,D')\mid 2a-1$.
+\end{enumerate}
+Every word of the new pair arises in this way from exactly one word of the old pair (merge its last two letters). In moves 2 and 3, $\gcd(C,C')=1$.
+Consequently a prime absorbed at the new pair ($p\mid C'$ and $p\mid D'$) was never absorbed at the old one: in move 1 it cannot divide $D$, in moves 2 and 3 it cannot divide $C$.
+\end{proposition}
+\begin{proof}
+$C=\sum_{j<t}a^{t-1-j}2^{s_j}$ uses only $s_0,\dots,s_{t-1}$, and $s_{t-1}=s$. After a split the new word has one more term, $2^{s+x}$, and the old terms are multiplied by $a$.
+$C$ is odd (its last term $a^{t-1}$ is odd and the others even), so $\gcd(C,aC+2^{s+x})=\gcd(C,2^{s+x})=1$. The denominator identities are direct, and the gcds follow
+as in Proposition~\ref{prop:adjD}, using $\gcd(D,2a)=1$.
+\end{proof}
+So nothing absorbed carries over: along a layer the numerator meets a new demand at every pair, with only the primes of $2a-1$ shared.
+\CO\ The move formulas, $\gcd(C,C')=1$ and ``no absorbed prime carried over'' were checked on all words with $a\in\{3,7,15\}$, $t\le6$: $39{,}834{,}558$ moves, $0$ failures.
+
+\paragraph{Supply against demand.} The supply at a pair is its set of words, $W=\binom{k-1}{t-1}$ of them, so at most $W$ numerators \PR. Near the ray $t/k\approx1/\log_2a$, and
+$\log_2W\le k\,H(t/k)$ with the binary entropy $H$, while the demand is about $k$ bits (exactly $\log_2D=k+\log_2(1-2^{-\delta})$, smaller only at the top pair of a layer):
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+$a$ & $3$ & $7$ & $15$ & $31$ & $511$ & $8191$\\\midrule
+$t/k$ near the ray & $0.631$ & $0.356$ & $0.256$ & $0.202$ & $0.111$ & $0.077$\\
+supply $H(t/k)$ bits per letter of $k$ & $0.950$ & $0.939$ & $0.821$ & $0.726$ & $0.503$ & $0.391$\\\bottomrule
+\end{tabular}
+\end{center}
+So for SPM the words can carry at most half of the bits the denominator asks for at $r=9$, and less for larger $r$; for $3n+1$ they carry $95\%$.
+\CO\ Exhaustive enumeration of all words in the middle channel ($D>0$, $C>D$), pair by pair, for $3n+b$ to $L=44$, $7n+b$ to $46$, $15n+b$ to $52$, $31n+b$ to $58$:
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+$a$ & pairs & best word has $\beta\le255$ & pairs with $W<D/256$ & absorbed bits of the best word\\\midrule
+$3$ & $281$ & $61$ & $157$ & $\approx0.76\log_2W$\\
+$7$ & $180$ & $21$ & $150$ & $\approx0.85\log_2W$\\
+$15$ & $165$ & $8$ & $160$ & $\approx0.82\log_2W$\\
+$31$ & $162$ & $6$ & $159$ & $\approx0.91\log_2W$\\\bottomrule
+\end{tabular}
+\end{center}
+The best word absorbs fewer bits than $\log_2W$, as a count predicts. The pairs where the numerator does keep up crowd towards the top of their layer, where $D$ is smallest: $25$ of $61$ for $a=3$, $17$ of $21$ for $a=7$, and all of them for $a=15$ and $31$, where every one lies on the ray ($d=0$): for example $L=44$, $(t,k)=(17,27)$ for $a=3$ has $\beta=5$, and $L=46$, $(12,34)$ for $a=7$ has $\beta=11$. These are rational cycles, integer only for the
+$b$ that $\beta$ divides.
+
+\paragraph{Answer.} \PR\ The numerator cannot carry absorption from one pair to the next (Proposition~\ref{prop:moves}), and its supply is at most $k\,H(t/k)$ bits against a demand
+of about $k$ bits. \CO\ In the enumerated range the best word absorbs about $0.8\log_2W$ bits, and the numerator keeps up only at isolated pairs, more and more confined to the top of a layer and to the ray as $a$ grows.
+What is \emph{not} proved: that no word ever hits. A count bounds how many numerators there are, not where they fall, and absorption is not random (cyclotomic blocks, dipole law).
+Turning the gap $(1-H)k$ into a proof is exactly the divisibility lemma of Section~\ref{sec:final}.
+
 \subsection{What changes and what does not}
 \begin{enumerate}[leftmargin=1.5em]
 \item No earlier number changes: the period windows, $Z_d$, the traces, the ray classification and the $3n+1$ layer results are the same pairs regrouped by layer.
@@ -691,10 +740,10 @@ Lagarias (1990), rational cycles & background & \textbf{structural}\\\bottomrule
 No verification bound from the Collatz literature enters any SPM result.
 
 %=====================================================================
-\section{What is proved, what is computed, what is open}
+\section{What is proved, what is computed, what is open}\label{sec:final}
 \paragraph{Proved for every SPM system.} Injection relations; appearance law $\beta\mid b$; repetition; renormalisation and binary picture;
 predecessor congruence; window; first fertile layer $r+1$; ordered product; two-step law (iff); cyclotomic blocks, norm, conjugate and dipole laws;
-birth bound; $\delta=e+t\lambda$ and the minimum bound; adjacent-denominator law; top-pair law; deficit window of logarithmic length; growth law $R_t\asymp t^{br/(2a^{2})}$; extremal-rotation bound; limitation theorem at $r=2$; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
+birth bound; $\delta=e+t\lambda$ and the minimum bound; adjacent-denominator law; top-pair law; three-move law (no absorption carries over); deficit window of logarithmic length; growth law $R_t\asymp t^{br/(2a^{2})}$; extremal-rotation bound; limitation theorem at $r=2$; $r\ge14$ and $b\le255$: only the fixed point with $e\ge0$.
 
 \paragraph{Proved with an exact finite computation.} $r=8..13$, $b\le255$: $e\le0$ and the list of eight two-cycles; deficit strips of
 Section~\ref{sec:below} (given the searches); $511n+165$, $d\le10$; one-defect cycles for $r=10..16$ (pending the Laurent constants).
@@ -709,7 +758,7 @@ controlling the minimum when $t\lambda$ is within $G(t)$ of an integer from abov
 For a primitive word below the ray, show that the departures from the extremal word that are needed to absorb a cyclotomic block $D_d$ cost more numerator than the budget $C^{*}-MD/b$ allows. By Theorem~\ref{thm:limit} some such divisibility statement is unavoidable.
 \end{problem}
 \begin{problem}[numerator along a layer]
-Along a fixed layer the denominator ratio jumps by $ah$ (Proposition~\ref{prop:jump}) and neighbouring denominators satisfy $D_L(t)=2D_L(t+1)+(2a-1)a^{t}$ (Proposition~\ref{prop:adjD}). Find the matching law for the numerator. For SPM only the top pair of each layer matters (Theorem~\ref{thm:top}); a law between neighbouring numerators is needed only where $R_t\ge ah$, as for $3n+1$ beyond $t=11{,}461{,}397$.
+Along a fixed layer the denominator ratio jumps by $ah$ (Proposition~\ref{prop:jump}) and neighbouring denominators satisfy $D_L(t)=2D_L(t+1)+(2a-1)a^{t}$ (Proposition~\ref{prop:adjD}). The numerator law is $C'=aC+2^{s+x}$ with $\gcd(C,C')=1$ (Proposition~\ref{prop:moves}), so no absorption carries over. Show that the new demand cannot be met beyond some layer. For SPM only the top pair of each layer matters (Theorem~\ref{thm:top}); a law between neighbouring numerators is needed only where $R_t\ge ah$, as for $3n+1$ beyond $t=11{,}461{,}397$.
 \end{problem}
 \begin{problem}
 Does the full limitation theorem hold for SPM ($r\ge3$)? For the ordered test it does: infinitely many layers survive (corollary to Theorem~\ref{thm:top}).
