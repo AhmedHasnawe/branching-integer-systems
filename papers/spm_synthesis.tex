@@ -33,7 +33,7 @@ and the region below the ray}
 \begin{document}
 \maketitle
 
-\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) the inheritance laws between layers (Proposition~\ref{prop:inherit}), a worked example on $3n+17$ (Figure~\ref{fig:walk3n17}), the pursuit equation with its lag law (Figure~\ref{fig:pursuit}), and a survey of demand and supply bits in 16 systems (Figure~\ref{fig:bits}), and a survey for an inherited defect after the last fertile layer. All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
+\noindent\textbf{Version 3 (2 January 2027).} Also new: the three-move law for numerators (Proposition~\ref{prop:moves}), the supply-against-demand count, the rotation of the prime demand on both sides (Proposition~\ref{prop:rot2}) the inheritance laws between layers (Proposition~\ref{prop:inherit}), a worked example on $3n+17$ (Figure~\ref{fig:walk3n17}), the pursuit equation with its lag law (Figure~\ref{fig:pursuit}), and a survey of demand and supply bits in 16 systems (Figure~\ref{fig:bits}), a survey for an inherited defect after the last fertile layer, and the denominator written in the numerator's shape. All computations redone in the layer view $L=t+k$ with $t,k$ integers (Section~\ref{sec:layer}): no earlier number changes; new are the adjacent-denominator law (Proposition~\ref{prop:adjD}) and the top-pair law (Theorem~\ref{thm:top}): below the ray at most one pair per layer passes the ordered test, decided by the fractional part of $L/\log_2(2a)$.
 
 \noindent\textbf{Version 2 (2 January 2027).} Merges the parallel report 32 on $3n+1$: the exact stopping point of the ordered test (Theorem~\ref{thm:stop}), the growth law of the ordered bound (Theorem~\ref{thm:growth}), the extremal-rotation bound (Proposition~\ref{prop:HH}) and its use in the per-deficit certificate, Experiment~B, the fixed-layer form of the ordered test (Proposition~\ref{prop:jump}, Computational result~\ref{obs:layer}), the two published-input bounds, and the limitation theorem (Theorem~\ref{thm:limit}): size tests alone never close all periods, so divisibility must decide.
 
@@ -955,6 +955,50 @@ Fact 1 means that the odds of a \emph{cycle} at a pair are $(W/t)/M$, not $W/M$:
 \item At $L=49$ it becomes $+3.96$ bits: the known cycle had odds of about $1$ in $16$.
 \item The random count of cycles over the top pairs is $0.32$ for $50\le L\le4000$ and $0.016$ for $121\le L\le4000$, instead of $10.1$ and $1.02$.
 \end{itemize}
+
+\subsection{The denominator in the numerator's shape (new)}
+\paragraph{The identity \PR.}
+Take a word with letters $q_0,\dots,q_{t-1}$ and partial sums $d_i=q_0+\dots+q_{i-1}$, so $d_0=0$ and $d_t=k$. Put $w_i=a^{t-1-i}2^{d_i}$. Then
+$$C=\sum_{i=0}^{t-1}w_i,\qquad D=\sum_{i=0}^{t-1}w_i\,\big(2^{q_i}-a\big).$$
+Proof: $w_i(2^{q_i}-a)=X_{i+1}-X_i$ with $X_i=a^{t-i}2^{d_i}$, so the sum telescopes to $X_t-X_0=2^k-a^t$. The identity was checked on all $632{,}938$ words of every pair with at most $20{,}000$ words up to $L=30$, for $3n+17$ and $511n+165$, with no failure \CO.
+
+So numerator and denominator are built on the same word with the same weights. In $C$ every letter adds its weight. In $D$ every letter adds its weight times a \emph{pull} $2^{q_i}-a$, which is negative when $2^{q_i}<a$ and positive when $2^{q_i}>a$. For $a=3$ the pulls of the letters $1,2,3,4$ are $-1,+1,+5,+13$. For SPM ($a=2^r-1$) the letter $r$ has pull exactly $+1$, all shorter letters pull down and all longer ones up.
+
+\paragraph{The cycle element is the fixed point of an average letter \PR.}
+Divide the two sums. With the weighted mean
+$$\bar Q=\frac{\sum_i w_i\,2^{q_i}}{\sum_i w_i}$$
+one gets
+$$n=\frac{bC}{D}=\frac{b}{\bar Q-a}.$$
+A single letter $q$ has the fixed point $b/(2^q-a)$. So the element where the word starts is the fixed point of one ``average letter'' $2^{\bar Q}$, averaged with the weights $w_i$. A cycle is exactly a word whose average letter satisfies $\bar Q=a+b/n$ for an odd integer $n$. Each rotation of the word gives one element of the cycle. The smallest element comes from the rotation with the largest $\bar Q$.
+
+Two bounds follow at once, because $\bar Q$ lies between the smallest and the largest $2^{q_i}$ \PR:
+$$n\;\ge\;\frac{b}{2^{q_{\max}}-a}\quad\text{always},\qquad n\;\le\;\frac{b}{2^{q_{\min}}-a}\quad\text{when }2^{q_{\min}}>a .$$
+For SPM, a word whose letters are all at least $r$ therefore has every element at most $b$, with equality only on the ray.
+
+\paragraph{Worked examples \CO.}
+\begin{itemize}[leftmargin=1.5em]
+\item $3n+17$, the cycle through $1$ ($L=9$). Letters $(2,5)$, weights $w=(3,4)$, pulls $(1,29)$. Then
+$$C=7,\qquad D=3\cdot1+4\cdot29=119=2^{7}-3^{2},\qquad \bar Q=\frac{3\cdot4+4\cdot32}{7}=20,\qquad n=\frac{17}{20-3}=1 .$$
+\item $511n+165$, the cycle through $85$ ($L=20$). Letters $(4,14)$, weights $(511,16)$, pulls $(-495,\,15873)$. Then
+$$D=-252945+253968=1023 .$$
+The denominator is the small remainder of two large opposing pulls, while $C=527$ has no cancellation at all. Here $\bar Q=512.94$ and $n=165/(512.94-511)=85$.
+\item $3n+17$, the cycle through $23$ ($L=49$, $t=18$). Nine letters $1$ pull down by a total of $-1{,}189{,}040{,}085$. Six letters $2$, two letters $3$ and one letter $4$ pull up by $866{,}247{,}692$, $1{,}346{,}755{,}200$ and $736{,}100{,}352$. What remains is $D=1{,}760{,}063{,}159$, and $\bar Q=3.7391=3+17/23$.
+\end{itemize}
+This is the structural asymmetry in one line: $C$ is a sum of positive terms, while $D$ is what is left after the letters' pulls cancel. Near the ray the cancellation is deep, so $D$ is small and new.
+
+\paragraph{Following $C$ and $D$ together along the word \PR.}
+The prefixes obey one joint recursion, driven by the same power $2^{d_m}$:
+$$C_{m+1}=a\,C_m+2^{d_m},\qquad D_{m+1}=a\,D_m+2^{d_m}\big(2^{q_m}-a\big),\qquad D_m=2^{d_m}-a^m .$$
+So the prefix denominator is simply the $D$ of the lattice point $(m,d_m)$ that the word passes through. It has no memory: modulo a prime $p$ it depends only on that point. The prefix numerator carries the whole history. This is the two natures of Section~10.9, seen along a single word.
+
+Now combine them for the candidate $n=bC/D$:
+$$R_m=n\,D_m-b\,C_m=2^{d_m}\,\big(n-n_m\big),$$
+where $n_m$ is the point reached after $m$ letters of the map started at $n$. This was checked on every word above, with no failure \CO. The cycle condition $R_t=0$ is just $n_t=n$.
+
+\paragraph{What this view gives, and what it does not.}
+It gives an exact reading of the cycle equation letter by letter: $n$ is the fixed point of the weighted average letter, and $D$ is the net of the letters' pulls. It also gives the two bounds above, the structural reason why $D$ is small and fresh near the ray, and the memoryless-against-memory contrast along one word.
+
+It gives no new obstruction. Following $C$ and $D$ together for a fixed $n$ is, step for step, running the map from $n$ ($R_m$ is the distance travelled, scaled by $2^{d_m}$). So any obstruction read off the joint walk is an obstruction on orbits, which is the original question. The gain is in interpretation and in the bounds, not a new exclusion.
 
 \subsection{What changes and what does not}
 \begin{enumerate}[leftmargin=1.5em]
