@@ -31,7 +31,7 @@ using std::wstring; using std::string;
 enum{ IA=100,IREF,IH,INB,ISHOW,IB,ISG,IKIND,ICHK,ILMIN,ILMAX,IREC,IRECNOTE,IGO,ISTOP,IBAR,ILAY,ICOPY,ICLR,ICSV,IJSON,ISTAT,ITAB,ILIST,IREP,ILAYS,
       G1,G2,G3,G4,LA,LH,LNB,LB,LSG,LKIND,LLMIN,LLMAX,IMAX };
 static HWND W,H[IMAX]; static HFONT F,FB,FH,FS,FM; static int dpi=96; static HINSTANCE HI; static HBRUSH BRW,BRST;
-static const wchar_t* TITLE=L"NO-MM Pure Mersenne Nuclei Scanner v3.0";
+static const wchar_t* TITLE=L"NO-MM Pure Mersenne Nuclei Scanner v3.2";
 static int px(int x){ return MulDiv(x,dpi,96); }
 static wstring w(const string& s){ int n=MultiByteToWideChar(CP_UTF8,0,s.c_str(),(int)s.size(),0,0); wstring r(n,0); if(n) MultiByteToWideChar(CP_UTF8,0,s.c_str(),(int)s.size(),&r[0],n); return r; }
 static long gcdl(long x,long y){ while(y){ long t=x%y; x=y; y=t; } return x<0?-x:x; }
@@ -57,7 +57,7 @@ static bool runChild(Job& j,const string& args,string& out){ wchar_t me[MAX_PATH
   HANDLE h=CreateFileW(tf,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,0,OPEN_EXISTING,0,0);
   if(h!=INVALID_HANDLE_VALUE){ char b[65536]; DWORD n; while(ReadFile(h,b,sizeof b,&n,0)&&n) out.append(b,n); CloseHandle(h); } DeleteFileW(tf);
   { std::lock_guard<std::mutex> g(j.mx); j.prog.clear(); } DeleteFileW(pf);
-  if(j.stop) return false; if(code!=0){ j.err="hybrid search stopped with code "+std::to_string(code); return false; }
+  if(j.stop) return false; if(code!=0){ size_t p=out.find("OVER"); j.err=code==3?"a walk passed the size of the big-number buffer":code==2?"precision or memory limit of the search":"hybrid search stopped with code "+std::to_string(code); (void)p; return false; }
   if(out.find("END")==string::npos){ j.err="hybrid search gave no end mark (output lost)"; return false; } return true; }
 static void work(Job* jp){ Job& j=*jp; DWORD t0=GetTickCount(); FamilyTable T=familyTable(j.a,j.b); j.nphase=j.sign==0?2:1; j.phase=0;
   for(int s:{1,-1}){ if((j.sign>0&&s<0)||(j.sign<0&&s>0)||j.stop) continue;
@@ -127,7 +127,7 @@ static bool readSpec(long& a,long& b,int& Lmin,int& Lmax){ int ai=(int)SendMessa
   Lmin=_wtoi(gettext(ILMIN).c_str()); Lmax=_wtoi(gettext(ILMAX).c_str());
   if(Lmin<2||Lmax<Lmin||Lmax>20000){ MessageBoxW(W,L"Layer range: 2 \u2264 Lmin \u2264 Lmax \u2264 20000.",TITLE,MB_OK|MB_ICONWARNING); return false; } return true; }
 static void setBusy(bool b){ running=b; EnableWindow(H[IGO],!b); EnableWindow(H[ISTOP],b); EnableWindow(H[IREC],!b); EnableWindow(H[IA],!b); EnableWindow(H[IB],!b); EnableWindow(H[IREF],!b); EnableWindow(H[ISHOW],!b);
-  if(b) SendMessageW(H[IBAR],PBM_SETPOS,0,0);
+  if(b){ SendMessageW(H[IBAR],PBM_SETSTATE,PBST_NORMAL,0); SendMessageW(H[IBAR],PBM_SETPOS,0,0); }
   InvalidateRect(H[IGO],0,TRUE); InvalidateRect(H[ISTOP],0,TRUE); }
 static void clearResults(){ ListView_DeleteAllItems(H[ILIST]); ListView_DeleteAllItems(H[ILAYS]); text(IREP,L""); text(ISTAT,L"No scan has been started yet."); text(ILAY,L"Progress: 0 %");
   SendMessageW(H[IBAR],PBM_SETPOS,0,0); EnableWindow(H[ICOPY],FALSE); EnableWindow(H[ICSV],FALSE); EnableWindow(H[IJSON],FALSE); }
@@ -163,6 +163,11 @@ static void tick(){ if(!running) return; Job& j=*J; double el=(GetTickCount()-T0
   KillTimer(W,1); if(j.th.joinable()) j.th.join(); setBusy(false);
   if(j.rec){ if(j.stop) text(IRECNOTE,L"Operation stopped."); else { wchar_t m[200]; swprintf(m,200,L"Recommended Lmax = %d (both signs in %.1f s).",j.recL,j.recSec); text(IRECNOTE,m); if(j.recL>0) text(ILMAX,std::to_wstring(j.recL)); } return; }
   if(j.stop){ text(ISTAT,L"Operation stopped; no incomplete result was reported."); text(ILAY,L"Stopped"); SendMessageW(H[IBAR],PBM_SETPOS,0,0); return; }
+  if(!j.err.empty()){ // never show a failed search as complete
+    ListView_DeleteAllItems(H[ILIST]); ListView_DeleteAllItems(H[ILAYS]); text(IREP,L"");
+    SendMessageW(H[IBAR],PBM_SETSTATE,PBST_ERROR,0); text(ILAY,L"FAILED \u2014 no layer range is certified");
+    wstring m=L"The search did not finish, so no result is shown (a partial list could miss cycles).\r\n\r\nReason: "+w(j.err)+L"\r\n\r\nTry a smaller Lmax.";
+    text(ISTAT,L"SEARCH FAILED: "+w(j.err)+L" \u2014 no result is shown."); if(!autoRun) MessageBoxW(W,m.c_str(),TITLE,MB_OK|MB_ICONERROR); return; }
   fill(); if(autoRun&&ListView_GetItemCount(H[ILIST])>1) ListView_SetItemState(H[ILIST],1,LVIS_SELECTED,LVIS_SELECTED); }
 static bool writeFile(const wchar_t* f,const string& d){ HANDLE h=CreateFileW(f,GENERIC_WRITE,0,0,CREATE_ALWAYS,0,0); if(h==INVALID_HANDLE_VALUE) return false; DWORD n=0; bool ok=WriteFile(h,d.data(),(DWORD)d.size(),&n,0)&&n==d.size(); CloseHandle(h); return ok; }
 static string csv(Job& j){ string s="# NO-MM pure Mersenne nuclei scanner (hybrid engine): a="+std::to_string(j.a)+" b="+std::to_string(j.b)+" sign="+std::to_string(j.sign)+" L="+std::to_string(j.Lmin)+".."+std::to_string(j.Lmax)+" native_only="+std::to_string(j.native)+"\n";
@@ -231,7 +236,7 @@ static int hybMode(int n,wchar_t** v){   // child: --hyb <outfile> <progressfile
   int r=hyb_main((int)av.size()-1,av.data()); fprintf(HYBOUT,"END\n"); fclose(HYBOUT); if(PROGF) fclose(PROGF); return r; }
 static int cli(int n,wchar_t** v){ if(n<9) return 2; J.reset(new Job); J->a=_wtol(v[2]); J->b=_wtol(v[3]); J->sign=_wtoi(v[4]); J->Lmin=_wtoi(v[5]); J->Lmax=_wtoi(v[6]); J->native=_wtoi(v[7])!=0;
   string why=pureWhy(J->a,J->b); if(!why.empty()){ writeFile(v[8],"# refused: not a pure Mersenne system: "+why+"\n"); return 5; }
-  work(J.get()); string d=csv(*J); d+="# elapsed "+std::to_string(J->sec)+" s"+(J->err.size()?" ERROR "+J->err:"")+"\n"; return writeFile(v[8],d)?0:3; }
+  work(J.get()); if(!J->err.empty()){ writeFile(v[8],"# FAILED: "+J->err+" (no result: the search did not finish)\n"); return 6; } string d=csv(*J); d+="# elapsed "+std::to_string(J->sec)+" s"+(J->err.size()?" ERROR "+J->err:"")+"\n"; return writeFile(v[8],d)?0:3; }
 
 int WINAPI wWinMain(HINSTANCE hi,HINSTANCE,PWSTR,int show){
   int n; wchar_t** v=CommandLineToArgvW(GetCommandLineW(),&n);

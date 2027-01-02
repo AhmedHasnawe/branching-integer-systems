@@ -1,0 +1,120 @@
+3 1 1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+3 1 -1 Lbig=4000 rc=0 over=0 cycles=3 diff_vs_old_L1500=0
+3 5 1 Lbig=4000 rc=0 over=0 cycles=6 diff_vs_old_L1500=0
+3 5 -1 Lbig=4000 rc=0 over=0 cycles=3 diff_vs_old_L1500=0
+3 7 1 Lbig=4000 rc=0 over=0 cycles=2 diff_vs_old_L1500=0
+3 7 -1 Lbig=4000 rc=0 over=0 cycles=3 diff_vs_old_L1500=0
+3 11 1 Lbig=4000 rc=0 over=0 cycles=3 diff_vs_old_L1500=0
+3 11 -1 Lbig=4000 rc=0 over=0 cycles=4 diff_vs_old_L1500=0
+3 13 1 Lbig=4000 rc=0 over=0 cycles=10 diff_vs_old_L1500=0
+3 13 -1 Lbig=4000 rc=0 over=0 cycles=3 diff_vs_old_L1500=0
+7 1 1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+7 1 -1 Lbig=4000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+7 3 1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+7 3 -1 Lbig=4000 rc=0 over=0 cycles=2 diff_vs_old_L1500=0
+7 5 1 Lbig=4000 rc=0 over=0 cycles=3 diff_vs_old_L1500=0
+7 5 -1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+7 9 1 Lbig=4000 rc=0 over=0 cycles=2 diff_vs_old_L1500=0
+7 9 -1 Lbig=4000 rc=0 over=0 cycles=4 diff_vs_old_L1500=0
+7 11 1 Lbig=4000 rc=0 over=0 cycles=2 diff_vs_old_L1500=0
+7 11 -1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+15 1 1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+15 1 -1 Lbig=4000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+15 7 1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+15 7 -1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+15 11 1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+15 11 -1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+15 13 1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+15 13 -1 Lbig=4000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+15 17 1 Lbig=4000 rc=0 over=0 cycles=2 diff_vs_old_L1500=0
+15 17 -1 Lbig=4000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+31 1 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+31 1 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+31 3 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+31 5 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+31 7 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+31 9 1 Lbig=20000 rc=0 over=0 cycles=2 diff_vs_old_L1500=0
+63 1 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+63 1 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+63 5 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+63 5 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+63 11 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+63 11 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+63 13 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+63 13 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+127 1 1 Lbig=20000 rc=0 over=0 cycles=1 old_rc=3 old_cycles=1 diff_vs_old=0
+127 3 1 Lbig=20000 rc=0 over=0 cycles=1 old_rc=3 old_cycles=1 diff_vs_old=0
+127 5 1 Lbig=20000 rc=0 over=0 cycles=1 old_rc=3 old_cycles=1 diff_vs_old=0
+127 1 -1 Lbig=20000 rc=0 over=0 cycles=0 old_rc=3 old_cycles=0 diff_vs_old=0
+127 7 1 Lbig=20000 rc=0 over=0 cycles=1 old_rc=3 old_cycles=1 diff_vs_old=0
+127 3 -1 Lbig=20000 rc=0 over=0 cycles=0 old_rc=3 old_cycles=0 diff_vs_old=0
+127 9 1 Lbig=20000 rc=0 over=0 cycles=1 old_rc=3 old_cycles=1 diff_vs_old=0
+255 1 1 Lbig=20000 rc=0 over=0 cycles=1 old_rc=3 old_cycles=1 diff_vs_old=0
+255 1 -1 Lbig=20000 rc=0 over=0 cycles=0 old_rc=3 old_cycles=0 diff_vs_old=0
+127 5 -1 Lbig=20000 rc=0 over=0 cycles=0 old_rc=3 old_cycles=0 diff_vs_old=0
+255 7 -1 Lbig=20000 rc=0 over=0 cycles=0 old_rc=3 old_cycles=0 diff_vs_old=0
+127 7 -1 Lbig=20000 rc=0 over=0 cycles=0 old_rc=3 old_cycles=0 diff_vs_old=0
+255 11 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+255 7 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+127 9 -1 Lbig=20000 TIMEOUT
+255 11 1 Lbig=20000 TIMEOUT
+255 13 1 Lbig=20000 TIMEOUT
+511 1 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+511 1 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+255 13 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+511 3 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+511 3 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+511 5 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+511 5 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+511 9 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+511 9 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+255 19 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+1023 1 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+1023 1 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+511 11 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+1023 5 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+511 11 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+1023 5 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+1023 7 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+1023 13 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+1023 7 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+1023 17 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+2047 1 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+2047 1 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+2047 3 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+2047 3 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+2047 5 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+1023 13 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+2047 7 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+2047 5 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+2047 9 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+2047 7 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+4095 1 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+4095 1 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+4095 11 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+4095 11 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+4095 17 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+4095 17 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+4095 19 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+4095 19 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+4095 23 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+4095 23 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+8191 1 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+8191 1 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+8191 3 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+8191 3 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+8191 5 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+8191 5 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+8191 7 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+1023 17 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+8191 7 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+8191 9 1 Lbig=20000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+8191 9 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+31 3 -1 Lbig=12000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+2047 9 -1 Lbig=20000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+31 5 -1 Lbig=12000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+63 17 1 Lbig=12000 rc=0 over=0 cycles=1 diff_vs_old_L1500=0
+31 7 -1 Lbig=12000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+63 17 -1 Lbig=12000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+31 9 -1 Lbig=12000 rc=0 over=0 cycles=0 diff_vs_old_L1500=0
+255 19 1 Lbig=20000 TIMEOUT

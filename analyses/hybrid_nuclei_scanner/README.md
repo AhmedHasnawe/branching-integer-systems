@@ -1,4 +1,4 @@
-# NO-MM Pure Mersenne Nuclei Scanner (HybridNucleiScanner.exe, version 3.1, 2027-01-02)
+# NO-MM Pure Mersenne Nuclei Scanner (HybridNucleiScanner.exe, version 3.2, 2027-01-02)
 
 Windows 10/11, English window. It has the layout and options of the **NO-MM Effective Nuclei Scanner**
 (`NO_MM_Nuclei_Scanner_EN.exe`, see ../effective_nuclei_scanner/original_program): title bar, sections
@@ -67,6 +67,14 @@ and the full text report of all cycles as TXT.
 Command line: `HybridNucleiScanner.exe --cli a b_lo b_hi sign(0 both,1,-1) Lmax native(0/1) out.csv`.
 Build: `source/build.sh` (MinGW-w64 and Boost headers). Linux test driver of the same report core:
 `./hyb a b b sign L | ./nrep` (`source/nrep_cli.cpp`).
+
+## Version 3.2 (same day): cycles lost at large Lmax
+- Found by the person: $8191n+29$ showed its fixed point $29$ ($L=14$) at small Lmax, but nothing at Lmax $=20000$, while the window said "100 %, complete".
+- Cause: `hyb.c` follows a long walk in a big-number buffer of fixed size (160 limbs, 10,240 bits). For $a=8191$ each letter can add 13 bits, so walks with more than about 800 letters passed the buffer. The engine then stopped with code 3, and version 3.1 showed the stopped search as a complete one with no cycles.
+- Fix 1: the buffer (and the word arrays, fixed at 4,096 letters before) is now sized from $a$ and Lmax. A walk has $i+d\le L_{\max}$ and each letter adds at most $\log_2 a+1$ bits, so $128+(\log_2 a+1)L_{\max}$ bits always suffice (PROVED bound, no overflow possible).
+- Fix 2: any failure of the search is shown as FAILED with the reason and no result (a partial list could miss cycles); the command line returns code 6. Tested by building the window with the old engine: it now says FAILED for $8191n+29$, Lmax $=20000$.
+- Checks (COMPUTED, `tests/large_L_checks_v3_2.txt`): $a=2^r-1$, $r=2..13$, first 5 legal $b$, both signs, Lmax up to 20,000 (4,000 for $a\le15$, 12,000 for $a=31,63$): 116 runs, never an overflow, and the cycles with $L\le1500$ equal those of the old engine; 4 more runs took over 200 s and were stopped. For $a=127$ and $255$ at Lmax $=20000$ the old engine overflowed in all 12 runs compared; the new one gives the same cycles without overflow.
+- Now $8191n+29$ at Lmax $=20000$: the fixed point $29$ is found (exe under Wine, CLI).
 
 ## Version 3.1 (same day)
 - The window opens at 1100 × 700 (it was 1400 × 900) and can be maximized.

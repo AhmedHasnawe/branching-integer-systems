@@ -35,11 +35,11 @@ typedef unsigned __int128 u128; typedef unsigned long long u64;
 static long A; static int SG, LMAX; static long double LA;
 static long double *ZT, *SZ; static int *TMT; static long double *TMZ; static int NTM;
 static long *BL; static int NB; static long BMAX; static int COPRIME_A, NATIVE_ONLY;
-static int WORD[1<<16]; static int PATH[4096];
+static int *WORD, *PATH;   /* sized LMAX+2 in main */
 static int NOTREE, NOTMAX, NORESUME;
 static u64 NODES, LEAVES, CANDS, STEPS, CYC, BIGW, OVER;
 #define EPS 1e-12L
-#define NL 160   /* limbs: 10240 bits */
+static int NL; static u64 *BIGBUF;   /* limbs for big walks: sized in main from a and Lmax, so a walk never overflows */
 
 static int ctz128(u128 y){ u64 lo=(u64)y; return lo? __builtin_ctzll(lo) : 64+__builtin_ctzll((u64)(y>>64)); }
 static long gcdl(long x,long y){ while(y){long r=x%y;x=y;y=r;} return x<0?-x:x; }
@@ -112,7 +112,7 @@ static void walk(u64 x0,long b,int i0,int d0,int ex,u128 ai,u128 ci,const HB*h,i
   }
   for(;;){
     u128 y;
-    if(x>LIM){ u64 L[NL]; memset(L,0,sizeof L); L[0]=(u64)x; L[1]=(u64)(x>>64); walk_big(L,L[1]?2:1,x0,b,i,d,Tm); return; }
+    if(x>LIM){ u64 *L=BIGBUF; L[0]=(u64)x; L[1]=(u64)(x>>64); walk_big(L,L[1]?2:1,x0,b,i,d,Tm); return; }
     if(SG>0) y=x*A+b; else { u128 ax=x*A; if(ax<=(u128)b) return; y=ax-b; }
     int q=ctz128(y); x=y>>q; WORD[i++]=q; d+=q; STEPS++;
     if(i+d>LMAX) return;
@@ -202,6 +202,10 @@ int main(int argc,char**argv){
   A=atol(argv[1]); long blo=atol(argv[2]), bhi=atol(argv[3]); SG=atoi(argv[4]); LMAX=atoi(argv[5]); NATIVE_ONLY = argc>6 && !strcmp(argv[6],"native");
   NOTREE = getenv("HYB_NOTREE")!=0; NOTMAX = getenv("HYB_NOTMAX")!=0; NORESUME = getenv("HYB_NORESUME")!=0;
   LA=log2l((long double)A);
+  /* a walk has i+d <= LMAX with d >= i, and each letter adds at most log2(a) bits: bits <= 128 + log2(a) LMAX */
+  NL=(int)((128.0L+(LA+1.0L)*LMAX)/64.0L)+8; BIGBUF=malloc(sizeof(u64)*NL);
+  WORD=malloc(sizeof(int)*(LMAX+2)); PATH=malloc(sizeof(int)*(LMAX+2));
+  if(!BIGBUF||!WORD||!PATH){ fprintf(stderr,"out of memory\n"); return 2; }
   BL=malloc(sizeof(long)*(bhi/2+2)); NB=0; COPRIME_A=1;
   for(long b=blo;b<=bhi;b++) if(b&1){ if(gcdl(A,b)!=1) continue; BL[NB++]=b; if(b>BMAX) BMAX=b; }
   ZT=calloc(LMAX+2,sizeof(long double)); SZ=calloc(LMAX+3,sizeof(long double));
