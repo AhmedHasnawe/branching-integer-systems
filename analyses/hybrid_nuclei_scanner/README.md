@@ -30,8 +30,9 @@ Families $G_Q$, $L_Q$, $B_Q$ and $E_Q$ are defined for $D>0$ (positive cycles). 
 $D$, $\bar C$, $C$, $N$, the channel and the status "$D\le0$". From the hybrid side each row also has
 min and max $\lvert n\rvert$, the support $\beta=b/\gcd(b,\text{all elements})$ and native or inherited.
 
-Extra: **analyse a word by hand.** Type $Q$ (e.g. `1,2,1,2,4,5,3,2,4,3,4`) and the window gives the same report for
-that word in the system $an+b$ (with $b$ = the "b from" box), also when the word is not a cycle.
+**Cycle elements.** Each row shows the cycle as its chain of odd elements from the smallest $\lvert n\rvert$ back to the start,
+e.g. $1\to1$ in $3n+1$, or $87\to231\to591\to\dots\to87$ in $5n+27$ (negative cycles with their signs, e.g. $-5\to-7\to-5$).
+The table shows the first 12 elements; clicking a row shows all of them, then the report. The CSV has the whole chain.
 
 Purity first: $a$ and $b$ must be odd; a common factor $g$ of $a$ and $b$ is removed and the rows of such a $b$ are
 $g$ times the cycles of $an+b/g$ (the report is for the reduced system). Save: table as CSV (every report field),
@@ -40,6 +41,14 @@ and the full text report of all cycles as TXT.
 Command line: `HybridNucleiScanner.exe --cli a b_lo b_hi sign(0 both,1,-1) Lmax native(0/1) out.csv`.
 Build: `source/build.sh` (MinGW-w64 and Boost headers). Linux test driver of the same report core:
 `./hyb a b b sign L | ./nrep` (`source/nrep_cli.cpp`).
+
+## Fix of 2027-01-02 (version 2)
+Version 1 read the hybrid child's output through a pipe on its standard output. On real Windows a window program started
+without a console can have no valid standard output, so the child wrote nothing and the window reported 0 cycles
+(seen for $3n+1$, positive, native only, $L\le1000$). Under Wine the pipe worked, so the tests did not catch it.
+Now the child writes to a temporary file named on its command line (`hybout.h` sends `hyb.c`'s output there) and ends
+it with an `END` mark; a missing mark is reported as an error instead of an empty list. The child was also tested with
+its standard output closed. The box for analysing a word by hand was removed.
 
 ## Checks (COMPUTED)
 - **Report = the original scanner's report.** `tests/vrep.py` runs the original scanner's certifier (its own bytecode,
@@ -51,6 +60,8 @@ Build: `source/build.sh` (MinGW-w64 and Boost headers). Linux test driver of the
 - **Cycles = the hybrid's and the scanner's.** Same cycle sets as the original scanner on 17 runs (see
   ../effective_nuclei_scanner/original_program/speed_report.md). Windows exe under Wine, `--cli`:
   $5n+27$ and $7n+45$ at $L\le300$ and $a=3$, $b=1..99$ at $L\le200$ give exactly the rows of the Linux build.
+- Version 2, exe under Wine against the Linux build (cycle rows equal): $3n+1$ at $L\le1000$ (positive native, positive all,
+  negative, both signs), $5n+27$ (all, native), $7n+45$ negative, $a=3$ with $b=1..99$ (all; positive native), $a=7$ with $b=1..61$.
 - GUI run under Wine only (screenshot.png). Not tested on real Windows; unsigned, so SmartScreen may ask to confirm.
 
 ## Speed (Linux, one core; positive cycles, search + report)

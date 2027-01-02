@@ -117,7 +117,7 @@ Each program grew out of a limit of the one before it. Read in this order, they 
 5. **Divisor first** ([`inv.c`](analyses/sterility/inverse/inv.c), then the [relation-injection scanner](analyses/relation_injection_scanner/README.md)). Keep only the pairs whose $D$ can divide $bC$, then meet in the middle modulo $N=\lvert D\rvert/\gcd(\lvert D\rvert,b)$. A check by a different route, limited to $L$ near 50 to 60.
 6. **Peak tracer** ([`maxtrace.c`](analyses/mersenne_pure/maxtrace.c), [Mersenne scanner](analyses/mersenne_scanner/README.md)). For $a=2^r-1$ the largest element of a cycle lies in one class modulo $2^r$, which gives every layer at once for cycles below a size bound.
 7. **Exact deep searches** ([`search.cpp`](analyses/spm_layer_search/search.cpp), [`deficit_search.cpp`](analyses/spm_example_511n165/deficit_search.cpp)). Exact big integers also in the bounds, to reach $L=10{,}000$ to $40{,}000$ for SPM systems.
-8. **Hybrid nuclei scanner** ([source and checks](analyses/hybrid_nuclei_scanner/README.md)). Joins 3 and 4: the search of the hybrid tree, with the nuclei scanner's full report for every cycle it finds and for any word typed by hand. On 108 cycles and 6,000 words its report equals the original scanner's field by field.
+8. **Hybrid nuclei scanner** ([source and checks](analyses/hybrid_nuclei_scanner/README.md)). Joins 3 and 4: the search of the hybrid tree, with each cycle shown as its chain of odd elements and the nuclei scanner's full report. On 108 cycles and 6,000 words its report equals the original scanner's field by field.
 
 Speed of step 3 against steps 4 and 8, on the same systems and layers (positive cycles, one core). Both find exactly the same cycles in all 17 runs (11 systems).
 
@@ -166,7 +166,7 @@ The on-screen text is in Arabic. The Windows programs are given as source code o
 | [Method comparison](analyses/method_compare/README.md) | Runs the hybrid, minimum and divisor-first searches on one system and compares their times |
 | [Relation-injection scanner](analyses/relation_injection_scanner/README.md) | The same three searches, after injecting the relations between $a$, $b$, $C$ and $D$ |
 | [Mersenne scanner](analyses/mersenne_scanner/README.md) | The peak tracer and the hybrid search for systems with $a=2^r-1$ |
-| [Hybrid nuclei scanner](analyses/hybrid_nuclei_scanner/README.md) | The hybrid search with the nuclei scanner's full report for each cycle, and a report for any word typed by hand |
+| [Hybrid nuclei scanner](analyses/hybrid_nuclei_scanner/README.md) | The hybrid search; each cycle as its chain of odd elements, with the nuclei scanner's full report |
 | [Phone page](analyses/android_app/index.html) | One web page that runs the searches in any browser. Download the file and open it |
 
 ### Build and run
